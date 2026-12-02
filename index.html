@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html class="dark" lang="ko" data-mode="dark"><head><meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline' https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js; frame-src 'none'; object-src 'none'"><script>(function(){var MAX_BLOBS=16,blobOrder=[],blobMap=typeof Map==="function"?new Map():null;var EXT_MIMES=[[".csv","text/csv"],[".tsv","text/tab-separated-values"],[".json","application/json"],[".txt","text/plain"],[".md","text/markdown"],[".svg","image/svg+xml"]];var winUrl=window.URL;var sched=typeof window.setTimeout==="function"?window.setTimeout.bind(window):setTimeout;if(blobMap&&winUrl&&typeof winUrl.createObjectURL==="function"){var origCreate=winUrl.createObjectURL;winUrl.createObjectURL=function(obj){var u=origCreate.apply(this,arguments);try{if(typeof u==="string"&&obj instanceof Blob){if(!blobMap.has(u)){blobOrder.push(u);while(blobOrder.length>MAX_BLOBS){var old=blobOrder.shift();if(old)blobMap.delete(old);}}blobMap.set(u,obj);}}catch(e){}return u;};if(typeof winUrl.revokeObjectURL==="function"){var origRevoke=winUrl.revokeObjectURL;winUrl.revokeObjectURL=function(u){if(typeof u==="string"){sched(function(){try{blobMap.delete(u);var idx=blobOrder.indexOf(u);if(idx!==-1)blobOrder.splice(idx,1);}catch(e){}},0);}return origRevoke.apply(this,arguments);};}}function hasUserActivation(){var ua=window.navigator&&window.navigator.userActivation;return Boolean(ua&&ua.isActive);}function inferMime(fileName){var low=String(fileName||"").trim().toLowerCase();for(var i=0;i<EXT_MIMES.length;i++){var e=EXT_MIMES[i][0];if(low.length>e.length&&low.slice(-e.length)===e)return EXT_MIMES[i][1];}return "";}function postDataUrl(dataUrl,fileName){if(typeof dataUrl!=="string"||dataUrl.slice(0,5).toLowerCase()!=="data:")return;window.parent.postMessage({type:"DOWNLOAD",dataUrl:dataUrl,fileName:fileName||""},"*");}function sendBlob(blob,fileName){if(!(blob instanceof Blob)||typeof FileReader!=="function")return;var bt=String(blob.type||"").trim().toLowerCase();if(!bt||bt==="application/octet-stream"){var inf=inferMime(fileName);if(inf){try{blob=new Blob([blob],{type:inf});}catch(e){}}}var reader=new FileReader();reader.onload=function(){if(typeof reader.result==="string")postDataUrl(reader.result,fileName);};try{reader.readAsDataURL(blob);}catch(e){}}function isDownloadAnchor(el){if(!el||el.nodeType!==1||typeof el.hasAttribute!=="function")return false;var tag=String(el.localName||el.tagName||"").toLowerCase();return (tag==="a"||tag==="area")&&el.hasAttribute("download");}function forwardAnchor(el){if(!isDownloadAnchor(el)||!hasUserActivation())return false;var rawHref=(el.getAttribute("href")||"").trim();if(!rawHref)return false;var scheme=rawHref.slice(0,5).toLowerCase();var fileName=el.getAttribute("download")||"";if(scheme==="data:"){postDataUrl(rawHref,fileName);return true;}if(scheme==="blob:"){var tracked=blobMap?blobMap.get(rawHref):null;if(tracked){sendBlob(tracked,fileName);return true;}if(typeof fetch==="function"){fetch(rawHref).then(function(r){return r.blob();}).then(function(b){sendBlob(b,fileName);}).catch(function(){});return true;}}return false;}function wrapClick(proto){if(!proto||typeof proto.click!=="function")return;var origClick=proto.click;proto.click=function(){if(forwardAnchor(this))return;return origClick.apply(this,arguments);};}var htmlProto=window.HTMLElement&&window.HTMLElement.prototype;var anchorProto=window.HTMLAnchorElement&&window.HTMLAnchorElement.prototype;wrapClick(htmlProto);if(anchorProto&&Object.prototype.hasOwnProperty.call(anchorProto,"click")){wrapClick(anchorProto);}document.addEventListener("click",function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var path=typeof e.composedPath==="function"?e.composedPath():null;var link=null;if(path&&path.length){for(var i=0;i<path.length;i++){if(isDownloadAnchor(path[i])){link=path[i];break;}}}else{var n=e.target;while(n){if(isDownloadAnchor(n)){link=n;break;}n=n.parentElement||n.parentNode||null;}}if(link&&forwardAnchor(link)){e.preventDefault();}},true);})();</script><style data-host-theme="">:root { --background: #070708; --foreground: #FFFFFF; --primary: #2F71E3; --primary-foreground: #FFFFFF; --secondary: rgb(255 255 255 / 0.075); --secondary-foreground: #BCBDC6; --muted: rgb(255 255 255 / 0.042); --muted-foreground: #87888F; --placeholder: #636470; --sidebar: #111114; --sidebar-secondary: rgb(255 255 255 / 0.09); --sidebar-muted: rgb(255 255 255 / 0.048); --content: #070708; --card: #131317; --card-border: rgb(255 255 255 / 0.08); --border: rgb(255 255 255 / 0.06); --code-foreground: color-mix(in oklab, #BCBDC6 65%, #2F71E3); --link: #6a9fcb; --success: #7aae66; --warning: #f3c949; --error: #de5555; --chart-1: #60a5fa; --chart-2: #fbbf24; --chart-3: #34d399; --chart-4: #c084fc; --chart-5: #fb7185; --chart-6: #38bdf8; --accent: #2F71E3; --editor-font-family: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; --font-size: 14px; --theme-type: dark; } html, body { margin: 0; padding: 0; overflow: hidden; color-scheme: dark; background-color: transparent; color: var(--foreground, inherit); font-family: var(--font-family, sans-serif); } html { font-size: 16px; } body { font-size: var(--font-size, 14px); } body :is(code, pre, kbd, samp), body .font-mono { font-family: var(--editor-font-family, ui-monospace, monospace); }</style><script>(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();document.addEventListener('DOMContentLoaded',function(){(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();});window.addEventListener('load',function(){(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();});</script></head><body class="antialiased">
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WOD COACH">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230c0f14'/%3E%3Cpath d='M26 78 L44 58 L60 68 L82 40 L102 48' fill='none' stroke='%2310d990' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='82' cy='40' r='7' fill='%2310d990'/%3E%3Crect x='26' y='92' width='56' height='8' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <title>WOD COACH · 행크 크로스핏·하이록스 AI 코치</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Pure self-contained utility fallbacks so single-file GitHub Pages deploy needs zero external CDN */
+    .block{display:block}.flex{display:flex}.flex-wrap{flex-wrap:wrap}.grid{display:grid}
+    .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}
+    .justify-between{justify-content:space-between}.justify-center{justify-content:center}
+    .shrink-0{flex-shrink:0}.relative{position:relative}.overflow-hidden{overflow:hidden}.cursor-pointer{cursor:pointer}.border-0{border:0}
+    .w-full{width:100%}.max-w-lg{max-width:32rem}.m-0{margin:0}
+    .gap-0\.5{gap:2px}.gap-1{gap:4px}.gap-1\.5{gap:6px}.gap-2{gap:8px}.gap-2\.5{gap:10px}.gap-3{gap:12px}
+    .p-1{padding:4px}.p-2\.5{padding:10px}.p-3{padding:12px}.p-3\.5{padding:14px}.p-4{padding:16px}.p-5{padding:20px}.p-8{padding:32px}
+    .px-3{padding-left:12px;padding-right:12px}.px-3\.5{padding-left:14px;padding-right:14px}
+    .py-1\.5{padding-top:6px;padding-bottom:6px}.py-2{padding-top:8px;padding-bottom:8px}.py-2\.5{padding-top:10px;padding-bottom:10px}
+    .pl-4{padding-left:16px}.pt-2{padding-top:8px}
+    .mb-0\.5{margin-bottom:2px}.mb-1{margin-bottom:4px}.mb-1\.5{margin-bottom:6px}.mb-2{margin-bottom:8px}.mb-2\.5{margin-bottom:10px}.mb-3{margin-bottom:12px}
+    .mt-0\.5{margin-top:2px}.mt-1{margin-top:4px}.mt-1\.5{margin-top:6px}.mt-3{margin-top:12px}
+    .rounded-lg{border-radius:8px}.rounded-xl{border-radius:12px}
+    .text-xs{font-size:12px;line-height:1.45}.text-sm{font-size:14px;line-height:1.45}.text-base{font-size:16px}.text-lg{font-size:18px}.text-xl{font-size:20px}
+    .font-semibold{font-weight:600}.font-bold{font-weight:700}.font-extrabold{font-weight:800}
+    .text-center{text-align:center}.text-left{text-align:left}.tracking-tight{letter-spacing:-0.02em}
+    .leading-none{line-height:1}.leading-snug{line-height:1.35}.leading-relaxed{line-height:1.6}
+    .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .space-y-1>*+*{margin-top:4px}.space-y-1\.5>*+*{margin-top:6px}.space-y-2>*+*{margin-top:8px}
+    .space-y-2\.5>*+*{margin-top:10px}.space-y-3>*+*{margin-top:12px}.space-y-3\.5>*+*{margin-top:14px}.space-y-4>*+*{margin-top:16px}
+    [data-mode="dark"] {
+      --app-bg: #0b0e13;
+      --app-s1: #121720;
+      --app-s2: #18202c;
+      --app-s3: #212b3b;
+      --app-glass: rgba(18, 23, 32, 0.9);
+      --app-bd: rgba(255, 255, 255, 0.08);
+      --app-bd2: rgba(255, 255, 255, 0.15);
+      --app-fg: #eef2f7;
+      --app-fg2: #9aa7b8;
+      --app-muted: #707e92;
+      --app-accent: #10d990;
+      --app-accent-soft: rgba(16, 217, 144, 0.14);
+      --app-accent-fg: #031e14;
+      --app-amber: #f59e0b;
+      --app-amber-soft: rgba(245, 158, 11, 0.14);
+      --app-sky: #38bdf8;
+      --app-sky-soft: rgba(56, 189, 248, 0.14);
+      --app-coral: #fb7185;
+      --app-coral-soft: rgba(251, 113, 133, 0.14);
+    }
+    [data-mode="light"] {
+      --app-bg: #f3f6f9;
+      --app-s1: #ffffff;
+      --app-s2: #f4f7fb;
+      --app-s3: #e7edf5;
+      --app-glass: rgba(255, 255, 255, 0.92);
+      --app-bd: rgba(15, 23, 42, 0.09);
+      --app-bd2: rgba(15, 23, 42, 0.16);
+      --app-fg: #0f172a;
+      --app-fg2: #475569;
+      --app-muted: #64748b;
+      --app-accent: #059669;
+      --app-accent-soft: rgba(5, 150, 105, 0.12);
+      --app-accent-fg: #ffffff;
+      --app-amber: #d97706;
+      --app-amber-soft: rgba(217, 119, 6, 0.12);
+      --app-sky: #0284c7;
+      --app-sky-soft: rgba(2, 132, 199, 0.12);
+      --app-coral: #e11d48;
+      --app-coral-soft: rgba(225, 29, 72, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--app-bg); color: var(--app-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .surface { background: var(--app-s1); border: 1px solid var(--app-bd); border-radius: 16px; }
+    .surface2 { background: var(--app-s2); border: 1px solid var(--app-bd); border-radius: 12px; }
+    .fold-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 660px) {
+      .fold-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .fold-grid.growth-grid { grid-template-columns: minmax(230px, 0.82fr) minmax(0, 1.38fr); }
+      .fold-grid.archive-grid { grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.15fr); }
+    }
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    @media (min-width: 660px) {
+      .cat-strip { flex-direction: column; overflow-x: visible; }
+    }
+    .cat-btn {
+      flex: 0 0 138px; text-align: left; padding: 10px 12px; border-radius: 13px;
+      background: var(--app-s1); border: 1px solid var(--app-bd); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px; transition: border-color .15s, background .15s;
+    }
+    @media (min-width: 660px) {
+      .cat-btn { flex: none; width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .cat-btn.active { background: var(--app-s2); border-color: var(--app-accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 13px; font-weight: 700;
+      background: var(--app-s2); color: var(--app-fg); border: 1px solid var(--app-bd); cursor: pointer;
+    }
+    .btn:hover { background: var(--app-s3); }
+    .btn-primary { background: var(--app-accent); color: var(--app-accent-fg); border-color: transparent; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--app-accent); }
+    .btn-sm { min-height: 32px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px;
+      font-size: 12px; font-weight: 600; background: var(--app-s2); color: var(--app-fg2);
+      border: 1px solid var(--app-bd); cursor: pointer;
+    }
+    .chip.active { background: var(--app-accent-soft); color: var(--app-accent); border-color: transparent; }
+    .inp {
+      width: 100%; background: var(--app-s2); border: 1px solid var(--app-bd);
+      border-radius: 11px; padding: 10px 12px; font-size: 13.5px; color: var(--app-fg); outline: none;
+    }
+    .inp:focus { border-color: var(--app-accent); }
+    .dock-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto; max-width: 540px; margin: 0 auto; height: 64px;
+      background: var(--app-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--app-bd2); border-radius: 20px;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--app-muted); height: 52px; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 11px; font-weight: 700; cursor: pointer; position: relative; transition: all .15s;
+    }
+    .nav-btn.active { color: var(--app-accent); background: var(--app-accent-soft); }
+    .nav-btn.home-center.active {
+      background: var(--app-accent); color: var(--app-accent-fg);
+      transform: translateY(-3px); box-shadow: 0 6px 16px rgba(16,217,144,0.28);
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-cell {
+      aspect-ratio: 1; border-radius: 9px; border: 1px solid transparent; background: var(--app-s2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 12px; font-weight: 600; color: var(--app-fg2); cursor: pointer;
+    }
+    .cal-cell.sel { border-color: var(--app-accent); background: var(--app-accent-soft); color: var(--app-accent); }
+    .cal-cell.empty { background: transparent; cursor: default; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .fade-in { animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+
+  <div id="app" style="padding-bottom: 92px; min-height: 100vh;"></div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED SEED DATA: ALL 55 REAL WORKOUTS (2026-06-29 ~ 2026-12-02)
+    // =========================================================================
+    const COMPACT_WORKOUTS = [
+      ["w_001","2026-06-29","월","","크로스핏","","EMOM 24분 [0:45 on / 0:15 off] × 6세트: 머신 / 풀업 / 버피 / AB매트 싯업","BG 스케일: 머신 0:45 천천히, 밴드풀업 7, 버피 7, 싯업 12","완료","첫 출석. 본인 표현 \"하고 죽을 뻔했다\"","","",null,[["gymnastics","strict_pullup","무보조 스트릭트 풀업",0,"회","첫 출석, 밴드 보조"]]],
+      ["w_002","2026-07-01","수","","크로스핏","","(2인팀) Gwen 15-12-9 언브로큰 클린앤저크 (바닥 터치 X, 무릎 아래 O)","무게 기억 불확실, 아마 25kg","8:30","","","",null,[["clean","barbell","바벨 클린&저크",25,"kg","Gwen 15-12-9 (불확실)"]]],
+      ["w_003","2026-07-06","월","","크로스핏","","\"Jennifer\" 26분 AMRAP 10 풀업 / 15 KB 스윙 / 20 박스점프","BG 스케일: 밴드풀업, KB 12kg, 라운드 후 1분 휴식","5라운드","","","",null,[]],
+      ["w_004","2026-07-08","수","","크로스핏","","CrossFit Open 16.3 7분 AMRAP 10 파워스내치 / 3 바머슬업","BG 스케일: 바벨 20kg, 밴드풀업 또는 점핑풀업","3라운드 + 10렙 (총 49렙)","파워스내치 10개까지","","",null,[["snatch","barbell","바벨 스내치",20,"kg","Open 16.3 BG"]]],
+      ["w_005","2026-07-11","토","","크로스핏","","3라운드 For Time 800m 런 / 20 푸시업 / 30 에어스쿼트 / 10 버피","BG","32:00","","","",null,[]],
+      ["w_006","2026-07-14","화","","하이록스","A","3세트 × 15 데드리프트 (RPE8, 60~70%, 휴식 2:00)","아마 40kg (불확실)","완료","","","",null,[["deadlift","deadlift","데드리프트",40,"kg","3×15 (불확실)"]]],
+      ["w_007","2026-07-14","화","","하이록스","B","Death By EMOM 10 월볼 / 10 버피 (라운드마다 월볼 +2, 버피 +1)","","9라운드 + 버피 5개","사용자 기억 기준","","",null,[]],
+      ["w_008","2026-07-20","월","","크로스핏","","(2인팀) 22-18-14-10-6 파워스내치 / 바머슬업","스내치 25kg, 밴드풀업 대체","12:30","7월 세션은 모두 BG 스케일","","",null,[["snatch","barbell","바벨 스내치",25,"kg","22-18-14-10-6 팀"]]],
+      ["w_009","2026-07-22","수","","크로스핏","","(2인 교대) 21분 AMRAP 5 월볼(10lb) / 3 핸드릴리즈 푸시업 / 1 파워클린 35kg","월볼 10lb, 파워클린 35kg","팀 17라운드 (본인 약 8.5)","","","",null,[["clean","barbell","바벨 클린&저크",35,"kg","파워클린 35kg"],["wallball","weight_lb","월볼 무게",10,"lb","10lb"]]],
+      ["w_010","2026-07-28","화","","하이록스","","[4분 AMRAP / 2분 휴식] × 4블록: A) 로잉 / B) 10 DB 스내치 + 10 버피 박스점프 / C) 바이크 / D) 2 KB 스모 데드리프트 하이풀 + 1 하프 버피","","A 로잉 932m (500m 스플릿 약 2:09) / B 2라운드 + 스내치 6개 / C 바이크 1645m / D 총 20렙","","","",null,[["rowing","dist_4min","4분 로잉 거리",932,"m","스플릿 2:09"],["rowing","split_500m","500m 스플릿",129,"초","2:09"]]],
+      ["w_011","2026-07-31","금","","크로스핏","","(단독) 9분 AMRAP 7 C2B / 6 DB 스러스터 / 5 DB 파머스 런지","밴드풀업 5개, 덤벨 각 10kg","7라운드","","","",null,[["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB 쓰러스터 각 10kg"]]],
+      ["w_012","2026-08-04","화","","하이록스","","6라운드 For Time 20 월볼 / 10 푸시업 / 8 고릴라로우","BG: 월볼 10lb, 고릴라로우 12kg","14:45 (총 228렙)","","","",null,[["wallball","weight_lb","월볼 무게",10,"lb","6R × 20"],["wallball","reps","월볼 수행량",120,"회","10lb 120회"]]],
+      ["w_013","2026-08-06","목","","하이록스","","[1분 on / 15초 off] × 4세트, 점수 없음: A) 칼로리 머신 / B) 버피 브로드점프 / C) 10 샌드백 클린 + max 런지 / D) 파머스 그립 홀드","","수행 기록 없음","","","",null,[]],
+      ["w_014","2026-08-10","월","","크로스핏","","(2인 교대) 10분 AMRAP 8 데드리프트 / 10 T2B / sync 12 버피 오버 더 바","데드리프트 아마 50kg (불확실)","팀 6라운드","","","",null,[["deadlift","deadlift","데드리프트",50,"kg","10분 AMRAP (불확실)"]]],
+      ["w_015","2026-08-12","수","","크로스핏","","(2인팀) I go U go 박스점프 30인치 30/30 × 3 + 파워클린 22-18-14","파워클린 40kg","14:33","직후 컨디셔닝 상태에서 파워클린 싱글 45kg","","",null,[["clean","barbell","바벨 클린&저크",45,"kg","WOD 40kg 54회 + 싱글 45kg PR"]]],
+      ["w_016","2026-08-14","금","","크로스핏","","(단독) 15-12-9 DB 스러스터 / DB 데드리프트 / DB 행클린 + 30 원암 데빌프레스","덤벨 각 10kg","11:02","","","",null,[["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB 쓰러스터 10kg"],["clean","dumbbell","덤벨 클린",10,"kg","DB 행클린 10kg"]]],
+      ["w_017","2026-08-19","수","","크로스핏","","(단독) 9-7-5 머슬업 / 스쿼트스내치","박스점프 머슬업 대체, 스내치 30kg","7:02","","","",null,[["snatch","barbell","바벨 스내치",30,"kg","스쿼트스내치 9-7-5"]]],
+      ["w_018","2026-08-25","화","","하이록스","A","4세트 × 12 RDL (15RM, RPE8, 휴식 2분)","실제 43kg × 15 × 4","완료","마지막 세트에도 한 세트분 여유. 첫 RDL 세션","","",null,[["deadlift","rdl","루마니안 데드리프트(RDL)",43,"kg","43kg × 15 × 4"]]],
+      ["w_019","2026-08-25","화","","하이록스","B","5라운드 9 친업 / 12 고릴라로우 / 15 DB 숄더프레스 (Work:Rest 1:1)","친업 밴드 보조, 로우 각 16kg, 프레스 각 10kg","14:30","","","",null,[["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB 숄더프레스 각 10kg"]]],
+      ["w_020","2026-08-26","수","","크로스핏","","(단독) 40 풀업 / 40 행스쿼트클린 / 40cal 로잉","밴드풀업, 바벨 30kg","14:43","로잉 40cal 약 4분, 디스플레이 650~750 cal/hr","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","행스쿼트클린 40회"],["rowing","cal_per_min","로잉 분당 칼로리",10.0,"cal/m","40cal 약 4분"]]],
+      ["w_021","2026-09-01","화","","하이록스","","[1:30 on / 0:45 off] × 4세트, 점수 없음: A) 20 핸드릴리즈 푸시업 + 25 언브로큰 월볼 / B) 20 샌드백 런지 + 25 박스점프 스텝다운 / C) 파머스 그립 홀드 플레이트 업앤다운","월볼 10lb, 샌드백 10kg","점수 없음","","","",null,[["wallball","weight_lb","월볼 무게",10,"lb","언브로큰 25×4"]]],
+      ["w_022","2026-09-03","목","","하이록스","","밴드풀업 10 + 친업 10, 3세트 → 이어서 1000m 로잉","친업도 밴드 사용","1000m 로잉 4:16 (500m 스플릿 2:08)","","","",null,[["rowing","split_500m","500m 스플릿",128,"초","1000m 4:16 (2:08)"]]],
+      ["w_023","2026-09-08","화","","하이록스","","1500m 로잉 + 50 DB 프론트스쿼트 + 50 DB S2OH + 50 월볼","덤벨 각 10kg, 월볼 10lb","전체 18:20 / 1500m 로잉 6:33 (스플릿 2:11, 첫 종목)","월볼은 언브로큰은 아니나 공을 내려놓거나 벽에 기대지 않고 완료","","",null,[["rowing","split_500m","500m 스플릿",131,"초","1500m 6:33 (2:11)"],["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB S2OH 10kg"],["wallball","weight_lb","월볼 무게",10,"lb","50회"],["wallball","reps","월볼 수행량",50,"회","10lb 50회"]]],
+      ["w_024","2026-09-11","금","","크로스핏","","21-15-9-6-3 C2B 풀업 / 행 파워클린 / 버피 투 바터치","밴드풀업, 행 파워클린 25kg","14:15 (총 162렙)","","","",null,[["clean","barbell","바벨 클린&저크",25,"kg","행 파워클린 21-15-9-6-3"]]],
+      ["w_025","2026-09-15","화","","하이록스","","로잉/스키 컨디셔닝 (Work:Rest 1:1, 8세트, 250m RPE7 / 150m RPE8.5 / 100m RPE10), 2인 진행","","전체 약 38분. 500m 스플릿: 250m 구간 2:10~2:15 / 150m 구간 1:55~2:00 / 100m 구간 1:50","7~8세트에서 각 5~10초 느려짐","","",null,[["rowing","split_500m","500m 스플릿",118,"초","인터벌 1:50~2:15"]]],
+      ["w_026","2026-09-16","수","","크로스핏","","3:00 on / 3:00 off × 3세트: 21 쓰러스터 + 21 풀업 + max 버피 투 바터치","쓰러스터 20kg, 밴드풀업, 개수 21회 선택 (BG 처방은 15회)","버피 1세트 17개 / 2세트 5개 / 3세트 0개 (3세트는 풀업 중 종료)","전날 9/15 인터벌 세션 다음 날","버피 17개","버피 0개",0,[["press","thruster_bb","바벨 쓰러스터",20,"kg","쓰러스터 20kg"],["gymnastics","retention_burpee","버피 와드 유지율",0,"%","17→5→0 (연속 출석)"]]],
+      ["w_027","2026-09-22","화","","하이록스","","로잉 500m × 8세트 (Work:Rest 1:1), 세트 구성 150m fast / 200m easy / 150m fast","","세트 시간 1~4세트 2:05~2:07, 5~6세트 약 2:15, 7~8세트 약 2:20. 첫 fast 최고 스플릿 1:46(1세트), 두 번째 fast 최고 1:53","easy 스플릿은 초반 2:10에서 후반 2:50까지 늘어짐","2:05/500m","2:20/500m",89,[["rowing","split_500m","500m 스플릿",126,"초","500m×8 평균 ~2:06"],["gymnastics","retention_machine","머신 유지율",89,"%","2:05→2:20"]]],
+      ["w_028","2026-09-26","토","","측정","","무보조 스트릭트 풀업 실측","","3개","첫 실측. 그 이전까지는 계속 밴드 보조","","",null,[["gymnastics","strict_pullup","무보조 스트릭트 풀업",3,"회","첫 무보조 실측 3개"]]],
+      ["w_029","2026-09-28","월","","크로스핏","","(2인팀) 18분 AMRAP 5 머슬업 / 3 스내치","BG 스케일, 밴드풀업 라운드당 7개, 스내치 33kg","본인 9라운드 (파트너 8라운드)","","","",null,[["snatch","barbell","바벨 스내치",33,"kg","18분 AMRAP 33kg (이전 PR)"]]],
+      ["w_030","2026-09-30","수","","크로스핏","","55 Alt DB 행클린 투 오버헤드 / 55 C2B 풀업 / 55 월볼","DB 12.5kg (기존 10kg에서 증량), 밴드풀업, 월볼 14lb (기존 10lb에서 증량)","14:30 (총 165렙)","","","",null,[["clean","dumbbell","덤벨 클린",12.5,"kg","DB 행클린→OH 12.5kg 증량"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 첫 증량"],["wallball","reps","월볼 수행량",55,"회","14lb 55회"]]],
+      ["w_031","2026-10-05","월","","크로스핏","","(2인팀) 20분 AMRAP 500m 로잉 / 50 풀업 / 50 스내치","밴드풀업, 스내치 25kg","2라운드 + 3라운드 로잉 완료 후 풀업 20개","10/5까지 앱 기준 누적 출석 28회","","",null,[["snatch","barbell","바벨 스내치",25,"kg","50회 고볼륨 WOD"]]],
+      ["w_032","2026-10-07","수","","크로스핏","","(2인 교대) 20분 AMRAP 12 T2B / 4 데드리프트 / 4 파워클린 / 4 그라운드 투 오버헤드","T2B는 니레이즈 대체, 바벨 30kg (SC)","팀 14라운드 (본인 7라운드)","","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","파워클린+G2OH 30kg SC"],["deadlift","deadlift","데드리프트",30,"kg","WOD 복합 30kg"]]],
+      ["w_033","2026-10-08","목","","하이록스","","[0:50 on / 0:10 off] × 10세트, 12/9cal 로잉 (라운드마다 파트너와 교대) + max 싱크 Alt DB 스내치, 점수 없음","DB 15kg / 12.5kg","로잉 5세트 (약 30초에 9cal 페이스), DB 스내치 총 82개 (41개 15kg, 41개 12.5kg)","전날 10/7 다음 날 연속","","",null,[["snatch","dumbbell","덤벨 스내치",15,"kg","15kg 41개 + 12.5kg 41개"],["rowing","cal_per_min","로잉 분당 칼로리",18.0,"cal/m","30초 9cal 인터벌"]]],
+      ["w_034","2026-10-09","금","","개인 러닝","","개인 러닝 5km","","5.00km 30:03 (평균 5:59/km, 케이던스 168spm, 상승 고도 15m)","체감 저중강도. 10/7·10/8에 이어 3일 연속","","",null,[["running","run_5k","5km 러닝 시간",30.05,"분","30:03 (5:59/km)"],["running","pace_km","1km 평균 페이스",359,"초","5:59/km"]]],
+      ["w_035","2026-10-12","월","","크로스핏","","20분 AMRAP 7 DB 쓰러스터 / 8 T2B / 15 버피","컨디션 매우 안 좋아 스케일: 덤벨 각 10kg, T2B는 니레이즈 대체, 버피 12개","7라운드 (총 189렙)","","","",null,[["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB 쓰러스터 10kg"]]],
+      ["w_036","2026-10-15","목","","개인 러닝","","개인 러닝 (크로스핏 못 가서 대체)","","5.01km 운동시간 29:00 (총 29:12), 평균 5:47/km, 평균 10.3km/h","","","",null,[["running","run_5k","5km 러닝 시간",29.0,"분","29:00 PR! (5:47/km)"],["running","pace_km","1km 평균 페이스",347,"초","5:47/km PR"]]],
+      ["w_037","2026-10-16","금","","크로스핏","","12분 AMRAP 30-20-10 파워클린 / 런지 (파머스 → DB 프론트 → 믹스드 그립) 후 남은 시간 max 바머슬업","BG 스케일: 파워클린 30kg, 덤벨 10kg, 밴드풀업 대체","12분 안에 클린·런지 전부 완료, 남은 시간 밴드풀업 23개","전날 10/15 러닝 다음 날","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","30-20-10 파워클린 30kg"]]],
+      ["w_038","2026-10-22","목","","하이록스","","[4분 on / 1분 off] × 4블록, 점수 없음: A) 로잉 / B) 12 버피 투 플레이트 홉 + 24 파머스 그립 업다운 / C) 로잉 / D) 20 런지 + 20 월볼","케틀벨 24kg, 월볼 1라운드 14~16lb → 2라운드 6lb로 낮춤","A 로잉 957m (스플릿 약 2:05, 첫 블록) / B 2라운드 + 버피 4개 / C 로잉 903m (약 2:13) / D 2라운드 + 런지 4개","","로잉 957m","로잉 903m",94,[["rowing","dist_4min","4분 로잉 거리",957,"m","스플릿 2:05"],["rowing","split_500m","500m 스플릿",125,"초","2:05"],["wallball","weight_lb","월볼 무게",14,"lb","1R 14~16lb→2R 6lb"],["gymnastics","retention_machine","머신 유지율",94,"%","957m→903m"]]],
+      ["w_039","2026-10-23","금","","크로스핏","","12분 AMRAP 8 쓰러스터 / 10 버피 투 바터치","쓰러스터 25kg (BG~SC 사이)","4라운드 + 쓰러스터 8 + 버피 3 (총 83렙)","전날 10/22 다음 날 연속, 허벅지 통증 심했음. 코치 목표 7라운드","","",null,[["press","thruster_bb","바벨 쓰러스터",25,"kg","쓰러스터 25kg (BG~SC)"]]],
+      ["w_040","2026-10-27","화","","하이록스","","For Time (Team of 2 or Single) 1200m 로잉/스키 / 50 듀얼 DB 행클린 투 오버헤드 / 100 DB 파머스 런지 / 1200m 로잉/스키 / 100 월볼","DB 10kg, 월볼 10lb (지난번 너무 힘들어서 낮춤)","2인팀 21:57","10/27부터 크로스핏 주 2회 목표","","",null,[["clean","dumbbell","덤벨 클린",10,"kg","듀얼 DB 행클린→OH 10kg"],["wallball","weight_lb","월볼 무게",10,"lb","10lb 낮춰 진행"]]],
+      ["w_041","2026-11-03","화","","하이록스","","[0:45 on / 0:15 off] × 30, 칼로리 로잉 / AMRAP 월볼 교대","월볼 10lb","로잉 총 166cal (12cal 약 5세트 → 11cal 2세트 → 이후 10cal) / 월볼 총 174개 (15개 × 5세트 후 대부분 12개, 중간 13, 마지막 14)","10/27 이후 일주일 만","로잉 12cal / 월볼 15개","로잉 10cal / 월볼 14개",83,[["rowing","cal_per_min","로잉 분당 칼로리",14.7,"cal/m","45초 166cal (12→10cal)"],["wallball","weight_lb","월볼 무게",10,"lb","10lb 고볼륨"],["wallball","reps","월볼 수행량",174,"회","10lb 174회"],["gymnastics","retention_machine","머신 유지율",83,"%","12→10cal"]]],
+      ["w_042","2026-11-05","목","","하이록스","","[2:00 on / 1:00 off] × 2세트: A) 30 KB 스윙 + max 버피 / B) 30 샌드백 런지 + max 버피 / C) 30 월볼 + max 버피","OPEN 기준: KB 16kg, 샌드백 20kg, 월볼 14lb","전반부 전부 완료. 버피 2세트 합계 A 23 / B 12 / C 7","","버피 A 23개","버피 C 7개",30,[["wallball","weight_lb","월볼 무게",14,"lb","OPEN 14lb"],["wallball","reps","월볼 수행량",60,"회","14lb 60회"],["gymnastics","retention_burpee","버피 와드 유지율",30,"%","A 23→B 12→C 7"]]],
+      ["w_043","2026-11-10","화","","하이록스","","[4분 AMRAP / 1분 휴식] × 5블록, C→D→E→A→B 순서","DB 파머스 런지 12kg, 월볼 14lb, 슬레드 160kg","로잉 1000m (첫 블록, 스플릿 약 2:00) / 런지 60개 / 월볼 54개 / 슬레드 푸시 25m × 약 10회 / 버피 브로드점프 개수 기억 안 남","무보조 스트릭트 풀업 5개 (운동 전, 자세 무너지지 않는 선까지. 6개는 힘들 것 같았음)","","",null,[["rowing","dist_4min","4분 로잉 거리",1000,"m","4분 1000m PR! (2:00)"],["rowing","split_500m","500m 스플릿",120,"초","2:00 PR"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 54회"],["wallball","reps","월볼 수행량",54,"회","14lb 54회"],["gymnastics","strict_pullup","무보조 스트릭트 풀업",5,"회","운동 전 무보조 5개 PR!"]]],
+      ["w_044","2026-11-11","수","","크로스핏","","11라운드 For Time: 11 원암 KB 스내치(좌) / 11 (우) / 11 T2B","SC 스케일: 원암 KB 12kg (16kg은 너무 무겁다고 함), T2B는 니레이즈 대체","17:44 (총 363렙)","전날 하이록스 다음 날 연속","","",null,[["snatch","kettlebell","케틀벨 스내치",12,"kg","원암 KB 스내치 SC 12kg"]]],
+      ["w_045","2026-11-16","월","","불참","","불참 (예정: 원암 DB 오버헤드 런지 10/10 + 스내치 5-4-3-2-1 For Time)","","","","","",null,[]],
+      ["w_046","2026-11-17","화","저녁 19:40","하이록스","","[3:00 AMRAP / 1:00 rest] × 3세트: A) 12 DB 파머스 박스 스텝업 + 21 DB 푸시프레스 / B) 21 핸드릴리즈 푸시업 + 12 버피 투 플레이트 홉","덤벨 10kg","A 총 5라운드 / B 총 3라운드","5일 휴식 후. 3분 AMRAP인 줄 모르고 들어감. 본인 표현 \"죽을 뻔했다\". 본인 평가로 버피가 특히 약함","","",null,[["press","thruster_db","덤벨 프레스·쓰러스터",10,"kg","DB 푸시프레스 10kg"]]],
+      ["w_047","2026-11-18","수","","불참","","불참","","","","","",null,[]],
+      ["w_048","2026-11-19","목","저녁 19:40","하이록스","","[1:00 on / 0:15 off] × 24 (8세트): A) 칼로리 머신 / B) 버피 / C) 월볼 순환 (처방 BG 9cal/9/12, Open 12cal/12/15)","월볼 14lb","8세트 완료. 처음 Open 기준으로 시작했다가 3세트쯤 무너짐 (버피 5개, 월볼 6개까지 떨어진 세트 있음), 중간에 9cal / 버피 7 / 월볼 12 수준으로 복구","\"간신히 했다\"","Open 12cal/12/15","9cal / 버피 7 / 월볼 12",58,[["rowing","cal_per_min","로잉 분당 칼로리",10.5,"cal/m","12→9cal 복구"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 8세트"],["wallball","reps","월볼 수행량",80,"회","14lb 약 80회"],["gymnastics","retention_burpee","버피 와드 유지율",58,"%","초반 오버페이스→복구 58%"]]],
+      ["w_049","2026-11-24","화","저녁 19:40","하이록스","","[4분 AMRAP / 1분 휴식] × 3세트: A) 15 푸시업 + 10 박스점프 오버 + 5 버피 박스점프 / B) 미터 머신, B-A-B-A-B-A 순서","로잉 선택","B 923m / 918m / 860m, A 2R+3 / 2R / 1R+3","11/19 이후 4일 휴식. 마지막 로잉 후 숨이 너무 차서 마지막 A가 힘들었음","로잉 923m / A 63렙","로잉 860m / A 33렙",52,[["rowing","dist_4min","4분 로잉 거리",923,"m","923/918/860m"],["rowing","split_500m","500m 스플릿",130,"초","평균 2:10"],["gymnastics","retention_machine","머신 유지율",93,"%","923m→860m (93%)"],["gymnastics","retention_burpee","버피 와드 유지율",52,"%","A 63→33렙 (52%)"]]],
+      ["w_050","2026-11-25","수","저녁 19:40","크로스핏","A","Strength 4세트 × 8 숄더프레스 (RIR 2)","","30 / 29 / 27 / 27kg","바벨 스트릭트 프레스 첫 기록. 전날 하이록스 다음 날 연속","30kg×8","27kg×8",90,[["press","strict_press","스트릭트 프레스",30,"kg","30/29/27/27kg 첫 기록"]]],
+      ["w_051","2026-11-25","수","저녁 19:40","크로스핏","B","8분 AMRAP 3 C2B 풀업 / 3 푸시프레스","밴드풀업 라운드당 5개로 늘림, 푸시프레스 30kg","12라운드 (밴드풀업 60 / 푸시프레스 36)","사람이 많아 교대하느라 9분 진행","","",null,[["press","push_press","바벨 푸시프레스",30,"kg","8분 AMRAP 36회"]]],
+      ["w_052","2026-11-27","금","","불참","","불참 (예정: 21-18-15-12-9 칼로리 로잉 / 파워스내치 For Time, TC 12:00)","","","","","",null,[]],
+      ["w_053","2026-11-30","월","오전 07:40","크로스핏","","EMOM 20분: 홀수 분 A) 칼로리 머신 / 짝수 분 B) 3 파워클린 + 3 프론트스쿼트 + 3 푸시저크","로잉 45초 고정 (BG), 바벨 35kg","로잉 초반 10·10·9·8cal, 이후 40초에 약 6cal. B는 클린 3개 후 바를 내려놨다가 프론트스쿼트+푸시저크 6개를 한 번에","11/25 이후 5일 휴식. 무겁기도 했고 숨이 너무 차서 매우 힘들었음. \"너무 너무 힘들다\"","로잉 10cal","로잉 6cal",60,[["clean","barbell","바벨 클린&저크",35,"kg","EMOM 클린+프론트스쿼트+저크 35kg"],["press","push_press","바벨 푸시프레스",35,"kg","푸시저크 35kg"],["rowing","cal_per_min","로잉 분당 칼로리",11.4,"cal/m","45초 10→6cal (오전+5일휴식)"],["gymnastics","retention_machine","머신 유지율",60,"%","10→6cal (오전·공백)"]]],
+      ["w_054","2026-12-02","수","오전 07:40","크로스핏","A","Every 1:30 × 5세트, 3 TnG 파워스내치 (70% 시작, 증량)","","30 / 35 / 35 / 35 / 35kg","스내치 최고 무게 갱신 (기존 33kg). 직전 운동 11/30 오전","30kg×3","35kg×3",100,[["snatch","barbell","바벨 스내치",35,"kg","3 TnG 30/35/35/35/35kg PR!"]]],
+      ["w_055","2026-12-02","수","오전 07:40","크로스핏","B","For Time (TC 7:00) 줄넘기 → 21 파워스내치","싱글언더 400개 (SC 200 DU 환산), 스내치 30kg","줄넘기 약 4분, 스내치 15개에서 타임캡","","SU 400 (약 4분)","스내치 15/21 (TC)",71,[["snatch","barbell","바벨 스내치",30,"kg","For Time 30kg 15/21 (TC)"]]]
+    ];
+
+    function unpackWorkouts() {
+      return COMPACT_WORKOUTS.map(r => ({
+        id: r[0], date: r[1], dayOfWeek: r[2], classTime: r[3], category: r[4], part: r[5],
+        prescription: r[6], execution: r[7], result: r[8], memo: r[9],
+        firstSet: r[10], lastSet: r[11], retentionPct: r[12],
+        status: r[4] === '불참' ? 'absent' : 'completed',
+        uncertain: (r[7] + r[9]).includes('불확실') || r[8].includes('기억 안 남'),
+        screenshots: [],
+        metrics: r[13].map(m => ({ group: m[0], series: m[1], label: m[2], value: m[3], unit: m[4], note: m[5] }))
+      }));
+    }
+
+    const STORAGE_KEY = 'hank_wod_coach_state_v1';
+    const DAYS_KR = ['일','월','화','수','목','금','토'];
+    const TAB_ORDER = ['archive', 'coach', 'home', 'growth', 'report'];
+
+    function dowKr(dStr) {
+      const d = new Date(dStr + 'T00:00:00');
+      return isNaN(d.getTime()) ? '' : DAYS_KR[d.getDay()];
+    }
+
+    function createInitialState() {
+      return {
+        profile: {
+          name: '행크', birthYear: 1994, gender: '남성', heightCm: 184, weightKg: 78,
+          startDate: '2026-06-29', boxSchedule: '월·수·금 크로스핏 / 화·목 하이록스',
+          weeklyGoal: { total: 3, crossfit: 2, hyrox: 1, maxRestDays: 3 },
+          strengths: [
+            '로잉 엔진 꾸준히 성장 (4분 932m → 957m → 1000m, 500m 스플릿 2:00 달성)',
+            '머신 기반 와드 마지막 세트에도 첫 세트의 83~93% 출력 유지'
+          ],
+          weaknesses: [
+            '버피·맨몸 고반복이 첫 세트 뒤 급격히 하락 (9/16 17→5→0, 11/24 63→33렙)',
+            '초반 오버페이스 경향 (11/17, 11/19, 11/30 모두 3세트 부근 페이스 붕괴)',
+            '연속 이틀 출석·5~7일 공백·오전 07:40 수업 시 메트콘 출력 저하 경향'
+          ],
+          coachingRules: [
+            '1. 항상 기존 누적 기록을 먼저 읽고 이어서 코칭',
+            '2. 새 기록은 계속 누적, 타인 기록은 남기지 않음',
+            '3. 직전 운동·피로(연속 출석, 휴식 일수, 전날 종목, 오전/저녁) 반드시 반영',
+            '4. 와드 사진 형식(AMRAP/EMOM/For Time) 먼저 파악',
+            '5. 무게 추천은 반드시 근거 날짜·기록과 함께 제시',
+            '6. 오전(07:40) 수업은 메트콘 바벨 -5kg(스트렝스 -2.5kg), 로잉 1~2cal 낮춰 시작',
+            '7. 타임캡(TC) 있으면 시간 내 완주 우선 스케일링',
+            '8. 잘한 점·부족한 점 솔직하게, 다음에 바꿀 점 구체적으로',
+            '9. 운동 전/후 코칭은 짧고 핵심만, 심층 근거는 주간·월간 리포트에서 제공'
+          ],
+          plan: {
+            title: '12/1 ~ 1/11 6주 성장 플랜',
+            habits: [
+              '주 3회 출석 (크로스핏 2 + 하이록스 1), 쉬는 날 3일 넘기지 않기',
+              '바벨 2주마다 +2.5kg 점진 증량 (클린 35→40 / 스내치 25→30+ / 프레스 30→32.5)',
+              '크로스핏 수업 전 스트릭트 풀업 최대 × 3세트 (처방 3개 이하 무밴드)',
+              '주 1회 수업 후 5분 EMOM 버피 6개 (호흡 유지 연습)',
+              '첫 라운드를 마지막 라운드 속도로 시작 (네거티브 스플릿)'
+            ],
+            retestGoals: [
+              { id: 'g1', label: '4분 로잉', current: 1000, target: 1020, baseline: 932, unit: 'm', note: '11/10 이미 1000m 달성 → 1020m+ 안정화' },
+              { id: 'g2', label: '무보조 스트릭트 풀업', current: 5, target: 8, baseline: 0, unit: '회', note: '9/26 3개 → 11/10 5개 → 목표 8개' },
+              { id: 'g3', label: '파워클린 1RM', current: 45, target: 50, baseline: 35, unit: 'kg', note: '8/12 싱글 45kg → 목표 50kg' },
+              { id: 'g4', label: '버피 와드 유지율', current: 58, target: 70, baseline: 0, unit: '%', note: '9/16 0% → 11/19 58% → 목표 70%+' }
+            ]
+          },
+          calibrations: [
+            { id: 'c1', date: '2026-11-24', insight: '머신(로잉)은 93% 유지하지만 직후 버피 복합은 52%로 급락 → 첫 세트 머신 RPE 7.5로 낮춰 진입.' },
+            { id: 'c2', date: '2026-11-30', insight: '오전 07:40 + 5일 공백 조합에서는 45초 로잉 10→6cal(60%). 오전 첫 세트는 8cal로 하향 보정 확정.' },
+            { id: 'c3', date: '2026-12-02', insight: '오전 수업이라도 저반복 스트렝스(3 TnG 스내치)는 35kg PR 달성 → 스트렝스는 -2.5kg 보정으로 상향.' }
+          ]
+        },
+        settings: {
+          theme: 'dark',
+          aiProvider: 'local',
+          aiModel: 'gemini-3.8-flash',
+          apiKey: '',
+          pushTime: '20:00',
+          aux: { p1: true, p2: false, burpee: false }
+        },
+        workouts: unpackWorkouts(),
+        pendingCheckins: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    let STATE = loadState();
+    let UI = {
+      tab: 'home',
+      coachMode: 'pre',
+      coachDate: '2026-12-03',
+      coachTime: '오전 07:40',
+      coachCat: '크로스핏',
+      coachRx: '',
+      coachNote: '',
+      coachImgs: [],
+      activePendingId: null,
+      lastPreResult: null,
+      lastPostResult: null,
+      growthCat: 'snatch',
+      growthSub: { rowing: 'dist_4min', wallball: 'weight_lb', gymnastics: 'retention', running: 'attendance' },
+      hiddenSeries: {},
+      selectedChartPt: null,
+      reportPeriod: 'weekly',
+      archiveMonth: '2026-12',
+      archiveDate: '',
+      archiveCat: '전체',
+      archiveSearch: '',
+      archiveSelectedId: 'w_054',
+      settingsOpen: false,
+      loadingAI: false,
+      toast: null
+    };
+
+    function saveState() {
+      syncGoals();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+    }
+
+    function syncGoals() {
+      const done = STATE.workouts.filter(w => w.status === 'completed');
+      const maxM = (g, s, fb) => {
+        const v = done.flatMap(w => (w.metrics||[]).filter(m => m.group === g && m.series === s).map(m => m.value));
+        return v.length ? Math.max(...v) : fb;
+      };
+      STATE.profile.plan.retestGoals.forEach(g => {
+        if (g.id === 'g1') g.current = maxM('rowing', 'dist_4min', g.current);
+        if (g.id === 'g2') g.current = maxM('gymnastics', 'strict_pullup', g.current);
+        if (g.id === 'g3') g.current = maxM('clean', 'barbell', g.current);
+        if (g.id === 'g4') g.current = maxM('gymnastics', 'retention_burpee', g.current);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      UI.toast = msg;
+      render();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { UI.toast = null; render(); }, 3000);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtVal(val, unit) {
+      if (unit === '초') {
+        const m = Math.floor(val / 60), s = Math.round(val % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+      if (unit === '분') {
+        const m = Math.floor(val), s = Math.round((val - m) * 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+      return `${Number.isInteger(val) ? val : val.toFixed(1)}${unit}`;
+    }
+
+    function computeReadiness(targetDate) {
+      const done = STATE.workouts.filter(w => w.status === 'completed').sort((a,b) => b.date.localeCompare(a.date));
+      const dates = [...new Set(done.map(w => w.date))].sort((a,b) => b.localeCompare(a));
+      const latestDate = dates[0] || '2026-12-02';
+      const refStr = targetDate || latestDate;
+      const refD = new Date(refStr + 'T00:00:00');
+      const prevDates = targetDate ? dates.filter(d => d < targetDate) : dates;
+      const lastDate = prevDates[0] || latestDate;
+      const daysSince = Math.max(0, Math.round((refD - new Date(lastDate + 'T00:00:00')) / 86400000));
+
+      const latestD = new Date(latestDate + 'T00:00:00');
+      const day = latestD.getDay();
+      const mon = new Date(latestD.getTime() + (day === 0 ? -6 : 1 - day) * 86400000);
+      const monStr = mon.toISOString().slice(0,10);
+      const sunStr = new Date(mon.getTime() + 6 * 86400000).toISOString().slice(0,10);
+      const weekMap = new Map();
+      done.filter(w => w.date >= monStr && w.date <= sunStr).forEach(w => { if (!weekMap.has(w.date)) weekMap.set(w.date, w.category); });
+      let weekCF = 0, weekHX = 0;
+      weekMap.forEach(c => { if (c === '크로스핏') weekCF++; if (c === '하이록스') weekHX++; });
+
+      const d7 = new Date(latestD.getTime() - 6 * 86400000).toISOString().slice(0,10);
+      const d28 = new Date(latestD.getTime() - 27 * 86400000).toISOString().slice(0,10);
+      const acute7 = dates.filter(d => d >= d7 && d <= latestDate).length;
+      const chronic = dates.filter(d => d >= d28 && d <= latestDate).length / 4;
+      const acwr = chronic > 0 ? +(acute7 / chronic).toFixed(2) : 1.0;
+
+      const lastLogs = done.filter(w => w.date === lastDate);
+      return {
+        totalSessions: dates.length, lastDate, daysSince,
+        lastSummary: lastLogs.map(w => `${w.category}${w.part?' '+w.part:''}: ${w.prescription.slice(0,38)}`).join(' / '),
+        weekRange: `${monStr.slice(5)} ~ ${sunStr.slice(5)}`,
+        weekTotal: weekMap.size, weekCF, weekHX, acwr, acute7, chronic: +chronic.toFixed(1)
+      };
+    }
+
+    // =========================================================================
+    // 2. AI COACHING (LIVE GEMINI API OPTIONAL + BUILT-IN SMART COACH)
+    // =========================================================================
+    async function callGeminiIfConfigured(prompt, imgs) {
+      const { aiProvider, aiModel, apiKey } = STATE.settings;
+      if (aiProvider !== 'gemini' || !apiKey) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiModel || 'gemini-3.8-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [{ text: prompt }];
+      (imgs || []).forEach(src => {
+        const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      });
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0.4, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error('Gemini API 응답 오류: ' + res.status);
+      const json = await res.json();
+      const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+      return JSON.parse(txt.replace(/^```json|```$/g, '').trim());
+    }
+
+    function extractMetrics(text) {
+      const metrics = [];
+      const seqM = text.match(/(\d{2,3}(?:\.\d)?)(?:\s*[/,\s]\s*(\d{2,3}(?:\.\d)?)){2,6}/);
+      const seq = seqM ? seqM[0].split(/[/,\s]+/).map(Number).filter(n => !isNaN(n) && n >= 5 && n <= 200) : [];
+      const kgs = [...text.matchAll(/(\d{1,3}(?:\.\d)?)\s*kg/gi)].map(m => parseFloat(m[1]));
+      const maxKg = Math.max(0, ...kgs, ...(seq.length ? seq : [0]));
+      const isDB = /덤벨|\bdb\b/i.test(text), isKB = /케틀벨|\bkb\b/i.test(text);
+
+      if (/스내치|snatch/i.test(text) && maxKg > 0)
+        metrics.push({ group:'snatch', series: isDB?'dumbbell':isKB?'kettlebell':'barbell', label: isDB?'덤벨 스내치':isKB?'케틀벨 스내치':'바벨 스내치', value: maxKg, unit:'kg', note: seq.length ? seq.join('/')+'kg' : maxKg+'kg' });
+      if (/클린|clean/i.test(text) && maxKg > 0)
+        metrics.push({ group:'clean', series: isDB?'dumbbell':'barbell', label: isDB?'덤벨 클린':'바벨 클린&저크', value: maxKg, unit:'kg', note: maxKg+'kg' });
+      if (/프레스|press|쓰러스터|thruster|저크/i.test(text) && maxKg > 0) {
+        const ser = isDB?'thruster_db':/스트릭트|숄더/.test(text)?'strict_press':/쓰러스터|thruster/i.test(text)?'thruster_bb':'push_press';
+        metrics.push({ group:'press', series: ser, label: ser==='strict_press'?'스트릭트 프레스':ser==='thruster_db'?'덤벨 프레스·쓰러스터':'바벨 프레스·쓰러스터', value: maxKg, unit:'kg', note: maxKg+'kg' });
+      }
+      if (/데드리프트|deadlift|rdl/i.test(text) && maxKg > 0)
+        metrics.push({ group:'deadlift', series: /rdl/i.test(text)?'rdl':'deadlift', label: /rdl/i.test(text)?'RDL':'데드리프트', value: maxKg, unit:'kg', note: maxKg+'kg' });
+      const lbM = text.match(/월볼[^\d]*(\d{1,2})\s*lb|(\d{1,2})\s*lb/i);
+      if (/월볼/.test(text) && lbM)
+        metrics.push({ group:'wallball', series:'weight_lb', label:'월볼 무게', value: parseFloat(lbM[1]||lbM[2]), unit:'lb', note:(lbM[1]||lbM[2])+'lb' });
+      const puM = text.match(/(?:무보조|스트릭트)\s*풀업[^\d]*(\d{1,2})/);
+      if (puM) metrics.push({ group:'gymnastics', series:'strict_pullup', label:'무보조 스트릭트 풀업', value: parseInt(puM[1],10), unit:'회', note:'무보조 '+puM[1]+'개' });
+      const rowM = text.match(/로잉[^\d]*(\d{3,4})\s*m/i);
+      if (rowM && parseInt(rowM[1],10) >= 600 && parseInt(rowM[1],10) <= 1300)
+        metrics.push({ group:'rowing', series:'dist_4min', label:'4분 로잉 거리', value: parseInt(rowM[1],10), unit:'m', note: rowM[1]+'m' });
+
+      let firstSet = '', lastSet = '', retentionPct = null;
+      const arrM = text.match(/(\d{1,3})\s*(?:→|->)\s*(?:\d{1,3}\s*(?:→|->)\s*)*(\d{1,3})/);
+      if (arrM && parseFloat(arrM[1]) > 0) {
+        firstSet = arrM[1]; lastSet = arrM[2];
+        retentionPct = Math.round((parseFloat(arrM[2]) / parseFloat(arrM[1])) * 100);
+      } else if (seq.length >= 3) {
+        firstSet = String(seq[0]); lastSet = String(seq[seq.length-1]);
+        retentionPct = Math.round((seq[seq.length-1] / seq[0]) * 100);
+      }
+      if (retentionPct !== null && /버피|burpee/i.test(text))
+        metrics.push({ group:'gymnastics', series:'retention_burpee', label:'버피 와드 유지율', value: Math.min(100, retentionPct), unit:'%', note: `${firstSet}→${lastSet}` });
+      return { metrics, firstSet, lastSet, retentionPct };
+    }
+
+    async function runPreWod() {
+      if (!UI.coachRx.trim() && UI.coachImgs.length === 0) {
+        showToast('링코 스샷을 올리거나 와드 내용을 입력해 주세요.'); return;
+      }
+      UI.loadingAI = true; render();
+      const r = computeReadiness(UI.coachDate);
+      const isMorning = UI.coachTime.includes('오전');
+      let prediction = null;
+      let providerUsed = '로컬 스마트 코치';
+
+      try {
+        const llm = await callGeminiIfConfigured(
+          `당신은 크로스핏터 행크의 AI 코치입니다. 날짜 ${UI.coachDate}, 시간대 ${UI.coachTime}, 최근 운동 ${r.lastDate}(${r.daysSince}일 전). 첨부 이미지와 텍스트(${UI.coachRx})를 분석해 JSON {"parsedPrescription","predictedWeight","predictedResult","pacingPlan","historicalBasis","injuryNote"} 로 짧게 한국어 답변하세요.`,
+          UI.coachImgs
+        );
+        if (llm && llm.predictedWeight) {
+          prediction = llm;
+          providerUsed = `Gemini (${STATE.settings.aiModel})`;
+        }
+      } catch (e) {
+        providerUsed = '로컬 코치 (API 연결 불가 시 자동 전환)';
+      }
+
+      if (!prediction) {
+        const t = UI.coachRx;
+        const hasClean = /클린|clean/i.test(t);
+        const hasPress = /프레스|press|쓰러스터/i.test(t);
+        const hasSnatch = /스내치|snatch/i.test(t) || UI.coachImgs.length > 0;
+        const recW = hasClean
+          ? (isMorning ? '바벨 파워클린 30~32.5kg (오전 보정)' : '바벨 파워클린 35kg / 스트렝스 40kg')
+          : hasPress ? (isMorning ? '프레스 25~27.5kg' : '프레스 30 → 32.5kg')
+          : hasSnatch ? (isMorning ? '스트렝스 30→32.5→35kg / 메트콘 25~30kg' : '스트렝스 32.5→35→37.5kg / 메트콘 30kg')
+          : (isMorning ? 'BG~SC 스케일 · 월볼 14lb · 로잉 첫 세트 8cal' : 'SC~OPEN · 월볼 14lb · 로잉 2:03~2:05');
+        prediction = {
+          parsedPrescription: t || `첨부된 링코 스샷 ${UI.coachImgs.length}장 (Part A/B)`,
+          predictedWeight: recW,
+          predictedResult: isMorning
+            ? '오전 07:40 보정 반영: 스트렝스 90%+ 소화, 메트콘은 초반 페이스 절제 시 타임캡 직전(90~100%) 완주 예상'
+            : '초반 네거티브 스플릿 유지 시 타임캡 내 완주 및 마지막 세트 유지율 68~75% 예상',
+          pacingPlan: '첫 라운드를 마지막 라운드 속도로 시작해 3세트 붕괴 패턴(11/17·11/19·11/30)을 차단하세요. 타임캡 완주 경험이 최우선입니다.',
+          historicalBasis: hasClean
+            ? '근거: 8/12 파워클린 40kg 54회·싱글 45kg, 11/30 오전 35kg'
+            : hasSnatch
+            ? '근거: 12/2 오전 3 TnG 스내치 30/35/35/35/35kg PR, 메트콘 30kg 15/21(TC)'
+            : '근거: 11/10 4분 로잉 1000m(2:00)·무보조 풀업 5개, 11/25 스트릭트 30kg×8',
+          injuryNote: isMorning
+            ? '오전 07:40 수업은 심부체온·근신경 출력이 낮습니다(Chtourou & Souissi). 바벨 전 로잉 5분 + 어깨·흉추 워밍업 5분 필수!'
+            : r.daysSince >= 4
+            ? `${r.daysSince}일 공백 후 복귀입니다. 첫 2세트는 RPE 7로 제한해 건·관절 부하 스파이크를 막으세요.`
+            : 'ACWR 안정권! 오버헤드 동작 전 손목·견갑 외회전 워밍업 5분 권장.'
+        };
+      }
+
+      const pending = {
+        id: 'pend_' + Date.now(),
+        date: UI.coachDate,
+        dayOfWeek: dowKr(UI.coachDate),
+        classTime: UI.coachTime,
+        category: UI.coachCat,
+        prescription: prediction.parsedPrescription || UI.coachRx || '링코 와드',
+        screenshots: UI.coachImgs.slice(0, 2),
+        aiPrediction: prediction,
+        createdAt: new Date().toISOString()
+      };
+      STATE.pendingCheckins = [pending, ...STATE.pendingCheckins.filter(p => p.date !== pending.date)];
+      saveState();
+      UI.lastPreResult = { providerUsed, pending };
+      UI.activePendingId = pending.id;
+      UI.coachRx = pending.prescription;
+      UI.loadingAI = false;
+      showToast('운동 전 전략 & AI 예상 완료! 미기록 시 20:00 체크인에 표시됩니다.');
+    }
+
+    async function runPostWod() {
+      if (UI.coachCat !== '불참' && !UI.coachNote.trim()) {
+        showToast('운동 결과를 편하게 한 줄 이상 적어주세요!'); return;
+      }
+      UI.loadingAI = true; render();
+      const pending = STATE.pendingCheckins.find(p => p.id === UI.activePendingId || p.date === UI.coachDate);
+      const r = computeReadiness(UI.coachDate);
+      const note = UI.coachNote.trim();
+      const isMorning = UI.coachTime.includes('오전');
+      const isHard = /숨|죽을|힘들|무너|타임캡|tc|오버페이스/i.test(note);
+
+      if (UI.coachCat === '불참') {
+        STATE.workouts.unshift({
+          id: 'w_' + Date.now(), date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
+          classTime: '', category: '불참', part: '',
+          prescription: UI.coachRx ? `불참 (예정: ${UI.coachRx})` : '불참',
+          execution: '', result: '', memo: note || '불참 기록', uncertain: false,
+          status: 'absent', firstSet: '', lastSet: '', retentionPct: null, screenshots: [], metrics: []
+        });
+        STATE.pendingCheckins = STATE.pendingCheckins.filter(p => p.date !== UI.coachDate);
+        saveState();
+        UI.loadingAI = false; UI.coachNote = '';
+        showToast('불참 기록을 저장했습니다. 죄책감 대신 다음 세션 가볍게 복귀해요!');
+        return;
+      }
+
+      const ab = note.match(/a[는은:\s]+(.+?)(?:\s+b[는은:\s]+(.+))$/i);
+      const created = [];
+      const rxBase = UI.coachRx || pending?.prescription || '와드 기록';
+
+      if (ab && ab[2]) {
+        const eA = extractMetrics(rxBase + ' ' + ab[1]);
+        const eB = extractMetrics(rxBase + ' ' + ab[2]);
+        created.push({
+          id: 'w_' + Date.now() + '_a', date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
+          classTime: UI.coachTime, category: UI.coachCat, part: 'A',
+          prescription: rxBase, execution: ab[1].trim(), result: ab[1].trim(),
+          memo: isMorning ? '오전 07:40 수업' : '', uncertain: /불확실|아마/.test(ab[1]),
+          status: 'completed', firstSet: eA.firstSet, lastSet: eA.lastSet, retentionPct: eA.retentionPct,
+          screenshots: [], metrics: eA.metrics
+        });
+        created.push({
+          id: 'w_' + Date.now() + '_b', date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
+          classTime: UI.coachTime, category: UI.coachCat, part: 'B',
+          prescription: rxBase, execution: ab[2].trim(), result: ab[2].trim(),
+          memo: isHard ? '호흡/페이스 부담 구간 발생' : '', uncertain: /불확실|아마/.test(ab[2]),
+          status: 'completed', firstSet: eB.firstSet, lastSet: eB.lastSet, retentionPct: eB.retentionPct,
+          screenshots: [], metrics: eB.metrics
+        });
+      } else {
+        const ext = extractMetrics(rxBase + ' ' + note);
+        created.push({
+          id: 'w_' + Date.now(), date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
+          classTime: UI.coachTime, category: UI.coachCat, part: '',
+          prescription: rxBase, execution: note, result: note,
+          memo: [r.daysSince >= 4 ? `${r.daysSince}일 휴식 후` : '', isMorning ? '오전 수업' : ''].filter(Boolean).join(', '),
+          uncertain: /불확실|아마/.test(note), status: 'completed',
+          firstSet: ext.firstSet, lastSet: ext.lastSet, retentionPct: ext.retentionPct,
+          screenshots: [], metrics: ext.metrics
+        });
+      }
+
+      const topM = created.flatMap(c => c.metrics)[0];
+      const reasons = [];
+      if (isMorning) reasons.push('오전 07:40 일주기 근신경 각성 수준');
+      if (r.daysSince >= 4) reasons.push(`${r.daysSince}일 휴식 후 대사 적응 지연`);
+      if (isHard) reasons.push('초반 진입 강도가 젖산 역치를 조기 초과');
+      if (!reasons.length) reasons.push('적절한 회복 간격으로 예상 범위 내 근신경 출력 발현');
+
+      const calInsight = `${UI.coachDate} 보정: ${isMorning?'오전 수업 ':''}${isHard?'호흡 급상승 구간 확인 → 다음 유사 와드 첫 세트 강도 10% 하향 예측':topM?`${topM.label} ${topM.value}${topM.unit} 확인 → 다음 기준선 상향 반영`:'안정 수행 누적'}`;
+      const review = {
+        summary: topM ? `${topM.label} ${topM.value}${topM.unit} 기록 완료! ${isHard?'호흡 부담이 컸지만 끝까지 완주한 점이 좋습니다.':'목표 리듬을 잘 유지했습니다.'}` : '오늘 운동 기록이 시트 메모리에 저장되었습니다!',
+        gapAnalysis: pending
+          ? `운동 전 예상("${pending.aiPrediction.predictedResult}") 대비 ${reasons.join(' · ')} 요인이 실제 결과에 반영되었습니다.`
+          : `기존 기준선 대비 ${reasons.join(' · ')} 요인이 오늘 체감과 결과에 반영되었습니다.`,
+        nextTip: isHard ? '다음 동일 유형 와드에서는 첫 2분을 RPE 7로 낮춰 들어가 후반 유지율 70% 이상을 확보해 보세요.' : '수업 전 스트릭트 풀업 3세트 루틴과 2주 +2.5kg 증량 흐름을 이어가세요.',
+        calibrationInsight: calInsight
+      };
+
+      created[0].aiReview = review;
+      STATE.workouts = [...created, ...STATE.workouts];
+      STATE.pendingCheckins = STATE.pendingCheckins.filter(p => p.date !== UI.coachDate && p.id !== UI.activePendingId);
+      STATE.profile.calibrations.push({ id: 'cal_' + Date.now(), date: UI.coachDate, insight: calInsight });
+      saveState();
+
+      UI.lastPostResult = { review, count: created.length };
+      UI.coachNote = '';
+      UI.activePendingId = null;
+      UI.loadingAI = false;
+      showToast(`기록 ${created.length}건 저장 + 성장 그래프 & 클로드 시트 메모리 업데이트 완료!`);
+    }
+
+    // =========================================================================
+    // 3. ON-DEMAND CLAUDE HANDOFF EXPORTS (MULTI-SHEET .XLS / .CSV / .TXT)
+    // =========================================================================
+    function buildClaudeDocText() {
+      const r = computeReadiness();
+      const done = STATE.workouts.filter(w => w.status === 'completed');
+      const sorted = [...done].sort((a,b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1]?.date || '2026-12-02';
+      const byDate = new Map();
+      done.forEach(w => { if (!byDate.has(w.date)) byDate.set(w.date, w.category); });
+      let box = 0, run = 0;
+      byDate.forEach(c => { if (c === '개인 러닝') run++; else if (c !== '불참') box++; });
+      const best = (g, s, low=false) => {
+        const arr = done.flatMap(w => (w.metrics||[]).filter(m => m.group===g && m.series===s).map(m => ({d:w.date,v:m.value,u:m.unit})));
+        if (!arr.length) return null;
+        return arr.reduce((a,b) => low ? (b.v<a.v?b:a) : (b.v>a.v?b:a));
+      };
+      const pu = best('gymnastics','strict_pullup'), r4 = best('rowing','dist_4min'),
+            cl = best('clean','barbell'), sn = best('snatch','barbell'),
+            pr = best('press','strict_press'), rdl = best('deadlift','rdl'),
+            r5 = best('running','run_5k',true), br = best('gymnastics','retention_burpee');
+
+      return `${STATE.profile.name} 운동 소개 · 기록 방식 · 코칭 방식
+(${latest} 기준, 세션별 상세 기록은 운동기록_2026-06-29_${latest}.xls 참고)
+
+■ 기본 정보
+- 1994년생 남성, 184cm, 78kg
+- 2026-06-29 크로스핏 첫 출석. ${latest}까지 박스 출석 ${box}회 + 개인 러닝 ${run}회 (총 ${byDate.size}회)
+- 다니는 박스: ${STATE.profile.boxSchedule}
+- 최근 출석 리듬: 최근 7일 ${r.acute7}회 / 최근 4주 주평균 ${r.chronic}회 (ACWR ${r.acwr})
+
+■ 기준 기록 (최신 자동 갱신)
+- 무보조 스트릭트 풀업: 최고 ${pu ? `${pu.v}개 (${pu.d})` : '5개'}
+- 로잉 4분 최고: ${r4 ? `${r4.v}m (${r4.d})` : '1000m'}
+- 바벨: 파워클린 ${cl?`${cl.v}kg(${cl.d})`:'45kg'}, 파워스내치 ${sn?`${sn.v}kg(${sn.d})`:'35kg'}, 스트릭트 프레스 ${pr?`${pr.v}kg(${pr.d})`:'30kg'}, RDL ${rdl?`${rdl.v}kg(${rdl.d})`:'43kg'}
+- 러닝 5km 최고: ${r5 ? `${fmtVal(r5.v,'분')} (${r5.d})` : '29:00'}
+- 버피 와드 최고 유지율: ${br ? `${br.v}% (${br.d})` : '58%'}
+
+■ 강점 / 약점
+${STATE.profile.strengths.map(s => '- 강점: ' + s).join('\n')}
+${STATE.profile.weaknesses.map(s => '- 약점: ' + s).join('\n')}
+
+■ 코칭 규칙
+${STATE.profile.coachingRules.join('\n')}
+
+■ 예상 vs 실제 보정 학습 (앱 누적)
+${STATE.profile.calibrations.map(c => `- (${c.date}) ${c.insight}`).join('\n')}
+
+■ 현재 계획 (${STATE.profile.plan.title})
+${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
+- 1월 재측정 목표: ${STATE.profile.plan.retestGoals.map(g => `${g.label} ${g.current}/${g.target}${g.unit}`).join(' · ')}`;
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportExcelWorkbook() {
+      const sorted = [...STATE.workouts].sort((a,b) => a.date === b.date ? (a.part||'').localeCompare(b.part||'') : a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length-1]?.date || '2026-12-02';
+      const x = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const rowXml = cols => `<Row>${cols.map(v => `<Cell><Data ss:Type="${typeof v === 'number' ? 'Number' : 'String'}">${x(v)}</Data></Cell>`).join('')}</Row>`;
+      const mainRows = [
+        ['날짜','요일','수업 시간','구분','파트','와드 형식·처방','수행 (스케일·무게)','결과','메모','첫 세트','마지막 세트','유지율(%)'],
+        ...sorted.map(w => [w.date, w.dayOfWeek, w.classTime||'', w.category||'', w.part||'', w.prescription||'', w.execution||'', w.result||'', w.memo||'', w.firstSet||'', w.lastSet||'', w.retentionPct ?? ''])
+      ];
+      const sumRows = [
+        ['항목','내용','비고'],
+        ['이름 / 신체','행크 (1994년생 남성, 184cm, 78kg)','시작일 2026-06-29'],
+        ['업데이트 기준일', latest, `총 ${sorted.length}건`],
+        ['','',''],
+        ['[1월 재측정 목표]','현재 / 목표','메모'],
+        ...STATE.profile.plan.retestGoals.map(g => [g.label, `${g.current}${g.unit} / ${g.target}${g.unit}`, g.note]),
+        ['','',''],
+        ['[예상 vs 실제 학습 보정]','날짜','내용'],
+        ...STATE.profile.calibrations.map(c => ['보정', c.date, c.insight])
+      ];
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="운동기록"><Table>${mainRows.map(rowXml).join('')}</Table></Worksheet>
+  <Worksheet ss:Name="기준기록·보정"><Table>${sumRows.map(rowXml).join('')}</Table></Worksheet>
+</Workbook>`;
+      downloadBlob(xml, `운동기록_2026-06-29_${latest}.xls`, 'application/vnd.ms-excel;charset=utf-8');
+      showToast(`운동기록_2026-06-29_${latest}.xls 생성·다운로드 완료!`);
+    }
+
+    function exportCSV() {
+      const sorted = [...STATE.workouts].sort((a,b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length-1]?.date || '2026-12-02';
+      const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+      const head = ['날짜','요일','수업 시간','구분','파트','와드 형식·처방','수행 (스케일·무게)','결과','메모','첫 세트','마지막 세트','유지율(%)'];
+      const lines = [head.map(q).join(','), ...sorted.map(w => [w.date,w.dayOfWeek,w.classTime,w.category,w.part,w.prescription,w.execution,w.result,w.memo,w.firstSet,w.lastSet,w.retentionPct??''].map(q).join(','))];
+      downloadBlob('\uFEFF' + lines.join('\r\n'), `운동기록_2026-06-29_${latest}.csv`, 'text/csv;charset=utf-8');
+      showToast('CSV 파일 다운로드 완료!');
+    }
+
+    async function copyClaudeDoc() {
+      const txt = buildClaudeDocText();
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('클로드용 최신 소개·규칙 문서를 복사했어요!');
+      } catch (e) {
+        downloadBlob(txt, '행크_운동소개_코칭방식.txt', 'text/plain;charset=utf-8');
+        showToast('소개 문서를 파일로 다운로드했어요!');
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE MULTI-LINE SVG CHART (INBODY STYLE)
+    // =========================================================================
+    const GROWTH_CATS = [
+      { id:'snatch', name:'스내치', sub:'바벨 · DB · KB' },
+      { id:'clean', name:'클린 & 저크', sub:'바벨 · DB' },
+      { id:'press', name:'프레스 & 쓰러스터', sub:'스트릭트 · 푸시 · DB' },
+      { id:'deadlift', name:'데드리프트 & 하체', sub:'데드 · RDL' },
+      { id:'rowing', name:'로잉 엔진', sub:'4분 거리 · 스플릿 · cal', subs:[{id:'dist_4min',l:'4분 거리(m)'},{id:'split_500m',l:'500m 스플릿'},{id:'cal_per_min',l:'분당 칼로리'}] },
+      { id:'wallball', name:'월볼샷', sub:'무게(lb) · 수행량', subs:[{id:'weight_lb',l:'무게(lb)'},{id:'reps',l:'수행량(회)'}] },
+      { id:'gymnastics', name:'풀업 & 유지율', sub:'버피/머신 % · 풀업', subs:[{id:'retention',l:'유지율(%)'},{id:'strict_pullup',l:'무보조 풀업'}] },
+      { id:'running', name:'러닝 & 월간 출석', sub:'월별 출석 · 5km', subs:[{id:'attendance',l:'월간 출석(회)'},{id:'run_5k',l:'5km 러닝'}] }
+    ];
+
+    function collectPts(group, series) {
+      return STATE.workouts
+        .filter(w => w.status === 'completed')
+        .sort((a,b) => a.date.localeCompare(b.date))
+        .flatMap(w => (w.metrics||[]).filter(m => m.group===group && m.series===series).map(m => ({ date: w.date, value: m.value, note: m.note || w.result })));
+    }
+
+    function getActiveChartConfig() {
+      const c = UI.growthCat, s = UI.growthSub[c];
+      if (c === 'snatch') return { title:'스내치 성장 추이 (바벨 · DB · KB)', sub:'장비별 라인을 켜고 꺼서 비교하세요', target:37.5, targetLabel:'다음 목표 37.5kg', series:[
+        { key:'sn_bb', label:'바벨 스내치', color:'#10d990', unit:'kg', pts: collectPts('snatch','barbell') },
+        { key:'sn_db', label:'덤벨(DB)', color:'#38bdf8', dash:'6 4', unit:'kg', pts: collectPts('snatch','dumbbell') },
+        { key:'sn_kb', label:'케틀벨(KB)', color:'#f59e0b', dash:'2 4', unit:'kg', pts: collectPts('snatch','kettlebell') }
+      ]};
+      if (c === 'clean') return { title:'클린 & 저크 추이 (바벨 · DB)', sub:'1월 파워클린 1RM 50kg 목표', target:50, targetLabel:'1월 목표 50kg', series:[
+        { key:'cl_bb', label:'바벨 클린&저크', color:'#10d990', unit:'kg', pts: collectPts('clean','barbell') },
+        { key:'cl_db', label:'덤벨(DB) 클린', color:'#38bdf8', dash:'6 4', unit:'kg', pts: collectPts('clean','dumbbell') }
+      ]};
+      if (c === 'press') return { title:'프레스 & 쓰러스터 추이', sub:'스트릭트 · 푸시 · 쓰러스터 비교', target:32.5, targetLabel:'목표 32.5kg', series:[
+        { key:'pr_sp', label:'스트릭트 프레스', color:'#10d990', unit:'kg', pts: collectPts('press','strict_press') },
+        { key:'pr_pp', label:'푸시프레스·저크', color:'#38bdf8', unit:'kg', pts: collectPts('press','push_press') },
+        { key:'pr_tb', label:'바벨 쓰러스터', color:'#f59e0b', dash:'6 4', unit:'kg', pts: collectPts('press','thruster_bb') },
+        { key:'pr_td', label:'덤벨(DB)', color:'#fb7185', dash:'2 4', unit:'kg', pts: collectPts('press','thruster_db') }
+      ]};
+      if (c === 'deadlift') return { title:'데드리프트 & RDL 추이', sub:'하체 스트렝스 변화', series:[
+        { key:'dl_d', label:'데드리프트', color:'#10d990', unit:'kg', pts: collectPts('deadlift','deadlift') },
+        { key:'dl_r', label:'RDL', color:'#38bdf8', dash:'6 4', unit:'kg', pts: collectPts('deadlift','rdl') }
+      ]};
+      if (c === 'rowing') {
+        if (s === 'split_500m') return { title:'로잉 500m 스플릿 (낮을수록 빠름)', sub:'2:09 → 2:00 달성', target:118, targetLabel:'목표 1:58', series:[{ key:'rw_sp', label:'500m 스플릿', color:'#38bdf8', unit:'초', lower:true, pts: collectPts('rowing','split_500m') }]};
+        if (s === 'cal_per_min') return { title:'로잉 분당 칼로리 (cal/min)', sub:'인터벌·EMOM 페이스 환산', target:15, targetLabel:'목표 15cal/m', series:[{ key:'rw_cal', label:'분당 칼로리', color:'#f59e0b', unit:'cal/m', pts: collectPts('rowing','cal_per_min') }]};
+        return { title:'4분 로잉 거리 추이 (m)', sub:'932m → 957m → 1000m 우상향', target:1020, targetLabel:'1월 목표 1020m', series:[{ key:'rw_d4', label:'4분 로잉 거리', color:'#10d990', unit:'m', pts: collectPts('rowing','dist_4min') }]};
+      }
+      if (c === 'wallball') {
+        if (s === 'reps') return { title:'월볼샷 세션 수행량 (회)', sub:'볼륨 적응 추이', series:[{ key:'wb_r', label:'월볼 수행량', color:'#38bdf8', unit:'회', pts: collectPts('wallball','reps') }]};
+        return { title:'월볼샷 무게 변화 (lb)', sub:'10lb → 14lb 정착 진행 중', target:14, targetLabel:'14lb 정착', series:[{ key:'wb_w', label:'월볼 무게', color:'#10d990', unit:'lb', pts: collectPts('wallball','weight_lb') }]};
+      }
+      if (c === 'gymnastics') {
+        if (s === 'strict_pullup') return { title:'무보조 스트릭트 풀업 추이', sub:'0 → 3 → 5개 → 목표 8개', target:8, targetLabel:'1월 목표 8개', series:[{ key:'gy_pu', label:'무보조 풀업', color:'#10d990', unit:'회', pts: collectPts('gymnastics','strict_pullup') }]};
+        return { title:'첫 세트 대비 마지막 세트 유지율 (%)', sub:'머신 강점(83~94%) vs 버피 약점(0→58%→목표 70%)', target:70, targetLabel:'1월 버피 목표 70%', series:[
+          { key:'gy_bp', label:'버피 와드 유지율', color:'#fb7185', unit:'%', pts: collectPts('gymnastics','retention_burpee') },
+          { key:'gy_mc', label:'머신(로잉) 유지율', color:'#10d990', dash:'6 4', unit:'%', pts: collectPts('gymnastics','retention_machine') }
+        ]};
+      }
+      if (s === 'run_5k') return { title:'개인 러닝 5km 기록 (분)', sub:'30:03 → 29:00 PR', target:28, targetLabel:'목표 28:00', series:[{ key:'rn_5k', label:'5km 시간', color:'#f59e0b', unit:'분', lower:true, pts: collectPts('running','run_5k') }]};
+      const mMap = new Map();
+      STATE.workouts.filter(w => w.status==='completed').forEach(w => {
+        const ym = w.date.slice(0,7);
+        if (!mMap.has(ym)) mMap.set(ym, new Set());
+        mMap.get(ym).add(w.date);
+      });
+      const attPts = [...mMap.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([ym,set])=>({date:ym+'-01',value:set.size,note:`${ym} 총 ${set.size}회 출석`}));
+      return { title:'월간 출석 추이 (회)', sub:'주 3회 기준 월 12회 목표', target:12, targetLabel:'월 12회 목표', series:[{ key:'rn_att', label:'월간 출석', color:'#10d990', unit:'회', pts: attPts }]};
+    }
+
+    function renderMultiLineSVG(cfg) {
+      const vis = cfg.series.filter(s => !UI.hiddenSeries[s.key] && s.pts.length > 0);
+      const dates = [...new Set(vis.flatMap(s => s.pts.map(p => p.date)))].sort();
+      const vals = vis.flatMap(s => s.pts.map(p => p.value));
+      if (typeof cfg.target === 'number') vals.push(cfg.target);
+      const unit = vis[0]?.unit || cfg.series[0]?.unit || '';
+      const rawMin = vals.length ? Math.min(...vals) : 0, rawMax = vals.length ? Math.max(...vals) : 100;
+      const span = Math.max(rawMax - rawMin, rawMax * 0.15, 2);
+      const minV = Math.max(0, rawMin - span * 0.18), maxV = rawMax + span * 0.18;
+
+      const W = 580, H = 236, pL = 50, pR = 16, pT = 18, pB = 30, pW = W - pL - pR, pH = H - pT - pB;
+      const gx = d => dates.length <= 1 ? pL + pW/2 : pL + (dates.indexOf(d) / (dates.length - 1)) * pW;
+      const gy = v => maxV === minV ? pT + pH/2 : pT + pH - ((v - minV) / (maxV - minV)) * pH;
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(t => minV + (maxV - minV) * t);
+      const xIdxs = dates.length <= 5 ? dates.map((_,i)=>i) : [0, Math.floor((dates.length-1)*0.25), Math.floor((dates.length-1)*0.5), Math.floor((dates.length-1)*0.75), dates.length-1];
+
+      let activePt = UI.selectedChartPt;
+      if (!activePt && vis[0]?.pts.length) {
+        const last = vis[0].pts[vis[0].pts.length-1];
+        activePt = { label: vis[0].label, color: vis[0].color, date: last.date, value: last.value, unit: vis[0].unit, note: last.note };
+      }
+
+      const legendHtml = cfg.series.map(s => {
+        const off = UI.hiddenSeries[s.key] || !s.pts.length;
+        return `<button type="button" class="chip" style="opacity:${off?0.45:1};color:${off?'var(--app-muted)':'var(--app-fg)'}" onclick="toggleLine('${s.key}')">
+          <span style="width:10px;height:3px;border-radius:2px;background:${s.color};display:inline-block"></span>
+          ${esc(s.label)} (${s.pts.length})
+        </button>`;
+      }).join('');
+
+      const svg = dates.length === 0
+        ? `<div class="surface2 p-8 text-center text-xs" style="color:var(--app-muted)">표시할 라인을 하나 이상 켜주세요.</div>`
+        : `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
+            ${yTicks.map(tv => {
+              const y = gy(tv);
+              return `<line x1="${pL}" x2="${W-pR}" y1="${y}" y2="${y}" stroke="var(--app-bd)" stroke-width="1"/>
+                      <text x="${pL-7}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--app-muted)" class="mono">${esc(fmtVal(Math.round(tv*10)/10, unit))}</text>`;
+            }).join('')}
+            ${typeof cfg.target === 'number' ? `
+              <line x1="${pL}" x2="${W-pR}" y1="${gy(cfg.target)}" y2="${gy(cfg.target)}" stroke="var(--app-amber)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <text x="${W-pR}" y="${gy(cfg.target)-5}" text-anchor="end" font-size="12" font-weight="700" fill="var(--app-amber)">${esc(cfg.targetLabel||'목표')}</text>` : ''}
+            ${vis.map(s => {
+              const sorted = [...s.pts].sort((a,b)=>a.date.localeCompare(b.date));
+              const dPath = sorted.map((p,i)=>`${i===0?'M':'L'} ${gx(p.date)} ${gy(p.value)}`).join(' ');
+              const best = s.lower ? Math.min(...sorted.map(p=>p.value)) : Math.max(...sorted.map(p=>p.value));
+              return `<path d="${dPath}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>
+                ${sorted.map((p,idx) => {
+                  const cx = gx(p.date), cy = gy(p.value), isPR = p.value === best && sorted.length > 1;
+                  const payload = esc(JSON.stringify({ label: s.label, color: s.color, date: p.date, value: p.value, unit: s.unit, note: p.note||'' }));
+                  return `<g style="cursor:pointer" onclick='pickPt(${payload})'>
+                    ${isPR ? `<circle cx="${cx}" cy="${cy}" r="9" fill="${s.color}" opacity="0.22"/>` : ''}
+                    <circle cx="${cx}" cy="${cy}" r="4.8" fill="var(--app-s1)" stroke="${s.color}" stroke-width="2.4"/>
+                    <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
+                  </g>`;
+                }).join('')}`;
+            }).join('')}
+            ${xIdxs.map(i => `<text x="${gx(dates[i])}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--app-muted)" class="mono">${dates[i].slice(5)}</text>`).join('')}
+          </svg>`;
+
+      return `<div class="surface p-4" data-no-swipe="true">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold m-0">${esc(cfg.title)}</h2>
+            <p class="text-xs mt-0.5 m-0" style="color:var(--app-muted)">${esc(cfg.sub)}</p>
+          </div>
+          ${typeof cfg.target === 'number' ? `<span class="badge mono" style="background:var(--app-amber-soft);color:var(--app-amber)">목표 ${esc(fmtVal(cfg.target, unit))}</span>` : ''}
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">${legendHtml}</div>
+        ${svg}
+        ${activePt ? `<div class="surface2 px-3 py-2.5 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span style="width:9px;height:9px;border-radius:999px;background:${activePt.color};display:inline-block"></span>
+            <strong>${esc(activePt.label)}</strong>
+            <span class="mono" style="color:var(--app-muted)">${esc(activePt.date)}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <strong class="mono text-sm" style="color:${activePt.color}">${esc(fmtVal(activePt.value, activePt.unit))}</strong>
+            ${activePt.note ? `<span style="color:var(--app-fg2)">${esc(activePt.note)}</span>` : ''}
+          </div>
+        </div>` : ''}
+      </div>`;
+    }
+
+    // =========================================================================
+    // 5. TAB RENDERERS
+    // =========================================================================
+    function renderHome(r) {
+      const restWarn = r.daysSince >= 3;
+      const pendingHtml = STATE.pendingCheckins.length > 0
+        ? STATE.pendingCheckins.map(p => `
+          <div class="surface2 p-4 space-y-2.5" style="border-left:3px solid var(--app-amber)">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm">🔔 미기록 와드 체크인 (${esc(p.date)} ${esc(p.dayOfWeek)})</strong>
+              <span class="badge mono" style="background:var(--app-amber-soft);color:var(--app-amber)">${esc(STATE.settings.pushTime)} 알림</span>
+            </div>
+            <p class="text-xs m-0 leading-relaxed" style="color:var(--app-fg2)">
+              올려두신 <strong>${esc(p.category)}</strong> 와드 스샷이 아직 결과 미기록 상태예요. 운동 다녀오셨나요?
+            </p>
+            <div class="surface p-2.5 text-xs" style="color:var(--app-fg2)">
+              <strong style="color:var(--app-fg)">운동 전 AI 예상:</strong> ${esc(p.aiPrediction.predictedResult)}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-primary btn-sm" onclick="openPendingToPost('${p.id}')">✓ 운동 완료 · 결과 입력</button>
+              <button class="btn btn-sm" style="background:var(--app-coral-soft);color:var(--app-coral);border-color:transparent" onclick="markPendingAbsent('${p.id}')">✕ 못 갔어요 (불참)</button>
+            </div>
+          </div>`).join('')
+        : `<div class="surface p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm">🔔 오후 ${esc(STATE.settings.pushTime)} 자동 체크인 대기 중</strong>
+              <span class="badge" style="background:var(--app-accent-soft);color:var(--app-accent)">준비됨</span>
+            </div>
+            <p class="text-xs m-0 leading-relaxed" style="color:var(--app-fg2)">
+              수업 전에 링코 스샷을 올려 전략을 물어보시면, 결과를 깜빡한 날 <strong>${esc(STATE.settings.pushTime)}에 툭</strong> 체크인 카드로 물어봅니다.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-primary btn-sm" onclick="setTab('coach')">📷 운동 전 스샷 전략 묻기</button>
+              <button class="btn btn-sm" onclick="setTab('growth')">📈 내 성장 그래프</button>
+            </div>
+          </div>`;
+
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold m-0">행크님의 오늘 컨디션</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--app-fg2)">누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.lastDate} (${r.daysSince===0?'오늘':r.daysSince+'일 전'})</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="setTab('coach')">📷 링코 스샷 올리기</button>
+        </div>
+
+        <div class="fold-grid">
+          <div class="space-y-3.5">
+            ${pendingHtml}
+            <div class="surface p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-bold m-0">이번 주 출석 & 피로 리듬</h2>
+                  <p class="text-xs m-0 mt-0.5" style="color:var(--app-muted)">${r.weekRange} · 목표: 크로스핏 2 + 하이록스 1</p>
+                </div>
+                <span class="badge mono" style="background:${restWarn?'var(--app-amber-soft)':'var(--app-accent-soft)'};color:${restWarn?'var(--app-amber)':'var(--app-accent)'}">ACWR ${r.acwr.toFixed(2)}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="surface2 p-2.5">
+                  <div class="text-xs" style="color:var(--app-muted)">이번 주</div>
+                  <div class="text-lg font-extrabold mono">${r.weekTotal}<span class="text-xs" style="color:var(--app-muted)">/3</span></div>
+                  <div class="text-xs" style="color:var(--app-fg2)">CF ${r.weekCF} · HX ${r.weekHX}</div>
+                </div>
+                <div class="surface2 p-2.5">
+                  <div class="text-xs" style="color:var(--app-muted)">마지막 운동</div>
+                  <div class="text-lg font-extrabold mono" style="color:${restWarn?'var(--app-amber)':'var(--app-accent)'}">${r.daysSince}일 전</div>
+                  <div class="text-xs" style="color:var(--app-fg2)">${restWarn?'3일 규칙 주의':'리듬 안정'}</div>
+                </div>
+                <div class="surface2 p-2.5">
+                  <div class="text-xs" style="color:var(--app-muted)">누적 출석</div>
+                  <div class="text-lg font-extrabold mono">${r.totalSessions}회</div>
+                  <div class="text-xs" style="color:var(--app-fg2)">6/29 시작</div>
+                </div>
+              </div>
+              <div class="surface2 p-2.5 text-xs leading-relaxed" style="color:var(--app-fg2)">
+                <strong style="color:var(--app-fg)">직전(${r.lastDate}):</strong> ${esc(r.lastSummary)}
+              </div>
+            </div>
+
+            <div class="surface p-4 space-y-2">
+              <h2 class="text-sm font-bold m-0 mb-2">이번 주 보조 훈련 체크</h2>
+              ${[
+                ['p1', '크로스핏 1회차 전 · 스트릭트 풀업 최대 × 3세트', STATE.settings.aux.p1],
+                ['p2', '크로스핏 2회차 전 · 스트릭트 풀업 최대 × 3세트', STATE.settings.aux.p2],
+                ['burpee', '주 1회 수업 후 · 5분 EMOM 버피 6개 (호흡 유지)', STATE.settings.aux.burpee]
+              ].map(([k, txt, on]) => `
+                <button class="surface2 w-full px-3 py-2.5 flex items-center justify-between text-xs text-left cursor-pointer" onclick="toggleAux('${k}')">
+                  <span>${txt}</span>
+                  <span style="color:${on?'var(--app-accent)':'var(--app-muted)'};font-weight:800">${on?'✓ 완료':'○ 미완'}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <div class="surface p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-bold m-0">🎯 1월 둘째 주 재측정 목표</h2>
+                  <p class="text-xs m-0 mt-0.5" style="color:var(--app-muted)">${STATE.profile.plan.title}</p>
+                </div>
+                <button class="btn btn-sm" onclick="setTab('report')">SCI 리포트</button>
+              </div>
+              ${STATE.profile.plan.retestGoals.map(g => {
+                const pct = Math.max(8, Math.min(100, Math.round(((g.current - g.baseline) / Math.max(g.target - g.baseline, 1)) * 100)));
+                const col = pct >= 90 ? 'var(--app-accent)' : pct >= 60 ? 'var(--app-sky)' : 'var(--app-amber)';
+                return `<div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-semibold">${esc(g.label)}</span>
+                    <span class="mono"><strong style="color:var(--app-accent)">${g.current}${g.unit}</strong> <span style="color:var(--app-muted)">/ ${g.target}${g.unit}</span></span>
+                  </div>
+                  <div style="height:7px;border-radius:999px;background:var(--app-s3);overflow:hidden">
+                    <div style="height:100%;width:${pct}%;background:${col};border-radius:999px"></div>
+                  </div>
+                  <div class="text-xs mt-1" style="color:var(--app-muted)">${esc(g.note)}</div>
+                </div>`;
+              }).join('')}
+            </div>
+
+            <div class="surface p-4 space-y-2.5">
+              <div>
+                <h2 class="text-sm font-bold m-0">✨ 코치가 학습한 보정 규칙</h2>
+                <p class="text-xs m-0 mt-0.5" style="color:var(--app-muted)">예상 vs 실제 오차 분석이 다음 예측에 자동 반영</p>
+              </div>
+              ${[...STATE.profile.calibrations].reverse().slice(0,4).map(c => `
+                <div class="surface2 p-2.5 text-xs leading-relaxed">
+                  <div class="mono font-bold mb-0.5" style="color:var(--app-sky)">${esc(c.date)} 보정</div>
+                  <div style="color:var(--app-fg2)">${esc(c.insight)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCoach() {
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold m-0">AI 코칭 & 기록</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--app-fg2)">링코 스샷으로 운동 전 예상 받고, 운동 후 짧게 적어 자동 보정하세요</p>
+          </div>
+          <span class="badge mono" style="background:var(--app-s2);color:var(--app-fg2)">${STATE.settings.aiProvider==='local'?'로컬 스마트 코치':STATE.settings.aiProvider.toUpperCase()+' · '+STATE.settings.aiModel}</span>
+        </div>
+
+        <div class="fold-grid">
+          <div class="surface p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl" style="background:var(--app-s2);border:1px solid var(--app-bd)">
+              <button class="py-2 rounded-lg text-xs font-bold cursor-pointer border-0" style="background:${UI.coachMode==='pre'?'var(--app-s1)':'transparent'};color:${UI.coachMode==='pre'?'var(--app-accent)':'var(--app-fg2)'}" onclick="UI.coachMode='pre';render()">운동 전 · 전략 & 예상</button>
+              <button class="py-2 rounded-lg text-xs font-bold cursor-pointer border-0" style="background:${UI.coachMode==='post'?'var(--app-s1)':'transparent'};color:${UI.coachMode==='post'?'var(--app-accent)':'var(--app-fg2)'}" onclick="UI.coachMode='post';render()">운동 후 · 결과 & 보정</button>
+            </div>
+
+            <label class="block p-4 rounded-xl text-center cursor-pointer" style="border:1.5px dashed var(--app-bd2);background:var(--app-s2)">
+              <input type="file" accept="image/*" multiple style="display:none" onchange="onUploadImgs(this.files)" />
+              <div class="text-sm font-bold">📷 링코 스샷 올리기 (갤러리 · 구글 포토 통합)</div>
+              <div class="text-xs mt-1" style="color:var(--app-muted)">A/B 파트 여러 장 선택 가능</div>
+            </label>
+            <div class="flex items-center justify-between text-xs">
+              <span style="color:var(--app-muted)">${UI.coachImgs.length ? UI.coachImgs.length + '장 첨부됨' : '첨부된 이미지 없음'}</span>
+              <button class="btn btn-sm" onclick="loadSampleWod()">12/2 링코 예시 채우기</button>
+            </div>
+            ${UI.coachImgs.length ? `<div class="grid grid-cols-4 gap-2">${UI.coachImgs.map((s,i)=>`<div class="relative rounded-lg overflow-hidden" style="aspect-ratio:9/14;background:var(--app-s3)"><img src="${s}" style="width:100%;height:100%;object-fit:cover"/><button onclick="UI.coachImgs.splice(${i},1);render()" style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:99px;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:11px;cursor:pointer">✕</button></div>`).join('')}</div>` : ''}
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">날짜</div>
+                <input type="date" class="inp mono" value="${esc(UI.coachDate)}" onchange="UI.coachDate=this.value" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">수업 시간대</div>
+                <div class="flex flex-wrap gap-1">
+                  ${['오전 07:40','저녁 19:40','미지정'].map(t=>`<button class="chip ${UI.coachTime===t?'active':''}" onclick="UI.coachTime='${t}';render()">${t}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">구분</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['크로스핏','하이록스','개인 러닝','불참'].map(c=>`<button class="chip ${UI.coachCat===c?'active':''}" onclick="UI.coachCat='${c}';render()">${c}</button>`).join('')}
+              </div>
+            </div>
+
+            ${UI.coachMode === 'pre' ? `
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">와드 내용 / 질문</div>
+                <textarea class="inp" rows="3" placeholder="예: A 3 TnG 스내치 5세트 / B For Time 줄넘기 + 21 스내치. 오전인데 무게 얼마 갈까?" oninput="UI.coachRx=this.value">${esc(UI.coachRx)}</textarea>
+              </div>
+              <button class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPreWod()">${UI.loadingAI?'분석 중...':'✨ 무게 추천 & AI 예상 기록 받기'}</button>
+            ` : `
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">와드 처방 (선택)</div>
+                <input class="inp" value="${esc(UI.coachRx)}" placeholder="예: A 3 TnG 스내치 / B For Time 줄넘기 + 스내치" oninput="UI.coachRx=this.value" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold mb-1" style="color:var(--app-fg2)">어떻게 수행했나요? (평소처럼 짧고 편하게!)</div>
+                <textarea class="inp" rows="3" placeholder="예: a는 30 35 35 35 35로 했고 b는 싱글언더 400개 스내치 30kg 타임캡 15개. 스내치 10개부터 숨이 엄청 찼어" oninput="UI.coachNote=this.value">${esc(UI.coachNote)}</textarea>
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  ${['불확실','타임캡','초반 오버페이스','숨 엄청 찼음'].map(tag=>`<button class="chip" onclick="UI.coachNote=(UI.coachNote?UI.coachNote+' · ':'')+'${tag}';render()">+ ${tag}</button>`).join('')}
+                </div>
+              </div>
+              <button class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPostWod()">${UI.loadingAI?'저장 & 분석 중...':'✓ 기록 저장 & 예상 대비 보정하기'}</button>
+            `}
+          </div>
+
+          <div class="space-y-3.5">
+            ${UI.lastPreResult ? `
+              <div class="surface p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <strong class="text-sm">✨ 운동 전 전략 & AI 예상 (${esc(UI.lastPreResult.pending.date)})</strong>
+                  <span class="badge" style="background:var(--app-amber-soft);color:var(--app-amber)">20시 체크인 예약</span>
+                </div>
+                <div class="surface2 p-3 text-xs space-y-1">
+                  <div class="font-bold" style="color:var(--app-accent)">추천 무게 & 스케일</div>
+                  <div class="text-sm font-bold">${esc(UI.lastPreResult.pending.aiPrediction.predictedWeight)}</div>
+                  <div style="color:var(--app-muted)">${esc(UI.lastPreResult.pending.aiPrediction.historicalBasis)}</div>
+                </div>
+                <div class="surface2 p-3 text-xs space-y-1">
+                  <div class="font-bold" style="color:var(--app-sky)">AI의 오늘 예상 기록 (운동 후 비교!)</div>
+                  <div class="leading-relaxed">${esc(UI.lastPreResult.pending.aiPrediction.predictedResult)}</div>
+                </div>
+                <div class="surface2 p-3 text-xs space-y-1">
+                  <div class="font-bold" style="color:var(--app-muted)">페이스 전략</div>
+                  <div class="leading-relaxed" style="color:var(--app-fg2)">${esc(UI.lastPreResult.pending.aiPrediction.pacingPlan)}</div>
+                </div>
+                <div class="p-3 rounded-xl text-xs leading-relaxed" style="background:var(--app-amber-soft);color:var(--app-amber)">
+                  ⚠️ ${esc(UI.lastPreResult.pending.aiPrediction.injuryNote)}
+                </div>
+                <button class="btn btn-sm" onclick="UI.coachMode='post';render()">운동 끝났어요 → 결과 입력하기</button>
+              </div>` : ''}
+
+            ${UI.lastPostResult ? `
+              <div class="surface p-4 space-y-2.5">
+                <strong class="text-sm">🧠 운동 후 분석 & 보정 완료 (${UI.lastPostResult.count}건 저장됨)</strong>
+                <div class="surface2 p-3 text-xs leading-relaxed"><strong style="color:var(--app-accent)">핵심 요약:</strong> ${esc(UI.lastPostResult.review.summary)}</div>
+                <div class="surface2 p-3 text-xs leading-relaxed"><strong style="color:var(--app-amber)">예상 vs 실제 원인 분석:</strong> ${esc(UI.lastPostResult.review.gapAnalysis)}</div>
+                <div class="surface2 p-3 text-xs leading-relaxed"><strong style="color:var(--app-sky)">다음 바꿀 점:</strong> ${esc(UI.lastPostResult.review.nextTip)}</div>
+                <div class="p-2.5 rounded-xl text-xs font-semibold" style="background:var(--app-accent-soft);color:var(--app-accent)">✓ ${esc(UI.lastPostResult.review.calibrationInsight)}</div>
+              </div>` : ''}
+
+            ${!UI.lastPreResult && !UI.lastPostResult ? `
+              <div class="surface p-4 space-y-2 text-xs leading-relaxed" style="color:var(--app-fg2)">
+                <strong class="text-sm" style="color:var(--app-fg)">사용 가이드</strong>
+                <p class="m-0">1. <strong>운동 전</strong>: 링코 스샷이나 처방을 넣고 [무게 추천 & AI 예상]을 받으면 홈에 20시 체크인이 예약됩니다.</p>
+                <p class="m-0">2. <strong>운동 후</strong>: 평소처럼 한 줄로 적으면 <strong>성장 그래프 + 클로드 시트 메모리</strong>가 자동 업데이트되고, 예상과 다른 원인을 학습합니다.</p>
+                <p class="m-0">3. 설정(⚙️)에 <strong>Gemini API 키</strong>를 넣으면 링코 이미지를 AI Vision으로 직접 읽습니다.</p>
+              </div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderGrowth(r) {
+      const cfg = getActiveChartConfig();
+      const catMeta = GROWTH_CATS.find(c => c.id === UI.growthCat);
+      const getSum = (g, s, u) => {
+        const pts = collectPts(g, s);
+        if (!pts.length) return { best: '-', delta: '대기' };
+        const best = Math.max(...pts.map(p => p.value));
+        const d = pts[pts.length-1].value - pts[0].value;
+        return { best: fmtVal(best, u), delta: pts.length <= 1 ? '첫 기록' : `${d>=0?'+':''}${Number.isInteger(d)?d:d.toFixed(1)}${u}` };
+      };
+      const sums = {
+        snatch: getSum('snatch','barbell','kg'), clean: getSum('clean','barbell','kg'),
+        press: getSum('press','strict_press','kg'), deadlift: getSum('deadlift','rdl','kg'),
+        rowing: getSum('rowing','dist_4min','m'), wallball: getSum('wallball','weight_lb','lb'),
+        gymnastics: getSum('gymnastics','strict_pullup','회'),
+        running: { best: r.totalSessions + '회', delta: '5km 29:00' }
+      };
+
+      const flatRows = cfg.series.flatMap(s => s.pts.map(p => ({
+        date: p.date, label: s.label, color: s.color, val: fmtVal(p.value, s.unit), note: p.note || ''
+      }))).sort((a,b) => b.date.localeCompare(a.date));
+
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold m-0">성장 그래프</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--app-fg2)">인바디처럼 종목별 변화와 장비별(바벨·DB·KB) 꺾은선을 비교하세요</p>
+          </div>
+          <span class="badge" style="background:var(--app-accent-soft);color:var(--app-accent)">${STATE.workouts.length}건 누적</span>
+        </div>
+
+        <div class="fold-grid growth-grid">
+          <div class="cat-strip" data-no-swipe="true">
+            ${GROWTH_CATS.map(c => {
+              const sm = sums[c.id], act = UI.growthCat === c.id;
+              return `<button class="cat-btn ${act?'active':''}" onclick="UI.growthCat='${c.id}';UI.selectedChartPt=null;render()">
+                <div>
+                  <div class="text-xs font-bold">${c.name}</div>
+                  <div class="text-xs" style="color:var(--app-muted);font-size:11px">${c.sub}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="mono font-extrabold text-sm" style="color:${act?'var(--app-accent)':'var(--app-fg)'}">${sm.best}</div>
+                  <div class="text-xs" style="color:var(--app-fg2);font-size:11px">${sm.delta}</div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="space-y-3.5">
+            ${catMeta?.subs ? `<div class="flex flex-wrap gap-1.5" data-no-swipe="true">${catMeta.subs.map(st=>`<button class="chip ${UI.growthSub[UI.growthCat]===st.id?'active':''}" onclick="UI.growthSub['${UI.growthCat}']='${st.id}';UI.selectedChartPt=null;render()">${st.l}</button>`).join('')}</div>` : ''}
+            ${renderMultiLineSVG(cfg)}
+            <div class="surface p-4">
+              <h3 class="text-sm font-bold m-0 mb-2.5">상세 측정 이력 (${flatRows.length}건)</h3>
+              <div class="space-y-1.5" style="max-height:240px;overflow-y:auto">
+                ${flatRows.map(row => `<div class="surface2 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div style="min-width:0">
+                    <div class="flex items-center gap-1.5">
+                      <span style="width:7px;height:7px;border-radius:99px;background:${row.color};flex-shrink:0"></span>
+                      <span class="mono" style="color:var(--app-muted)">${row.date}</span>
+                      <strong>${esc(row.label)}</strong>
+                    </div>
+                    ${row.note ? `<div class="truncate mt-0.5" style="color:var(--app-fg2)">${esc(row.note)}</div>` : ''}
+                  </div>
+                  <strong class="mono shrink-0" style="color:${row.color}">${esc(row.val)}</strong>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderReport(r) {
+      const w = UI.reportPeriod === 'weekly';
+      const snBest = Math.max(35, ...collectPts('snatch','barbell').map(p=>p.value));
+      const clBest = Math.max(45, ...collectPts('clean','barbell').map(p=>p.value));
+      const prBest = Math.max(30, ...collectPts('press','strict_press').map(p=>p.value));
+
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold m-0">주간 · 월간 심층 리포트</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--app-fg2)">최신 체육학·크로스핏·심리학 SCI 논문 & 교과서 기반 분석</p>
+          </div>
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl" style="background:var(--app-s2);border:1px solid var(--app-bd);width:176px">
+            <button class="py-1.5 rounded-lg text-xs font-bold border-0 cursor-pointer" style="background:${w?'var(--app-s1)':'transparent'};color:${w?'var(--app-accent)':'var(--app-fg2)'}" onclick="UI.reportPeriod='weekly';render()">주간 리포트</button>
+            <button class="py-1.5 rounded-lg text-xs font-bold border-0 cursor-pointer" style="background:${!w?'var(--app-s1)':'transparent'};color:${!w?'var(--app-accent)':'var(--app-fg2)'}" onclick="UI.reportPeriod='monthly';render()">월간 리포트</button>
+          </div>
+        </div>
+
+        <div class="surface p-4 flex flex-wrap items-center justify-between gap-3">
+          <div style="flex:1;min-width:220px">
+            <span class="badge mb-1.5" style="background:var(--app-accent-soft);color:var(--app-accent)">${w?'WEEKLY DIAGNOSTIC':'MONTHLY DIAGNOSTIC'}</span>
+            <h2 class="text-base font-extrabold m-0 leading-snug">
+              ${w ? `오전 스내치 ${snBest}kg PR 돌파! 로잉 엔진 상위 궤도, 이제 '초반 페이스 절제'만 잡으면 1월 목표 전원 통과`
+                  : `6개월 누적 ${r.totalSessions}회 출석 — 로잉·풀업·스내치 동반 우상향, 중급 전환기 진입`}
+            </h2>
+            <p class="text-xs mt-1.5 m-0 leading-relaxed" style="color:var(--app-fg2)">
+              최근 7일 ${r.acute7}회 / 최근 4주 주평균 ${r.chronic}회 (ACWR ${r.acwr}). Gabbett(2016) 기준 0.8~1.3 부하비가 부상 위험을 최소화하며 체력을 올리는 골든존입니다.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <div class="surface2 px-3.5 py-2.5 text-center">
+              <div class="text-xs" style="color:var(--app-muted)">컨디션</div>
+              <div class="text-xl font-extrabold mono" style="color:var(--app-accent)">84</div>
+            </div>
+            <div class="surface2 px-3.5 py-2.5 text-center">
+              <div class="text-xs" style="color:var(--app-muted)">ACWR</div>
+              <div class="text-xl font-extrabold mono" style="color:var(--app-sky)">${r.acwr}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fold-grid">
+          <div class="surface p-4 space-y-3">
+            <h2 class="text-sm font-bold m-0" style="color:var(--app-sky)">🛡️ 스포츠과학 · 부상 방지 & 성장 전망</h2>
+            <p class="text-xs m-0 leading-relaxed" style="color:var(--app-fg)">
+              ${w ? `11/30 오전 수업(5일 공백 후)에서는 로잉 유지율이 60%(10→6cal)로 떨어졌으나, 48시간 회복 후 12/2 오전 3 TnG 스내치 ${snBest}kg PR을 달성했습니다. 오전 낮은 심부체온은 고반복 대사 출력에 더 크게 작용하고, 저반복 스트렝스는 적응이 진행 중입니다.`
+                  : `6월 말 첫 출석 이후 4분 로잉(932→1000m), 무보조 풀업(0→5개), 바벨 스내치(20→${snBest}kg)가 모두 뚜렷하게 성장했습니다. 유산소 기반(로잉 83~94%) 대비 전신 해당계 완충(버피 유지율 0→58%)이 가장 큰 성장 레버입니다.`}
+            </p>
+            <div class="space-y-1.5 text-xs leading-relaxed" style="color:var(--app-fg2)">
+              <div class="font-bold" style="color:var(--app-amber)">맞춤 부상 방지 프로토콜</div>
+              <ul class="m-0 pl-4 space-y-1">
+                <li><strong>오전 07:40 워밍업:</strong> 아침엔 저녁 대비 심부체온·근신경 속도가 3~7% 낮아 오버헤드 부상 위험이 높음 → 바벨 전 로잉 5분 + 흉추 신전·견갑 외회전 필수.</li>
+                <li><strong>연속 출석(화 하이록스→수 크로스핏):</strong> 전날 하체 인터벌 직후엔 다음 날 바벨 메트콘 중량 10% 하향해 요추 피로 차단.</li>
+                <li><strong>공백(4~5일) 후 복귀:</strong> 첫 2세트는 RPE 7로 제한해 ACWR 급등 및 건 피로 예방.</li>
+              </ul>
+            </div>
+            <div class="space-y-1.5 text-xs leading-relaxed" style="color:var(--app-fg2)">
+              <div class="font-bold" style="color:var(--app-accent)">앞으로의 성장 전망</div>
+              <ul class="m-0 pl-4 space-y-1">
+                <li><strong>4주 후 (1월 재측정):</strong> 주 3회 + 2주 +2.5kg 유지 시 로잉 1020m+, 무보조 풀업 7~8개, 파워클린 47.5~50kg 도달 유력.</li>
+                <li><strong>8~12주 후:</strong> 5분 EMOM 버피 + 네거티브 스플릿으로 유지율 70% 돌파 시 BG에서 SC·AD 경계로 자연 승급.</li>
+              </ul>
+            </div>
+            <div class="space-y-1.5 pt-2" style="border-top:1px solid var(--app-bd)">
+              <div class="text-xs font-bold" style="color:var(--app-muted)">📚 적용된 SCI 논문 & 교과서</div>
+              ${[
+                ['CrossFit Overview: Systematic Review (Claudino et al., 2018 · Sports Medicine SCI)', '피로 상태 기술 붕괴·볼륨 급증이 주 부상 원인 → 타임캡 우선 스케일링 근거'],
+                ['Training-Injury Prevention Paradox (Gabbett, 2016 · BJSM SCI)', 'ACWR 0.8~1.3 유지 및 3일 이내 출석 리듬 근거'],
+                ['Time-of-Day Neuromuscular Review (Chtourou & Souissi · JSCR SCI & 한국운동생리학 연구)', '오전 07:40 수업 동적 워밍업·첫 세트 하향 보정 근거'],
+                ['NSCA Essentials of Strength Training (Haff & Triplett) / ACSM Guidelines', '2주 +2.5kg 점진적 과부하 및 피로 순서 배치 원리']
+              ].map(([t,desc])=>`<div class="surface2 p-2.5 text-xs" style="border-left:2.5px solid var(--app-sky)"><div class="font-bold">${t}</div><div style="color:var(--app-fg2);margin-top:2px">${desc}</div></div>`).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <div class="surface p-4 space-y-3">
+              <h2 class="text-sm font-bold m-0" style="color:var(--app-amber)">🧠 심리학 기반 출석 · 성장 동기부여</h2>
+              <p class="text-xs m-0 leading-relaxed">
+                행크님은 성장 그래프에서 숫자가 올라갈 때 강한 유능감(Competence)을 얻고, 못 간 날도 솔직하게 기록하며 러닝으로 대체하는 높은 자기조절력을 보여줍니다. 이제 "죽을 뻔했다"는 소진형에서 <strong>"페이스를 통제했다"는 숙달형 성취</strong>로 옮길 시점입니다.
+              </p>
+              <div class="surface2 p-3 text-xs leading-relaxed">
+                <div class="font-bold mb-1" style="color:var(--app-accent)">출석 동기부여 (자율성 보호 · SDT)</div>
+                <div style="color:var(--app-fg2)">"꼭 3회 채워야 해"라는 의무감보다 컨디션이 애매한 날엔 강도를 70%로 낮춰 가볍게 땀만 빼는 것 자체를 '잘한 출석'으로 인정할 때 장기 지속률이 2배 이상 높아집니다.</div>
+              </div>
+              <div class="surface2 p-3 text-xs leading-relaxed">
+                <div class="font-bold mb-1" style="color:var(--app-sky)">자연스러운 성장 동기 (숙달 경험 · Bandura)</div>
+                <div style="color:var(--app-fg2)">타임캡에 걸리는 것보다 스케일을 살짝 낮춰 완주하고, 그래프에서 2.5kg씩 계단처럼 올라가는 성공 경험이 가장 건강한 내적 동기를 만듭니다.</div>
+              </div>
+              <div class="p-3 rounded-xl text-xs font-bold leading-relaxed" style="background:var(--app-accent-soft);color:var(--app-accent)">
+                🎯 이번 주 원포인트 미션: 수업 5분 전 무보조 풀업 3세트 체크 + 본 와드 첫 라운드는 "조금 느린가?" 싶을 속도로 시작하기!
+              </div>
+              <div class="space-y-1.5 pt-2" style="border-top:1px solid var(--app-bd)">
+                <div class="text-xs font-bold" style="color:var(--app-muted)">📚 적용된 심리학 SCI 논문 & 교과서</div>
+                ${[
+                  ['Exercise & Self-Determination Theory (Teixeira et al., 2012 · IJBNPA SCI)', '자율성과 유능감 피드백이 장기 운동 지속의 핵심 예측 변수'],
+                  ['Self-Efficacy: The Exercise of Control (Bandura, 1997)', '타임캡 완주와 점진적 PR 숙달 경험이 자기효능감 극대화'],
+                  ['Goal-Setting Theory (Locke & Latham, 2002 · American Psychologist SCI)', '구체적·측정 가능한 근접 목표(풀업 8개, 유지율 70%)의 수행 향상 효과'],
+                  ['Foundations of Sport & Exercise Psychology (Weinberg & Gould)', '초반 과각성(오버페이스) 조절 및 결석 후 죄책감 없는 복귀 루틴']
+                ].map(([t,desc])=>`<div class="surface2 p-2.5 text-xs" style="border-left:2.5px solid var(--app-amber)"><div class="font-bold">${t}</div><div style="color:var(--app-fg2);margin-top:2px">${desc}</div></div>`).join('')}
+              </div>
+            </div>
+
+            <div class="surface p-4 space-y-2">
+              <h2 class="text-sm font-bold m-0 mb-1">바벨 2주 +2.5kg 점진 증량 트래커</h2>
+              ${[
+                ['파워스내치', `3 TnG ${snBest}kg PR / WOD 30kg`, 'WOD 30kg 완주 → 37.5kg', '초과 달성 중'],
+                ['파워클린', `WOD 35kg / 싱글 ${clBest}kg`, 'WOD 40kg / 1RM 50kg', '진행 중'],
+                ['스트릭트 프레스', `${prBest}kg × 8`, '32.5kg × 8 안정화', '증량 대기']
+              ].map(([l,cur,tgt,st])=>`<div class="surface2 p-2.5 flex items-center justify-between gap-2 text-xs">
+                <div><strong>${l}</strong><div style="color:var(--app-fg2)">${cur} → ${tgt}</div></div>
+                <span class="badge" style="background:var(--app-accent-soft);color:var(--app-accent)">${st}</span>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderArchive() {
+      const [y, m] = UI.archiveMonth.split('-').map(Number);
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const daysInM = new Date(y, m, 0).getDate();
+      const byDate = new Map();
+      STATE.workouts.forEach(w => { if (!byDate.has(w.date)) byDate.set(w.date, []); byDate.get(w.date).push(w); });
+      const cells = [...Array(firstDow).fill(null), ...Array.from({length:daysInM}, (_,i)=>`${y}-${String(m).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`)];
+
+      const q = UI.archiveSearch.trim().toLowerCase();
+      const filtered = [...STATE.workouts]
+        .sort((a,b) => b.date === a.date ? (b.part||'').localeCompare(a.part||'') : b.date.localeCompare(a.date))
+        .filter(w => {
+          if (UI.archiveDate && w.date !== UI.archiveDate) return false;
+          if (UI.archiveCat !== '전체' && w.category !== UI.archiveCat) return false;
+          if (!q) return true;
+          return `${w.date} ${w.classTime} ${w.category} ${w.part} ${w.prescription} ${w.execution} ${w.result} ${w.memo}`.toLowerCase().includes(q);
+        });
+      const sel = STATE.workouts.find(w => w.id === UI.archiveSelectedId) || filtered[0] || null;
+      const dotCol = c => c==='크로스핏'?'#10d990':c==='하이록스'?'#38bdf8':c==='불참'?'#fb7185':'#f59e0b';
+
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold m-0">기록 아카이브</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--app-fg2)">전체 ${STATE.workouts.length}건 · 클로드 시트 형식으로 메모리에 자동 누적</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="btn btn-primary btn-sm" onclick="exportExcelWorkbook()">📊 클로드용 엑셀(.xls) 생성</button>
+            <button class="btn btn-sm" onclick="copyClaudeDoc()">📋 소개문서 복사</button>
+          </div>
+        </div>
+
+        <div class="fold-grid archive-grid">
+          <div class="space-y-3.5">
+            <div class="surface p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <strong class="mono text-sm">📅 ${UI.archiveMonth}</strong>
+                <div class="flex gap-1.5">
+                  ${UI.archiveDate ? `<button class="btn btn-sm" onclick="UI.archiveDate='';render()">전체</button>` : ''}
+                  <button class="btn btn-sm" onclick="shiftMonth(-1)">‹</button>
+                  <button class="btn btn-sm" onclick="shiftMonth(1)">›</button>
+                </div>
+              </div>
+              <div class="cal-grid mb-1">
+                ${DAYS_KR.map(d=>`<div class="text-center text-xs font-semibold" style="color:var(--app-muted)">${d}</div>`).join('')}
+              </div>
+              <div class="cal-grid">
+                ${cells.map(c => {
+                  if (!c) return `<div class="cal-cell empty"></div>`;
+                  const logs = byDate.get(c) || [];
+                  const isSel = UI.archiveDate === c;
+                  return `<button class="cal-cell ${isSel?'sel':''}" onclick="UI.archiveDate='${isSel?'':c}';${logs[0]?`UI.archiveSelectedId='${logs[0].id}';`:''}render()">
+                    <span class="mono">${Number(c.slice(8))}</span>
+                    ${logs.length ? `<span class="flex gap-0.5">${logs.slice(0,3).map(l=>`<span style="width:5px;height:5px;border-radius:99px;background:${dotCol(l.category)}"></span>`).join('')}</span>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="surface p-4 space-y-2.5">
+              <input class="inp" value="${esc(UI.archiveSearch)}" placeholder="검색 (예: 스내치, 로잉, 버피, 월볼, 오전)" oninput="UI.archiveSearch=this.value;render()" />
+              <div class="flex flex-wrap gap-1">
+                ${['전체','크로스핏','하이록스','개인 러닝','측정','불참'].map(f=>`<button class="chip ${UI.archiveCat===f?'active':''}" onclick="UI.archiveCat='${f}';render()">${f}</button>`).join('')}
+              </div>
+              <div class="space-y-1.5" style="max-height:360px;overflow-y:auto">
+                ${filtered.map(w => `
+                  <button class="surface2 w-full p-2.5 text-left cursor-pointer block" style="border-color:${sel?.id===w.id?'var(--app-accent)':'var(--app-bd)'}" onclick="UI.archiveSelectedId='${w.id}';render()">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="mono text-xs font-bold">${w.date}(${w.dayOfWeek})</span>
+                        <span class="badge" style="background:var(--app-s3);color:${dotCol(w.category)}">${w.category}${w.part?' '+w.part:''}</span>
+                        ${w.classTime?`<span class="badge" style="background:var(--app-s3);color:var(--app-fg2)">${w.classTime}</span>`:''}
+                      </div>
+                      ${w.retentionPct!=null?`<span class="mono text-xs" style="color:var(--app-sky)">${w.retentionPct}%</span>`:''}
+                    </div>
+                    <div class="text-xs truncate" style="color:var(--app-fg2)">${esc(w.prescription)}</div>
+                    ${w.result?`<div class="text-xs font-semibold truncate mt-0.5">→ ${esc(w.result)}</div>`:''}
+                  </button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            ${sel ? `
+              <div class="surface p-4 space-y-2.5 text-xs leading-relaxed">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <strong class="mono text-base">${sel.date} (${sel.dayOfWeek})</strong>
+                    <span class="badge" style="background:var(--app-s3);color:${dotCol(sel.category)}">${sel.category}${sel.part?' · Part '+sel.part:''}</span>
+                    ${sel.classTime?`<span class="badge" style="background:var(--app-s3);color:var(--app-fg2)">${sel.classTime}</span>`:''}
+                  </div>
+                  <button class="btn btn-sm" style="color:var(--app-coral)" onclick="deleteWorkout('${sel.id}')">삭제</button>
+                </div>
+                <div class="surface2 p-3"><div class="font-bold mb-1" style="color:var(--app-muted)">와드 형식 · 처방</div><div>${esc(sel.prescription||'-')}</div></div>
+                ${sel.execution?`<div class="surface2 p-3"><div class="font-bold mb-1" style="color:var(--app-muted)">수행 (스케일 · 무게)</div><div>${esc(sel.execution)}</div></div>`:''}
+                ${sel.result?`<div class="surface2 p-3"><div class="font-bold mb-1" style="color:var(--app-accent)">결과</div><div class="font-bold">${esc(sel.result)}</div></div>`:''}
+                ${sel.retentionPct!=null?`<div class="surface2 p-3"><div class="font-bold mb-1" style="color:var(--app-sky)">유지율</div><div class="mono">${esc(sel.firstSet||'-')} → ${esc(sel.lastSet||'-')} (<strong>${sel.retentionPct}%</strong>)</div></div>`:''}
+                ${sel.memo?`<div class="surface2 p-3"><div class="font-bold mb-1" style="color:var(--app-amber)">체감 · 메모</div><div style="color:var(--app-fg2)">${esc(sel.memo)}</div></div>`:''}
+                ${sel.aiReview?`<div class="surface2 p-3" style="border-left:3px solid var(--app-sky)"><div class="font-bold mb-1" style="color:var(--app-sky)">AI 예상 대비 분석</div><div>${esc(sel.aiReview.summary)}</div><div class="mt-1" style="color:var(--app-fg2)">${esc(sel.aiReview.gapAnalysis)}</div></div>`:''}
+              </div>` : `<div class="surface p-4 text-xs" style="color:var(--app-muted)">기록을 선택해 주세요.</div>`}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderSettingsModal() {
+      if (!UI.settingsOpen) return '';
+      const s = STATE.settings;
+      return `<div style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:14px" onclick="UI.settingsOpen=false;render()">
+        <div class="surface p-5 w-full max-w-lg space-y-3.5" style="max-height:88vh;overflow-y:auto" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold m-0">⚙️ 설정 · AI 모델 · 클로드 공유</h2>
+            <button class="btn btn-sm" onclick="UI.settingsOpen=false;render()">닫기</button>
+          </div>
+
+          <div class="surface2 p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold">화면 테마</div>
+              <div class="text-xs" style="color:var(--app-muted)">기본 다크 · 라이트 전환</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button class="btn btn-sm ${s.theme==='dark'?'btn-primary':''}" onclick="setTheme('dark')">🌙 다크</button>
+              <button class="btn btn-sm ${s.theme==='light'?'btn-primary':''}" onclick="setTheme('light')">☀️ 라이트</button>
+            </div>
+          </div>
+
+          <div class="surface2 p-3.5 space-y-2.5">
+            <div class="text-sm font-bold">🤖 AI 코치 엔진 (모델 교체 가능)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[['local','로컬 스마트 코치'],['gemini','Gemini API'],['claude','Claude API'],['openai','OpenAI API']].map(([k,l])=>`<button class="chip ${s.aiProvider===k?'active':''}" onclick="STATE.settings.aiProvider='${k}';saveState();render()">${l}</button>`).join('')}
+            </div>
+            ${s.aiProvider !== 'local' ? `
+              <input class="inp mono" value="${esc(s.aiModel)}" placeholder="모델명 (예: gemini-3.8-flash)" onchange="STATE.settings.aiModel=this.value;saveState()" />
+              <input type="password" class="inp mono" value="${esc(s.apiKey)}" placeholder="API 키 입력 (이 기기 브라우저에만 저장)" onchange="STATE.settings.apiKey=this.value;saveState();showToast('API 키 저장 완료!')" />
+            ` : `<div class="text-xs" style="color:var(--app-muted)">API 키 없이도 55개 실기록 기반 로컬 스마트 코치가 즉시 동작합니다.</div>`}
+          </div>
+
+          <div class="surface2 p-3.5 space-y-2">
+            <div class="text-sm font-bold">🔔 미기록 와드 체크인 시간 ("오후 8시 툭!")</div>
+            <div class="flex items-center gap-2">
+              <input type="time" class="inp mono" style="width:130px" value="${esc(s.pushTime)}" onchange="STATE.settings.pushTime=this.value;saveState();showToast('체크인 알림 시간 저장!')" />
+              <span class="text-xs" style="color:var(--app-muted)">KST 기준 체크인 알림 시간</span>
+            </div>
+          </div>
+
+          <div class="surface2 p-3.5 space-y-2.5" style="border-left:3px solid var(--app-accent)">
+            <div class="text-sm font-bold">🚀 GitHub Pages 배포용 index.html 받기</div>
+            <p class="text-xs m-0 leading-relaxed" style="color:var(--app-fg2)">
+              아래 버튼으로 <strong>index.html</strong>을 저장하거나 코드를 복사해 GitHub 저장소에 올리면 바로 크롬 앱 설치용 <code>https://</code> 주소가 생깁니다.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <button class="btn btn-primary btn-sm" onclick="downloadSelfHtml()">📥 index.html 다운로드</button>
+              <button class="btn btn-sm" onclick="copySelfHtml()">📋 index.html 코드 전체 복사</button>
+            </div>
+            ${UI.showRawCode ? `<div class="space-y-1.5 mt-2">
+              <div class="text-xs" style="color:var(--app-amber)">아래 칸을 길게 눌러 [모두 선택 → 복사] 하세요:</div>
+              <textarea id="raw-self-code" class="inp mono" rows="4" readonly onclick="this.select()">${esc(getCleanSelfHtml())}</textarea>
+            </div>` : ''}
+          </div>
+
+          <div class="surface2 p-3.5 space-y-2.5">
+            <div class="text-sm font-bold">📦 클로드 공유용 시트 & 소개 문서 (메모리 누적)</div>
+            <p class="text-xs m-0 leading-relaxed" style="color:var(--app-fg2)">
+              새 기록·PR·보정 규칙이 시트 형식으로 메모리에 계속 저장됩니다. 나중에 클로드로 가실 때 버튼 한 번으로 최신 엑셀과 소개 문서를 바로 뽑을 수 있어요.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <button class="btn btn-primary btn-sm" onclick="exportExcelWorkbook()">📊 최신 엑셀(.xls) 생성</button>
+              <button class="btn btn-sm" onclick="copyClaudeDoc()">📋 소개·규칙 복사</button>
+              <button class="btn btn-sm" onclick="downloadBlob(buildClaudeDocText(),'행크_운동소개_코칭방식.txt','text/plain;charset=utf-8');showToast('소개 문서(.txt) 저장!')">📄 소개문서(.txt)</button>
+              <button class="btn btn-sm" onclick="exportCSV()">CSV</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 6. MAIN RENDER & ACTIONS & SWIPE NAVIGATION
+    // =========================================================================
+    function render() {
+      document.documentElement.setAttribute('data-mode', STATE.settings.theme || 'dark');
+      const r = computeReadiness();
+      const bodyHtml =
+        UI.tab === 'archive' ? renderArchive() :
+        UI.tab === 'coach' ? renderCoach() :
+        UI.tab === 'home' ? renderHome(r) :
+        UI.tab === 'growth' ? renderGrowth(r) :
+        renderReport(r);
+
+      const navItems = [
+        ['archive', '📅', '아카이브', false],
+        ['coach', '📷', '코칭·기록', false],
+        ['home', '🏠', '홈', true],
+        ['growth', '📈', '성장 그래프', false],
+        ['report', '📚', '리포트', false]
+      ];
+
+      document.getElementById('app').innerHTML = `
+        <header style="position:sticky;top:0;z-index:40;background:var(--app-glass);backdrop-filter:blur(14px);border-bottom:1px solid var(--app-bd)">
+          <div style="max-width:1200px;margin:0 auto;height:56px;padding:0 14px;display:flex;align-items:center;justify-content:space-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="setTab('home')">
+              <div style="width:32px;height:32px;border-radius:9px;background:var(--app-s2);border:1px solid var(--app-bd2);display:grid;place-items:center;color:var(--app-accent);font-weight:900">W</div>
+              <div>
+                <div class="text-sm font-extrabold tracking-tight leading-none">WOD COACH</div>
+                <div style="font-size:11px;color:var(--app-muted);margin-top:2px">행크 · 크로스핏 & 하이록스</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${!location.hostname.includes('github.io') ? `<button class="btn btn-primary btn-sm" style="padding:0 9px;font-size:11.5px" onclick="downloadSelfHtml()">📥 저장</button>` : `<span class="badge mono" style="background:var(--app-accent-soft);color:var(--app-accent)">${r.totalSessions}회</span>`}
+              <button class="btn btn-sm" style="padding:0 9px" onclick="setTheme(STATE.settings.theme==='dark'?'light':'dark')" title="테마 전환">${STATE.settings.theme==='dark'?'☀️':'🌙'}</button>
+              <button class="btn btn-sm" style="padding:0 9px" onclick="UI.settingsOpen=true;render()" title="설정">⚙️</button>
+            </div>
+          </div>
+        </header>
+
+        <main id="swipe-stage" style="max-width:1200px;margin:0 auto;padding:14px 14px 24px">
+          <div class="flex items-center justify-center gap-1.5 mb-3">
+            ${TAB_ORDER.map(t => `<button onclick="setTab('${t}')" style="height:6px;width:${UI.tab===t?22:6}px;border-radius:99px;border:0;padding:0;cursor:pointer;background:${UI.tab===t?'var(--app-accent)':'var(--app-bd2)'};transition:all .2s"></button>`).join('')}
+          </div>
+          <div class="fade-in">${bodyHtml}</div>
+        </main>
+
+        <nav class="dock-wrap">
+          <div class="dock">
+            ${navItems.map(([k, ic, lbl, isHome]) => `
+              <button class="nav-btn ${isHome?'home-center':''} ${UI.tab===k?'active':''}" onclick="setTab('${k}')">
+                <span style="font-size:${isHome?18:16}px;line-height:1">${ic}</span>
+                <span>${lbl}</span>
+                ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span style="position:absolute;top:6px;right:18%;width:8px;height:8px;border-radius:99px;background:var(--app-amber)"></span>` : ''}
+              </button>`).join('')}
+          </div>
+        </nav>
+
+        ${renderSettingsModal()}
+        ${UI.toast ? `<div style="position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:90;background:var(--app-s2);border:1px solid var(--app-accent);padding:9px 15px;border-radius:12px;font-size:12.5px;font-weight:700;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.35)">${esc(UI.toast)}</div>` : ''}
+      `;
+    }
+
+    // Global UI helpers
+    window.setTab = t => { UI.tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
+    window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
+    window.toggleLine = k => { UI.hiddenSeries[k] = !UI.hiddenSeries[k]; render(); };
+    window.pickPt = pt => { UI.selectedChartPt = pt; render(); };
+    window.shiftMonth = d => {
+      const [y, m] = UI.archiveMonth.split('-').map(Number);
+      const nx = new Date(y, m - 1 + d, 1);
+      UI.archiveMonth = `${nx.getFullYear()}-${String(nx.getMonth()+1).padStart(2,'0')}`;
+      render();
+    };
+    window.deleteWorkout = id => {
+      if (!confirm('이 기록을 삭제할까요?')) return;
+      STATE.workouts = STATE.workouts.filter(w => w.id !== id);
+      saveState(); showToast('기록을 삭제했습니다.');
+    };
+    window.openPendingToPost = id => {
+      const p = STATE.pendingCheckins.find(x => x.id === id);
+      if (!p) return;
+      UI.activePendingId = id; UI.coachMode = 'post';
+      UI.coachDate = p.date; UI.coachTime = p.classTime; UI.coachCat = p.category; UI.coachRx = p.prescription;
+      UI.lastPreResult = { providerUsed: '저장된 운동 전 전략', pending: p };
+      UI.tab = 'coach'; render();
+    };
+    window.markPendingAbsent = id => {
+      const p = STATE.pendingCheckins.find(x => x.id === id);
+      if (!p) return;
+      STATE.workouts.unshift({
+        id: 'w_' + Date.now(), date: p.date, dayOfWeek: p.dayOfWeek, classTime: '', category: '불참', part: '',
+        prescription: `불참 (예정: ${p.prescription})`, execution: '', result: '', memo: '체크인에서 불참 선택',
+        uncertain: false, status: 'absent', firstSet: '', lastSet: '', retentionPct: null, screenshots: [], metrics: []
+      });
+      STATE.pendingCheckins = STATE.pendingCheckins.filter(x => x.id !== id);
+      saveState(); showToast('불참 기록을 저장했습니다.');
+    };
+    window.loadSampleWod = () => {
+      UI.coachRx = 'Part A: Every 1:30 x 5set / 3 TnG Power snatch (70% 시작 무게올리기)\nPart B: For time of (TC 7:00) 300 DU + 21 Power snatch (SC 200 DU / 34/20kg, 1 DU = x2 SU)';
+      UI.coachTime = '오전 07:40'; UI.coachCat = '크로스핏';
+      showToast('12/2 링코 A/B 와드 예시를 채웠습니다!');
+    };
+    window.onUploadImgs = files => {
+      if (!files || !files.length) return;
+      Promise.all([...files].map(f => new Promise(res => {
+        const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(f);
+      }))).then(arr => { UI.coachImgs.push(...arr); render(); });
+    };
+    function getCleanSelfHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.setAttribute('data-mode', 'dark');
+      const appEl = clone.querySelector('#app');
+      if (appEl) appEl.innerHTML = '';
+      // Remove any injected Tailwind runtime style tags so the exported file stays clean
+      clone.querySelectorAll('head style').forEach((el, idx) => {
+        if (idx > 0) el.remove();
+      });
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadSelfHtml() {
+      downloadBlob(getCleanSelfHtml(), 'index.html', 'text/html;charset=utf-8');
+      showToast('index.html 다운로드를 시작했어요! (안 받아지면 ⚙️ 설정 → 코드 전체 복사 이용)');
+    }
+
+    async function copySelfHtml() {
+      const code = getCleanSelfHtml();
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('index.html 코드 전체 복사 완료! GitHub 새 파일에 붙여넣으세요.');
+      } catch {
+        UI.showRawCode = true;
+        render();
+        showToast('아래 코드 상자를 눌러 복사해 주세요!');
+      }
+    }
+
+    window.getCleanSelfHtml = getCleanSelfHtml;
+    window.downloadSelfHtml = downloadSelfHtml;
+    window.copySelfHtml = copySelfHtml;
+    window.runPreWod = runPreWod;
+    window.runPostWod = runPostWod;
+    window.exportExcelWorkbook = exportExcelWorkbook;
+    window.exportCSV = exportCSV;
+    window.copyClaudeDoc = copyClaudeDoc;
+    window.buildClaudeDocText = buildClaudeDocText;
+    window.downloadBlob = downloadBlob;
+    window.showToast = showToast;
+
+    // Touch horizontal swipe across 5 centered-Home tabs
+    let touchStart = null;
+    document.addEventListener('touchstart', e => {
+      if (e.target.closest('[data-no-swipe="true"], input, textarea, select')) { touchStart = null; return; }
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!touchStart) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      const idx = TAB_ORDER.indexOf(UI.tab);
+      if (dx < 0 && idx < TAB_ORDER.length - 1) setTab(TAB_ORDER[idx + 1]);
+      else if (dx > 0 && idx > 0) setTab(TAB_ORDER[idx - 1]);
+    }, { passive: true });
+
+    syncGoals();
+    render();
+  </script>
+
+
+<script>(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();</script>
+        <script>
+          (function() {
+            function sendInteraction(eventType) {
+              window.parent.postMessage({ type: 'USER_INTERACTION', eventType: eventType }, '*');
+            }
+            document.addEventListener('click', function() { sendInteraction('click'); }, true);
+          })();
+        </script>
+      
+        <script>
+          (function() {
+            var SVG_NS = 'http://www.w3.org/2000/svg';
+            var XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+            function rawHrefOf(el) {
+              if (el.hasAttribute('href')) {
+                return el.getAttribute('href');
+              }
+              if (el.namespaceURI === SVG_NS) {
+                if (el.hasAttribute('xlink:href')) {
+                  return el.getAttribute('xlink:href');
+                }
+                if (typeof el.hasAttributeNS === 'function' && el.hasAttributeNS(XLINK_NS, 'href')) {
+                  return el.getAttributeNS(XLINK_NS, 'href');
+                }
+              }
+              return null;
+            }
+
+            function isTargetLink(node) {
+              if (!node || node.nodeType !== 1 || typeof node.hasAttribute !== 'function') {
+                return false;
+              }
+              var tag = String(node.localName || node.tagName || '').toLowerCase();
+              var isLink = node.namespaceURI === SVG_NS
+                ? tag === 'a'
+                : tag === 'a' || tag === 'area';
+              return isLink && rawHrefOf(node) !== null;
+            }
+
+            function findLink(e) {
+              var path = typeof e.composedPath === 'function' ? e.composedPath() : null;
+              if (path && path.length) {
+                for (var i = 0; i < path.length; i++) {
+                  if (isTargetLink(path[i])) {
+                    return path[i];
+                  }
+                }
+                return null;
+              }
+              var n = e.target;
+              while (n) {
+                if (isTargetLink(n)) {
+                  return n;
+                }
+                n = n.parentElement || n.parentNode || null;
+              }
+              return null;
+            }
+
+            function scrollTopZero() {
+              window.scrollTo(0, 0);
+              if (document.documentElement) {
+                document.documentElement.scrollTop = 0;
+                document.documentElement.scrollLeft = 0;
+              }
+              if (document.body) {
+                document.body.scrollTop = 0;
+                document.body.scrollLeft = 0;
+              }
+            }
+
+            document.addEventListener('click', function(e) {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                return;
+              }
+              var link = findLink(e);
+              if (!link) {
+                return;
+              }
+              var tgt = (link.getAttribute('target') || '').trim().toLowerCase();
+              if (tgt !== '' && tgt !== '_self') {
+                return;
+              }
+              var rawHref = rawHrefOf(link);
+              var href = (rawHref || '').trim();
+              if (href.charAt(0) !== '#') {
+                return;
+              }
+              // Opaque-origin srcdoc frames resolve relative #fragment links against the
+              // inherited parent URL (hitting X-Frame-Options: SAMEORIGIN), so handle them
+              // in-frame and never let Chromium navigate even when no target exists.
+              e.preventDefault();
+              var frag = href.slice(1);
+              if (frag === '') {
+                scrollTopZero();
+                return;
+              }
+              var decoded = frag;
+              try {
+                decoded = decodeURIComponent(frag);
+              } catch (err) {
+                decoded = frag;
+              }
+              var keys = decoded === frag ? [frag] : [frag, decoded];
+              var root = typeof link.getRootNode === 'function' ? link.getRootNode() : null;
+              var hasScopedRoot = Boolean(root && root !== document && typeof root.getElementById === 'function');
+              var targetEl = null;
+              for (var i = 0; i < keys.length && !targetEl; i++) {
+                var k = keys[i];
+                if (!k) {
+                  continue;
+                }
+                targetEl = (hasScopedRoot && root.getElementById(k)) || document.getElementById(k);
+              }
+              if (!targetEl) {
+                for (var j = 0; j < keys.length && !targetEl; j++) {
+                  var nameKey = keys[j];
+                  if (!nameKey) {
+                    continue;
+                  }
+                  var named = document.getElementsByName(nameKey);
+                  for (var m = 0; m < named.length; m++) {
+                    var cand = named[m];
+                    if (cand.namespaceURI !== SVG_NS && String(cand.localName || cand.tagName || '').toLowerCase() === 'a') {
+                      targetEl = cand;
+                      break;
+                    }
+                  }
+                }
+              }
+              if (targetEl) {
+                targetEl.scrollIntoView();
+                return;
+              }
+              if (decoded.toLowerCase() === 'top') {
+                scrollTopZero();
+              }
+            });
+          })();
+        </script>
+      
+        <script>
+          (function() {
+            var STYLE_ATTR = "data-find-highlight";
+            var ALL_HIGHLIGHT = "find-match-highlight";
+            var CURRENT_HIGHLIGHT = "find-match-current";
+            var HIGHLIGHT_CSS = "::highlight(find-match-highlight) { background-color: var(--editor-find-match-background, rgba(234, 179, 8, 0.35)); color: inherit; } ::highlight(find-match-current) { background-color: var(--editor-find-current-background, rgba(249, 115, 22, 0.5)); color: inherit; }";
+            var DEFAULT_MAX_MATCHES = 10000;
+            var MAX_SHORTCUT_TEXT = 8192;
+            var MUTATION_DEBOUNCE_MS = 150;
+            var BLOCK_TAGS = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|TBODY|TD|TFOOT|TH|THEAD|TR|UL)$/;
+            var nav = (window && window.navigator) ||
+                (typeof navigator !== 'undefined' ? navigator : null);
+            var isMacGuest = Boolean(
+                nav && /Mac|iPhone|iPad|iPod/i.test(nav.platform || nav.userAgent || ''));
+            var activePattern = null;
+            var activeMaxMatches = DEFAULT_MAX_MATCHES;
+            var activeQueryId;
+            var lastFullText = '';
+            var matches = [];
+            var matchRanges = [];
+            var currentMatchIndex = 0;
+            var allHighlight = null;
+            var currentHighlight = null;
+            var mutationObserver = null;
+            var observedBody = null;
+            var mutationTimer;
+
+            function postToParent(payload) {
+              if (window.parent && typeof window.parent.postMessage === 'function') {
+                window.parent.postMessage(payload, '*');
+              }
+            }
+            function postResults(reason, queryId) {
+              var msg = {
+                type: 'FIND_RESULTS',
+                totalMatches: matches.length,
+                currentMatchIndex: currentMatchIndex,
+                reason: reason
+              };
+              if (typeof queryId === 'number') msg.queryId = queryId;
+              postToParent(msg);
+            }
+            function supportsHighlights() {
+              return typeof Highlight === 'function' &&
+                  typeof CSS !== 'undefined' &&
+                  Boolean(CSS && 'highlights' in CSS && CSS.highlights);
+            }
+            function ensureHighlightSetup() {
+              if (!supportsHighlights()) return false;
+              var selector = 'style[' + STYLE_ATTR + ']';
+              var existingStyle = typeof document.querySelector === 'function'
+                  ? document.querySelector(selector) : null;
+              if (!existingStyle && typeof document.createElement === 'function') {
+                // Host theme injection does not forward --editor-find-* tokens,
+                // so the lazy stylesheet embeds concrete rgba fallbacks.
+                var target = document.head || document.documentElement || document.body;
+                if (target && typeof target.appendChild === 'function') {
+                  var styleEl = document.createElement('style');
+                  styleEl.setAttribute(STYLE_ATTR, '');
+                  styleEl.textContent = HIGHLIGHT_CSS;
+                  target.appendChild(styleEl);
+                }
+              }
+              if (!allHighlight || !currentHighlight) {
+                allHighlight = new Highlight();
+                allHighlight.priority = 1;
+                currentHighlight = new Highlight();
+                currentHighlight.priority = 2;
+                CSS.highlights.set(ALL_HIGHLIGHT, allHighlight);
+                CSS.highlights.set(CURRENT_HIGHLIGHT, currentHighlight);
+              }
+              return true;
+            }
+            function clearHighlights() {
+              if (allHighlight) { allHighlight.clear(); allHighlight = null; }
+              if (currentHighlight) { currentHighlight.clear(); currentHighlight = null; }
+              if (supportsHighlights()) {
+                CSS.highlights.delete(ALL_HIGHLIGHT);
+                CSS.highlights.delete(CURRENT_HIGHLIGHT);
+              }
+            }
+            function applyHighlights() {
+              if (!ensureHighlightSetup()) return;
+              allHighlight.clear();
+              currentHighlight.clear();
+              for (var i = 0; i < matchRanges.length; i++) {
+                var r = matchRanges[i];
+                if (!r) continue;
+                if (i === currentMatchIndex) currentHighlight.add(r);
+                else allHighlight.add(r);
+              }
+            }
+            function escapeRegExp(text) {
+              return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+            function compilePattern(searchTerm, options) {
+              if (typeof searchTerm !== 'string' || !searchTerm) return null;
+              var opts = options && typeof options === 'object' ? options : {};
+              var flags = opts.caseSensitive ? 'g' : 'gi';
+              try {
+                if (opts.useRegex) return new RegExp(searchTerm, flags);
+                var boundary = opts.wholeWord ? '\\b' : '';
+                return new RegExp(boundary + escapeRegExp(searchTerm) + boundary, flags);
+              } catch (err) {
+                return null;
+              }
+            }
+            function isClosedDetails(el) {
+              return Boolean(
+                el && el.nodeType === 1 &&
+                (el.tagName || '').toUpperCase() === 'DETAILS' &&
+                typeof el.hasAttribute === 'function' &&
+                !el.hasAttribute('open')
+              );
+            }
+            function isFirstDirectSummary(el, detailsEl) {
+              if ((el.tagName || '').toUpperCase() !== 'SUMMARY') return false;
+              var children = detailsEl.children;
+              if (children) {
+                for (var i = 0; i < children.length; i++) {
+                  if ((children[i].tagName || '').toUpperCase() === 'SUMMARY') {
+                    return children[i] === el;
+                  }
+                }
+              }
+              return false;
+            }
+            function isSubtreeExcluded(el) {
+              if (!el || el.nodeType !== 1) return false;
+              // Uppercase-normalize tagName so inline SVG <style>/<script>
+              // elements (which report lowercase tagName) are excluded too.
+              var tag = (el.tagName || '').toUpperCase();
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' ||
+                  tag === 'TEXTAREA' || tag === 'SELECT') {
+                return true;
+              }
+              if (typeof el.hasAttribute === 'function' &&
+                  (el.hasAttribute('data-find-ignore') || el.hasAttribute('hidden'))) {
+                return true;
+              }
+              // Closed <details> renders only its first direct-child <summary>.
+              var parent = el.parentElement;
+              if (parent && isClosedDetails(parent) && !isFirstDirectSummary(el, parent)) {
+                return true;
+              }
+              if (typeof window.getComputedStyle === 'function') {
+                var style = window.getComputedStyle(el);
+                if (style && style.display === 'none') return true;
+              }
+              return false;
+            }
+            function blockOf(node) {
+              var p = node.parentElement;
+              while (p && p !== document.body &&
+                  !BLOCK_TAGS.test((p.tagName || '').toUpperCase())) {
+                p = p.parentElement;
+              }
+              return p;
+            }
+            function buildCorpus() {
+              var body = document.body;
+              if (!body || isSubtreeExcluded(body) ||
+                  (document.documentElement && isSubtreeExcluded(document.documentElement))) {
+                return { fullText: '', nodes: [] };
+              }
+              var nodes = [];
+              var fullText = '';
+              var prevBlock = null;
+              var seen = false;
+              var walker = document.createTreeWalker(body, 1 | 4, {
+                acceptNode: function(node) {
+                  if (node.nodeType === 1) return isSubtreeExcluded(node) ? 2 : 1;
+                  if (node.nodeType === 3) {
+                    if (!node.nodeValue) return 3;
+                    var parent = node.parentElement;
+                    if (parent && isClosedDetails(parent)) return 3;
+                    // CSS visibility inherits, so checking parentElement skips
+                    // hidden text while keeping visibility:visible descendants.
+                    if (parent && typeof window.getComputedStyle === 'function') {
+                      var pStyle = window.getComputedStyle(parent);
+                      if (pStyle &&
+                          (pStyle.visibility === 'hidden' || pStyle.visibility === 'collapse')) {
+                        return 3;
+                      }
+                    }
+                    return 1;
+                  }
+                  return 3;
+                }
+              });
+              for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+                if (n.nodeType === 1) {
+                  var tag = (n.tagName || '').toUpperCase();
+                  if (tag === 'BR' || tag === 'HR') prevBlock = n;
+                  continue;
+                }
+                var val = n.nodeValue || '';
+                if (!val) continue;
+                var block = blockOf(n);
+                if (seen && block !== prevBlock) fullText += '\n';
+                prevBlock = block;
+                seen = true;
+                nodes.push({ node: n, start: fullText.length, end: fullText.length + val.length });
+                fullText += val;
+              }
+              return { fullText: fullText, nodes: nodes };
+            }
+            function findStartNodeIdx(nodes, startIdx) {
+              var lo = 0, hi = nodes.length;
+              while (lo < hi) {
+                var mid = (lo + hi) >>> 1;
+                if (nodes[mid].end <= startIdx) lo = mid + 1;
+                else hi = mid;
+              }
+              return lo;
+            }
+            function findEndNodeIdx(nodes, endIdx) {
+              var lo = 0, hi = nodes.length;
+              while (lo < hi) {
+                var mid = (lo + hi) >>> 1;
+                if (nodes[mid].start < endIdx) lo = mid + 1;
+                else hi = mid;
+              }
+              return lo - 1;
+            }
+            function scanMatches(corpus, pattern, maxMatches) {
+              var foundMatches = [];
+              var foundRanges = [];
+              var text = corpus.fullText;
+              var nodes = corpus.nodes;
+              if (!text || nodes.length === 0) return { matches: foundMatches, ranges: foundRanges };
+              pattern.lastIndex = 0;
+              var match;
+              while ((match = pattern.exec(text)) !== null) {
+                if (match[0].length === 0) {
+                  if (pattern.lastIndex >= text.length) break;
+                  pattern.lastIndex++;
+                  continue;
+                }
+                var startIdx = match.index;
+                var endIdx = startIdx + match[0].length;
+                var startNodeIdx = findStartNodeIdx(nodes, startIdx);
+                var endNodeIdx = findEndNodeIdx(nodes, endIdx);
+                // Reject matches landing solely on synthetic '\n' block
+                // separators so matches and DOM ranges stay strictly 1:1.
+                if (startNodeIdx < 0 || endNodeIdx < 0 ||
+                    startNodeIdx >= nodes.length || endNodeIdx >= nodes.length ||
+                    startNodeIdx > endNodeIdx) {
+                  continue;
+                }
+                var startEntry = nodes[startNodeIdx];
+                var endEntry = nodes[endNodeIdx];
+                var startOffset = Math.max(0, startIdx - startEntry.start);
+                var endOffset = Math.min(endEntry.end - endEntry.start, endIdx - endEntry.start);
+                if (startNodeIdx === endNodeIdx && startOffset >= endOffset) continue;
+                try {
+                  var range = document.createRange();
+                  range.setStart(startEntry.node, startOffset);
+                  range.setEnd(endEntry.node, endOffset);
+                  foundMatches.push({
+                    startIdx: startIdx,
+                    endIdx: endIdx,
+                    compactText: match[0].replace(/\s+/g, '')
+                  });
+                  foundRanges.push(range);
+                } catch (err) {
+                  continue;
+                }
+                if (foundMatches.length >= maxMatches) break;
+              }
+              return { matches: foundMatches, ranges: foundRanges };
+            }
+            function getScrollParent(node) {
+              if (!node || typeof window.getComputedStyle !== 'function') return null;
+              var el = node.nodeType === 1 ? node : node.parentElement;
+              while (el && el !== document.documentElement) {
+                var style = window.getComputedStyle(el);
+                var overflowY = style ? style.overflowY : '';
+                if ((overflowY === 'auto' || overflowY === 'scroll') &&
+                    el.scrollHeight > el.clientHeight) {
+                  return el;
+                }
+                el = el.parentElement;
+              }
+              return null;
+            }
+            function scrollMatchIntoView(index) {
+              if (index < 0 || index >= matchRanges.length) return;
+              var range = matchRanges[index];
+              if (!range) return;
+              try {
+                var rect = typeof range.getBoundingClientRect === 'function'
+                    ? range.getBoundingClientRect() : null;
+                var scroller = getScrollParent(range.startContainer);
+                if (scroller && rect && typeof scroller.getBoundingClientRect === 'function') {
+                  var containerRect = scroller.getBoundingClientRect();
+                  var pad = Math.min(100, Math.floor(scroller.clientHeight / 3));
+                  var targetTop = Math.max(0, rect.top - containerRect.top + scroller.scrollTop - pad);
+                  if (typeof scroller.scrollTo === 'function') {
+                    try { scroller.scrollTo({ top: targetTop, behavior: 'instant' }); }
+                    catch (err) { scroller.scrollTop = targetTop; }
+                  } else {
+                    scroller.scrollTop = targetTop;
+                  }
+                  return;
+                }
+                if (rect && typeof window.scrollTo === 'function') {
+                  var scrollY = typeof window.scrollY === 'number' ? window.scrollY : (window.pageYOffset || 0);
+                  var scrollX = typeof window.scrollX === 'number' ? window.scrollX : (window.pageXOffset || 0);
+                  var vh = window.innerHeight ||
+                      (document.documentElement && document.documentElement.clientHeight) || 0;
+                  var winPad = vh > 0 ? Math.min(100, Math.floor(vh / 3)) : 100;
+                  var targetY = Math.max(0, rect.top + scrollY - winPad);
+                  try { window.scrollTo({ top: targetY, left: scrollX, behavior: 'instant' }); }
+                  catch (err) { window.scrollTo(scrollX, targetY); }
+                  return;
+                }
+                var parentEl = range.startContainer && range.startContainer.nodeType === 1
+                    ? range.startContainer
+                    : (range.startContainer ? range.startContainer.parentElement : null);
+                if (parentEl && typeof parentEl.scrollIntoView === 'function') {
+                  parentEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+              } catch (err) {
+                // Detached range or unsupported scroll options: ignore safely.
+              }
+            }
+            function isInsideIgnoredMutationTree(node) {
+              var el = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+              while (el) {
+                if (typeof el.hasAttribute === 'function' &&
+                    (el.hasAttribute(STYLE_ATTR) || el.hasAttribute('data-find-ignore'))) {
+                  return true;
+                }
+                el = el.parentElement;
+              }
+              return false;
+            }
+            function isIgnoredNodeList(list) {
+              if (!list || list.length === 0) return true;
+              for (var i = 0; i < list.length; i++) {
+                if (!isInsideIgnoredMutationTree(list[i])) return false;
+              }
+              return true;
+            }
+            function isIgnoredMutationRecord(record) {
+              if (!record || isInsideIgnoredMutationTree(record.target)) return true;
+              if (record.type === 'childList') {
+                var added = record.addedNodes;
+                var removed = record.removedNodes;
+                var hasNodes = (added && added.length > 0) || (removed && removed.length > 0);
+                if (hasNodes && isIgnoredNodeList(added) && isIgnoredNodeList(removed)) return true;
+              }
+              return false;
+            }
+            function rangesIntact() {
+              for (var i = 0; i < matchRanges.length; i++) {
+                var r = matchRanges[i];
+                var m = matches[i];
+                // Replacing innerHTML collapses live Ranges onto the surviving
+                // parent element (where isConnected stays true), so check both
+                // Text-node endpoints and non-collapsed text content.
+                if (!r || !m || r.collapsed ||
+                    !r.startContainer || !r.endContainer ||
+                    r.startContainer.nodeType !== 3 ||
+                    r.endContainer.nodeType !== 3 ||
+                    r.startContainer.isConnected === false ||
+                    r.endContainer.isConnected === false ||
+                    r.toString().replace(/\s+/g, '') !== m.compactText) {
+                  return false;
+                }
+              }
+              return true;
+            }
+            function onMutation(records) {
+              if (!activePattern) return;
+              if (records && records.length > 0) {
+                var allIgnored = true;
+                for (var i = 0; i < records.length; i++) {
+                  if (!isIgnoredMutationRecord(records[i])) { allIgnored = false; break; }
+                }
+                if (allIgnored) return;
+              }
+              clearTimeout(mutationTimer);
+              mutationTimer = setTimeout(function() {
+                if (!activePattern) return;
+                var corpus = buildCorpus();
+                var textChanged = corpus.fullText !== lastFullText;
+                if (!textChanged && rangesIntact()) return;
+                lastFullText = corpus.fullText;
+                var prevTotal = matches.length;
+                var prevIndex = currentMatchIndex;
+                var scanned = scanMatches(corpus, activePattern, activeMaxMatches);
+                matches = scanned.matches;
+                matchRanges = scanned.ranges;
+                currentMatchIndex = matches.length === 0
+                    ? 0 : Math.min(Math.max(0, currentMatchIndex), matches.length - 1);
+                applyHighlights();
+                if (textChanged || matches.length !== prevTotal || currentMatchIndex !== prevIndex) {
+                  postResults('mutation', activeQueryId);
+                }
+              }, MUTATION_DEBOUNCE_MS);
+            }
+            function ensureObserver() {
+              if (typeof MutationObserver !== 'function' || !document.body) {
+                disconnectObserver();
+                return;
+              }
+              if (mutationObserver && observedBody === document.body) return;
+              disconnectObserver();
+              mutationObserver = new MutationObserver(onMutation);
+              observedBody = document.body;
+              mutationObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+                attributes: true,
+                attributeFilter: ['open', 'hidden']
+              });
+            }
+            function disconnectObserver() {
+              clearTimeout(mutationTimer);
+              mutationTimer = undefined;
+              if (mutationObserver) { mutationObserver.disconnect(); mutationObserver = null; }
+              observedBody = null;
+            }
+            function resetFindState() {
+              disconnectObserver();
+              clearHighlights();
+              activePattern = null;
+              activeMaxMatches = DEFAULT_MAX_MATCHES;
+              lastFullText = '';
+              matches = [];
+              matchRanges = [];
+              currentMatchIndex = 0;
+            }
+            function sanitizeMaxMatches(raw) {
+              return typeof raw === 'number' && Number.isFinite(raw) && raw > 0
+                  ? Math.floor(raw) : DEFAULT_MAX_MATCHES;
+            }
+
+            window.addEventListener('message', function(e) {
+              if (!e || e.source !== window.parent || !e.data || typeof e.data !== 'object') return;
+              var data = e.data;
+              if (data.type === 'FIND_QUERY') {
+                var queryId = typeof data.queryId === 'number' ? data.queryId : undefined;
+                var pattern = compilePattern(data.searchTerm, data.options);
+                if (!pattern) {
+                  resetFindState();
+                  activeQueryId = undefined;
+                  postResults('query', queryId);
+                  return;
+                }
+                clearTimeout(mutationTimer);
+                activePattern = pattern;
+                activeMaxMatches = sanitizeMaxMatches(data.maxMatches);
+                activeQueryId = queryId;
+                var corpus = buildCorpus();
+                lastFullText = corpus.fullText;
+                var scanned = scanMatches(corpus, activePattern, activeMaxMatches);
+                matches = scanned.matches;
+                matchRanges = scanned.ranges;
+                currentMatchIndex = 0;
+                applyHighlights();
+                ensureObserver();
+                if (matches.length > 0) scrollMatchIntoView(0);
+                postResults('query', queryId);
+              } else if (data.type === 'FIND_NAVIGATE') {
+                if (matches.length === 0) return;
+                if (data.direction !== 'next' && data.direction !== 'previous') return;
+                var navQueryId = typeof data.queryId === 'number' ? data.queryId : activeQueryId;
+                var prevIndex = currentMatchIndex;
+                var nextIndex = data.direction === 'previous'
+                    ? (prevIndex === 0 ? matches.length - 1 : prevIndex - 1)
+                    : (prevIndex + 1) % matches.length;
+                currentMatchIndex = nextIndex;
+                if (nextIndex !== prevIndex && allHighlight && currentHighlight) {
+                  var prevRange = matchRanges[prevIndex];
+                  var nextRange = matchRanges[nextIndex];
+                  if (prevRange) { currentHighlight.delete(prevRange); allHighlight.add(prevRange); }
+                  if (nextRange) { allHighlight.delete(nextRange); currentHighlight.add(nextRange); }
+                }
+                scrollMatchIntoView(currentMatchIndex);
+                postResults('navigate', navQueryId);
+              } else if (data.type === 'FIND_CLEAR') {
+                var clearQueryId = typeof data.queryId === 'number' ? data.queryId : activeQueryId;
+                resetFindState();
+                activeQueryId = undefined;
+                postResults('clear', clearQueryId);
+              }
+            });
+
+            document.addEventListener('keydown', function(e) {
+              if (!e || e.defaultPrevented || e.isComposing ||
+                  e.keyCode === 229 || e.shiftKey || e.altKey ||
+                  typeof e.key !== 'string' || e.key.toLowerCase() !== 'f') {
+                return;
+              }
+              var hasPlatformMod = isMacGuest
+                  ? (Boolean(e.metaKey) && !e.ctrlKey)
+                  : (Boolean(e.ctrlKey) && !e.metaKey);
+              if (!hasPlatformMod) return;
+              if (typeof e.preventDefault === 'function') e.preventDefault();
+              var selectedText = '';
+              var sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+              if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                var raw = sel.toString();
+                if (raw && raw.trim()) {
+                  selectedText = raw.length > MAX_SHORTCUT_TEXT
+                      ? raw.slice(0, MAX_SHORTCUT_TEXT) : raw;
+                }
+              }
+              postToParent({ type: 'FIND_SHORTCUT_OPEN', selectedText: selectedText });
+            });
+
+            postToParent({ type: 'FIND_READY' });
+          })();
+        </script>
+      <script>(function(){var head=document.head;var s=head&&head.querySelector('style[data-host-theme]');window.addEventListener('message',function(event){if(event.source!==window.parent||!event.data||event.data.type!=='THEME_SYNC'||typeof event.data.cssVariables!=='object'||!event.data.cssVariables)return;var vars=event.data.cssVariables;var entries=Object.entries(vars).filter(function(e){return typeof e[0]==='string'&&/^--[a-zA-Z0-9-]+$/.test(e[0])&&typeof e[1]==='string'&&!/[;{}\r\n]|<\/style/i.test(e[1]);});var rootBlock=entries.length?':root { '+entries.map(function(e){return e[0]+': '+e[1]+';';}).join(' ')+' }':'';if(!s&&(true)&&head){var csp=head.querySelector('meta[http-equiv="Content-Security-Policy"]');s=document.createElement('style');s.setAttribute('data-host-theme','');head.insertBefore(s,csp?csp.nextSibling:head.firstChild);}var mode=vars['--theme-type']==='light'?'light':'dark';var other=mode==='light'?'dark':'light';if(s)s.textContent=(rootBlock?rootBlock+' ':'')+"html, body { margin: 0; padding: 0; overflow: hidden; color-scheme: "+mode+"; background-color: transparent; color: var(--foreground, inherit); font-family: var(--font-family, sans-serif); } html { font-size: 16px; } body { font-size: var(--font-size, 14px); } body :is(code, pre, kbd, samp), body .font-mono { font-family: var(--editor-font-family, ui-monospace, monospace); }";var cl=document.documentElement.classList;if(!cl.contains(mode)||cl.contains(other)){cl.remove(other);cl.add(mode);}window.dispatchEvent(new CustomEvent('themechange',{detail:{themeMode:mode,cssVariables:vars}}));});})();</script></body></html>
