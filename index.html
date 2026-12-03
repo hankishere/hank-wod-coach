@@ -499,6 +499,33 @@
       };
     }
 
+    // Scheduled workout timeline (KST): day-of check-in time -> 'due', next day check-in time -> 'last', next day midnight -> 'expired'
+    function pendingPhase(p) {
+      const today = getKstToday(), hhmm = getKstTimeHHMM(), push = STATE.settings.pushTime || '20:00';
+      const next = addDaysDate(p.date, 1);
+      if (today > next) return 'expired';
+      if (today === next && hhmm >= push) return 'last';
+      if (p.date < today || (p.date === today && hhmm >= push)) return 'due';
+      return p.date > today ? 'future' : 'today';
+    }
+    function purgeExpiredPending() {
+      const list = STATE.pendingCheckins || [];
+      const keep = list.filter(p => pendingPhase(p) !== 'expired' || (p.id === UI.activePendingId && UI.coachMode === 'post'));
+      if (keep.length === list.length) return;
+      STATE.pendingCheckins = keep;
+      const ids = new Set(keep.map(p => p.id));
+      if (UI.lastPreResult && UI.lastPreResult.pending && !ids.has(UI.lastPreResult.pending.id)) UI.lastPreResult = null;
+      if (UI.activePendingId && !ids.has(UI.activePendingId)) UI.activePendingId = null;
+      if (UI.expandedPendingId && !ids.has(UI.expandedPendingId)) UI.expandedPendingId = null;
+      saveState();
+    }
+    function nudgeLastChance() {
+      const p = (STATE.pendingCheckins || []).find(x => pendingPhase(x) === 'last' && !x.lastNudged);
+      if (!p) return;
+      p.lastNudged = true; saveState();
+      showToast(`${p.date.slice(5)} 운동 결과를 아직 안 적으셨어요. 오늘 밤 12시에 자동으로 지워져요.`);
+    }
+
     function loadState() {
       const def = createInitialState();
       try {
@@ -1508,24 +1535,32 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             const isFuture = p.date > kstToday;
             const isToday = p.date === kstToday;
             const isCheckinDue = p.date < kstToday || (isToday && kstHHMM >= pushTime);
+            const isLast = pendingPhase(p) === 'last';
             const isOpen = UI.expandedPendingId === p.id;
-            const dayTag = p.date === kstTomorrow ? '내일' : isToday ? '오늘' : p.date.slice(5);
-            const borderCol = isCheckinDue ? 'var(--amber)' : isFuture ? 'var(--sky)' : 'var(--accent)';
+            const dayTag = p.date === kstTomorrow ? '내일' : isToday ? '오늘' : p.date === addDaysDate(kstToday, -1) ? '어제' : p.date.slice(5);
+            const borderCol = isLast ? 'var(--coral)' : isCheckinDue ? 'var(--amber)' : isFuture ? 'var(--sky)' : 'var(--accent)';
             const pred = p.aiPrediction || {};
+            const toggleJs = `UI.expandedPendingId=UI.expandedPendingId==='${p.id}'?null:'${p.id}';render()`;
 
-            return `<div class="card" style="border-left:3px solid ${borderCol}">
+            return `<div class="card" role="button" tabindex="0" aria-expanded="${isOpen}" style="border-left:3px solid ${borderCol};cursor:pointer" onclick="${toggleJs}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();${toggleJs}}">
               <div class="card-header" style="margin-bottom:8px">
                 <div>
                   <h2 class="card-title">${ic(isCheckinDue ? 'bell' : 'spark', 17)} ${
-                    isCheckinDue
+                    isLast
+                      ? `${dayTag} 운동 결과, 아직 안 적으셨어요 (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
+                      : isCheckinDue
                       ? `${dayTag} 운동 다녀오셨나요? (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
                       : `${isFuture ? `예정된 ${dayTag} 운동 전략` : '오늘 운동 전략'} (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
                   }</h2>
                   <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}${pred.predictedWeight ? ` · ${esc(pred.predictedWeight)}` : ''}</p>
+                  ${isLast ? `<p class="text-xs font-bold" style="color:var(--coral);margin:6px 0 0">오늘 밤 12시에 자동으로 지워져요</p>` : ''}
                 </div>
-                <span class="pill ${isCheckinDue ? 'amber' : isFuture ? 'sky' : 'accent'} num">${
-                  isCheckinDue ? `${esc(pushTime)} 체크인` : isFuture ? '예정됨' : '오늘 예정'
-                }</span>
+                <div class="flex items-center gap-1.5" style="flex-shrink:0">
+                  <span class="pill ${isLast ? 'coral' : isCheckinDue ? 'amber' : isFuture ? 'sky' : 'accent'} num">${
+                    isLast ? '마지막 알림' : isCheckinDue ? `${esc(pushTime)} 체크인` : isFuture ? '예정됨' : '오늘 예정'
+                  }</span>
+                  <span style="color:var(--muted);display:inline-flex">${ic(isOpen ? 'chevronUp' : 'chevronDown', 16)}</span>
+                </div>
               </div>
 
               ${isOpen ? `<div class="hairline-list text-sm mb-3" style="color:var(--fg2)">
@@ -1536,9 +1571,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>` : ''}
 
               <div class="flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm" onclick="UI.expandedPendingId=UI.expandedPendingId==='${p.id}'?null:'${p.id}';render()">${ic(isOpen ? 'chevronUp' : 'chevronDown', 14)} ${isOpen ? '전략 접기' : '추천 전략 보기'}</button>
-                ${!isFuture ? `<button type="button" class="btn btn-primary btn-sm" onclick="openPendingToPost('${p.id}')">${ic('check', 14)} 운동 완료 · 결과 입력</button>` : ''}
-                <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openPendingToPost('${p.id}')">${ic('check', 14)} 운동 끝났어요 → 결과 적기</button>
+                <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="event.stopPropagation();discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
               </div>
             </div>`;
           }).join('')
@@ -2515,6 +2549,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // 8. MAIN RENDER, GLOBAL HANDLERS & IMPROVED MOBILE SWIPE
     // =========================================================================
     function render() {
+      purgeExpiredPending();
       document.documentElement.setAttribute('data-mode', STATE.settings.theme || 'dark');
       document.documentElement.setAttribute('data-font', STATE.settings.fontScale || 'normal');
       const r = computeReadiness();
@@ -2564,7 +2599,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <button class="nav-btn ${isHome?'home-btn':''} ${UI.tab===k?'active':''}" onclick="setTab('${k}')">
                 ${ic(iconName, isHome ? 20 : 18)}
                 <span>${lbl}</span>
-                ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span style="position:absolute;top:7px;right:20%;width:7px;height:7px;border-radius:99px;background:var(--amber)"></span>` : ''}
+                ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span style="position:absolute;top:7px;right:20%;width:7px;height:7px;border-radius:99px;background:${STATE.pendingCheckins.some(x => pendingPhase(x) === 'last') ? 'var(--coral)' : 'var(--amber)'}"></span>` : ''}
               </button>`).join('')}
           </div>
         </nav>
@@ -2774,7 +2809,21 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         lastSeenDay = today;
       }
       render();
+      nudgeLastChance();
     });
+
+    // While the app stays open: redraw when a scheduled workout moves to its next step (check-in, last reminder, auto-delete)
+    const phaseSig = () => (STATE.pendingCheckins || []).map(p => p.id + pendingPhase(p)).join('|');
+    let lastPhaseSig = phaseSig();
+    setInterval(() => {
+      const sig = phaseSig();
+      if (sig === lastPhaseSig || UI.loadingAI || document.visibilityState !== 'visible') return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+      lastPhaseSig = sig;
+      render();
+      nudgeLastChance();
+    }, 30000);
 
     // Service Worker registration on HTTPS + Android Share Target image receiver
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -2809,6 +2858,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     syncGoals();
     saveState();
     render();
+    nudgeLastChance();
   </script>
 </body>
 </html>
