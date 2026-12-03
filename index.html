@@ -352,60 +352,7 @@
     // =========================================================================
     // 2. SEED WORKOUTS (COMPLETED ONLY — ABSENT REMOVED PER USER REQUEST)
     // =========================================================================
-    const COMPACT_WORKOUTS = [
-      ["w_001","2026-06-29","월","","크로스핏","","EMOM 24분 [0:45 on / 0:15 off] × 6세트: 머신 / 풀업 / 버피 / AB매트 싯업","BG 스케일: 머신 0:45 천천히, 밴드풀업 7, 버피 7, 싯업 12","완료","첫 출석. 본인 표현 \"하고 죽을 뻔했다\"","","",null,[["gymnastics","strict_pullup","무보조 스트릭트 풀업",0,"회","첫 출석, 밴드 보조"]]],
-      ["w_002","2026-07-01","수","","크로스핏","","(2인팀) Gwen 15-12-9 언브로큰 클린앤저크 (바닥 터치 X, 무릎 아래 O)","무게 기억 불확실, 아마 25kg","8:30","","","",null,[["clean","barbell","바벨 클린&저크",25,"kg","Gwen 15-12-9 (불확실)"]]],
-      ["w_003","2026-07-06","월","","크로스핏","","\"Jennifer\" 26분 AMRAP 10 풀업 / 15 KB 스윙 / 20 박스점프","BG 스케일: 밴드풀업, KB 12kg, 라운드 후 1분 휴식","5라운드","","","",null,[]],
-      ["w_004","2026-07-08","수","","크로스핏","","CrossFit Open 16.3 7분 AMRAP 10 파워스내치 / 3 바머슬업","BG 스케일: 바벨 20kg, 밴드풀업 또는 점핑풀업","3라운드 + 10렙 (총 49렙)","파워스내치 10개까지","","",null,[["snatch","barbell","바벨 스내치",20,"kg","Open 16.3 BG"]]],
-      ["w_005","2026-07-11","토","","크로스핏","","3라운드 For Time 800m 런 / 20 푸시업 / 30 에어스쿼트 / 10 버피","BG","32:00","","","",null,[]],
-      ["w_006","2026-07-14","화","","하이록스","A","3세트 × 15 데드리프트 (RPE8, 60~70%, 휴식 2:00)","아마 40kg (불확실)","완료","","","",null,[["deadlift","deadlift","데드리프트",40,"kg","3×15 (불확실)"]]],
-      ["w_007","2026-07-14","화","","하이록스","B","Death By EMOM 10 월볼 / 10 버피 (라운드마다 월볼 +2, 버피 +1)","","9라운드 + 버피 5개","사용자 기억 기준","","",null,[]],
-      ["w_008","2026-07-20","월","","크로스핏","","(2인팀) 22-18-14-10-6 파워스내치 / 바머슬업","스내치 25kg, 밴드풀업 대체","12:30","7월 세션은 모두 BG 스케일","","",null,[["snatch","barbell","바벨 스내치",25,"kg","22-18-14-10-6 팀"]]],
-      ["w_009","2026-07-22","수","","크로스핏","","(2인 교대) 21분 AMRAP 5 월볼(10lb) / 3 핸드릴리즈 푸시업 / 1 파워클린 35kg","월볼 10lb, 파워클린 35kg","팀 17라운드 (본인 약 8.5)","","","",null,[["clean","barbell","바벨 클린&저크",35,"kg","파워클린 35kg"],["wallball","weight_lb","월볼 무게",10,"lb","10lb"]]],
-      ["w_010","2026-07-28","화","","하이록스","","[4분 AMRAP / 2분 휴식] × 4블록: A) 로잉 / B) 10 DB 스내치 + 10 버피 박스점프 / C) 바이크 / D) 2 KB 스모 데드리프트 하이풀 + 1 하프 버피","","A 로잉 932m (500m 스플릿 약 2:09) / B 2라운드 + 스내치 6개 / C 바이크 1645m / D 총 20렙","","","",null,[["rowing","dist_4min","4분 로잉 거리",932,"m","스플릿 2:09"],["rowing","split_500m","500m 스플릿",129,"초","2:09"]]],
-      ["w_011","2026-07-31","금","","크로스핏","","(단독) 9분 AMRAP 7 C2B / 6 DB 스러스터 / 5 DB 파머스 런지","밴드풀업 5개, 덤벨 각 10kg","7라운드","","","",null,[["press","thruster_db","덤벨 쓰러스터",10,"kg","DB 쓰러스터 각 10kg"]]],
-      ["w_012","2026-08-04","화","","하이록스","","6라운드 For Time 20 월볼 / 10 푸시업 / 8 고릴라로우","BG: 월볼 10lb, 고릴라로우 12kg","14:45 (총 228렙)","","","",null,[["wallball","weight_lb","월볼 무게",10,"lb","6R × 20"],["wallball","reps","월볼 수행량",120,"회","10lb 120회"]]],
-      ["w_013","2026-08-06","목","","하이록스","","[1분 on / 15초 off] × 4세트, 점수 없음: A) 칼로리 머신 / B) 버피 브로드점프 / C) 10 샌드백 클린 + max 런지 / D) 파머스 그립 홀드","","수행 기록 없음","","","",null,[]],
-      ["w_014","2026-08-10","월","","크로스핏","","(2인 교대) 10분 AMRAP 8 데드리프트 / 10 T2B / sync 12 버피 오버 더 바","데드리프트 아마 50kg (불확실)","팀 6라운드","","","",null,[["deadlift","deadlift","데드리프트",50,"kg","10분 AMRAP (불확실)"]]],
-      ["w_015","2026-08-12","수","","크로스핏","","(2인팀) I go U go 박스점프 30인치 30/30 × 3 + 파워클린 22-18-14","파워클린 40kg","14:33","직후 컨디셔닝 상태에서 파워클린 싱글 45kg","","",null,[["clean","barbell","바벨 클린&저크",45,"kg","WOD 40kg 54회 + 싱글 45kg PR"]]],
-      ["w_016","2026-08-14","금","","크로스핏","","(단독) 15-12-9 DB 스러스터 / DB 데드리프트 / DB 행클린 + 30 원암 데빌프레스","덤벨 각 10kg","11:02","","","",null,[["press","thruster_db","덤벨 쓰러스터",10,"kg","DB 쓰러스터 10kg"],["clean","dumbbell","덤벨 클린",10,"kg","DB 행클린 10kg"]]],
-      ["w_017","2026-08-19","수","","크로스핏","","(단독) 9-7-5 머슬업 / 스쿼트스내치","박스점프 머슬업 대체, 스내치 30kg","7:02","","","",null,[["snatch","barbell","바벨 스내치",30,"kg","스쿼트스내치 9-7-5"]]],
-      ["w_018","2026-08-25","화","","하이록스","A","4세트 × 12 RDL (15RM, RPE8, 휴식 2분)","실제 43kg × 15 × 4","완료","마지막 세트에도 한 세트분 여유. 첫 RDL 세션","","",null,[["deadlift","rdl","루마니안 데드리프트(RDL)",43,"kg","43kg × 15 × 4"]]],
-      ["w_019","2026-08-25","화","","하이록스","B","5라운드 9 친업 / 12 고릴라로우 / 15 DB 숄더프레스 (Work:Rest 1:1)","친업 밴드 보조, 로우 각 16kg, 프레스 각 10kg","14:30","","","",null,[["press","thruster_db","덤벨 숄더프레스",10,"kg","DB 숄더프레스 각 10kg"]]],
-      ["w_020","2026-08-26","수","","크로스핏","","(단독) 40 풀업 / 40 행스쿼트클린 / 40cal 로잉","밴드풀업, 바벨 30kg","14:43","로잉 40cal 약 4분, 디스플레이 650~750 cal/hr","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","행스쿼트클린 40회"],["rowing","cal_per_min","로잉 분당 칼로리",10.0,"cal/m","40cal 약 4분"]]],
-      ["w_021","2026-09-01","화","","하이록스","","[1:30 on / 0:45 off] × 4세트, 점수 없음: A) 20 핸드릴리즈 푸시업 + 25 언브로큰 월볼 / B) 20 샌드백 런지 + 25 박스점프 스텝다운 / C) 파머스 그립 홀드 플레이트 업앤다운","월볼 10lb, 샌드백 10kg","점수 없음","","","",null,[["wallball","weight_lb","월볼 무게",10,"lb","언브로큰 25×4"]]],
-      ["w_022","2026-09-03","목","","하이록스","","밴드풀업 10 + 친업 10, 3세트 → 이어서 1000m 로잉","친업도 밴드 사용","1000m 로잉 4:16 (500m 스플릿 2:08)","","","",null,[["rowing","split_500m","500m 스플릿",128,"초","1000m 4:16 (2:08)"]]],
-      ["w_023","2026-09-08","화","","하이록스","","1500m 로잉 + 50 DB 프론트스쿼트 + 50 DB S2OH + 50 월볼","덤벨 각 10kg, 월볼 10lb","전체 18:20 / 1500m 로잉 6:33 (스플릿 2:11, 첫 종목)","월볼은 언브로큰은 아니나 공을 내려놓거나 벽에 기대지 않고 완료","","",null,[["rowing","split_500m","500m 스플릿",131,"초","1500m 6:33 (2:11)"],["press","thruster_db","덤벨 S2OH",10,"kg","DB S2OH 10kg"],["wallball","weight_lb","월볼 무게",10,"lb","50회"],["wallball","reps","월볼 수행량",50,"회","10lb 50회"]]],
-      ["w_024","2026-09-11","금","","크로스핏","","21-15-9-6-3 C2B 풀업 / 행 파워클린 / 버피 투 바터치","밴드풀업, 행 파워클린 25kg","14:15 (총 162렙)","","","",null,[["clean","barbell","바벨 클린&저크",25,"kg","행 파워클린 21-15-9-6-3"]]],
-      ["w_025","2026-09-15","화","","하이록스","","로잉/스키 컨디셔닝 (Work:Rest 1:1, 8세트, 250m RPE7 / 150m RPE8.5 / 100m RPE10), 2인 진행","","전체 약 38분. 500m 스플릿: 250m 구간 2:10~2:15 / 150m 구간 1:55~2:00 / 100m 구간 1:50","7~8세트에서 각 5~10초 느려짐","","",null,[["rowing","split_500m","500m 스플릿",118,"초","인터벌 1:50~2:15"]]],
-      ["w_026","2026-09-16","수","","크로스핏","","3:00 on / 3:00 off × 3세트: 21 쓰러스터 + 21 풀업 + max 버피 투 바터치","쓰러스터 20kg, 밴드풀업, 개수 21회 선택 (BG 처방은 15회)","버피 1세트 17개 / 2세트 5개 / 3세트 0개 (3세트는 풀업 중 종료)","전날 9/15 인터벌 세션 다음 날","버피 17개","버피 0개",0,[["press","thruster_bb","바벨 쓰러스터",20,"kg","쓰러스터 20kg"],["gymnastics","retention_burpee","버피 와드 유지율",0,"%","17→5→0 (연속 출석)"]]],
-      ["w_027","2026-09-22","화","","하이록스","","로잉 500m × 8세트 (Work:Rest 1:1), 세트 구성 150m fast / 200m easy / 150m fast","","세트 시간 1~4세트 2:05~2:07, 5~6세트 약 2:15, 7~8세트 약 2:20. 첫 fast 최고 스플릿 1:46(1세트), 두 번째 fast 최고 1:53","easy 스플릿은 초반 2:10에서 후반 2:50까지 늘어짐","2:05/500m","2:20/500m",89,[["rowing","split_500m","500m 스플릿",126,"초","500m×8 평균 ~2:06"],["gymnastics","retention_machine","머신 유지율",89,"%","2:05→2:20"]]],
-      ["w_028","2026-09-26","토","","측정","","무보조 스트릭트 풀업 실측","","3개","첫 실측. 그 이전까지는 계속 밴드 보조","","",null,[["gymnastics","strict_pullup","무보조 스트릭트 풀업",3,"회","첫 무보조 실측 3개"]]],
-      ["w_029","2026-09-28","월","","크로스핏","","(2인팀) 18분 AMRAP 5 머슬업 / 3 스내치","BG 스케일, 밴드풀업 라운드당 7개, 스내치 33kg","본인 9라운드 (파트너 8라운드)","","","",null,[["snatch","barbell","바벨 스내치",33,"kg","18분 AMRAP 33kg (이전 PR)"]]],
-      ["w_030","2026-09-30","수","","크로스핏","","55 Alt DB 행클린 투 오버헤드 / 55 C2B 풀업 / 55 월볼","DB 12.5kg (기존 10kg에서 증량), 밴드풀업, 월볼 14lb (기존 10lb에서 증량)","14:30 (총 165렙)","","","",null,[["clean","dumbbell","덤벨 클린",12.5,"kg","DB 행클린→OH 12.5kg 증량"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 첫 증량"],["wallball","reps","월볼 수행량",55,"회","14lb 55회"]]],
-      ["w_031","2026-10-05","월","","크로스핏","","(2인팀) 20분 AMRAP 500m 로잉 / 50 풀업 / 50 스내치","밴드풀업, 스내치 25kg","2라운드 + 3라운드 로잉 완료 후 풀업 20개","10/5까지 앱 기준 누적 출석 28회","","",null,[["snatch","barbell","바벨 스내치",25,"kg","50회 고볼륨 WOD"]]],
-      ["w_032","2026-10-07","수","","크로스핏","","(2인 교대) 20분 AMRAP 12 T2B / 4 데드리프트 / 4 파워클린 / 4 그라운드 투 오버헤드","T2B는 니레이즈 대체, 바벨 30kg (SC)","팀 14라운드 (본인 7라운드)","","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","파워클린+G2OH 30kg SC"],["deadlift","deadlift","데드리프트",30,"kg","WOD 복합 30kg"]]],
-      ["w_033","2026-10-08","목","","하이록스","","[0:50 on / 0:10 off] × 10세트, 12/9cal 로잉 (라운드마다 파트너와 교대) + max 싱크 Alt DB 스내치, 점수 없음","DB 15kg / 12.5kg","로잉 5세트 (약 30초에 9cal 페이스), DB 스내치 총 82개 (41개 15kg, 41개 12.5kg)","전날 10/7 다음 날 연속","","",null,[["snatch","dumbbell","덤벨 스내치",15,"kg","15kg 41개 + 12.5kg 41개"],["rowing","cal_per_min","로잉 분당 칼로리",18.0,"cal/m","30초 9cal 인터벌"]]],
-      ["w_034","2026-10-09","금","","개인 러닝","","개인 러닝 5km","","5.00km 30:03 (평균 5:59/km, 케이던스 168spm, 상승 고도 15m)","체감 저중강도. 10/7·10/8에 이어 3일 연속","","",null,[["running","run_5k","5km 러닝 시간",30.05,"분","30:03 (5:59/km)"],["running","pace_km","1km 평균 페이스",359,"초","5:59/km"]]],
-      ["w_035","2026-10-12","월","","크로스핏","","20분 AMRAP 7 DB 쓰러스터 / 8 T2B / 15 버피","컨디션 매우 안 좋아 스케일: 덤벨 각 10kg, T2B는 니레이즈 대체, 버피 12개","7라운드 (총 189렙)","","","",null,[["press","thruster_db","덤벨 쓰러스터",10,"kg","DB 쓰러스터 10kg"]]],
-      ["w_036","2026-10-15","목","","개인 러닝","","개인 러닝 (크로스핏 못 가서 대체)","","5.01km 운동시간 29:00 (총 29:12), 평균 5:47/km, 평균 10.3km/h","","","",null,[["running","run_5k","5km 러닝 시간",29.0,"분","29:00 PR! (5:47/km)"],["running","pace_km","1km 평균 페이스",347,"초","5:47/km PR"]]],
-      ["w_037","2026-10-16","금","","크로스핏","","12분 AMRAP 30-20-10 파워클린 / 런지 (파머스 → DB 프론트 → 믹스드 그립) 후 남은 시간 max 바머슬업","BG 스케일: 파워클린 30kg, 덤벨 10kg, 밴드풀업 대체","12분 안에 클린·런지 전부 완료, 남은 시간 밴드풀업 23개","전날 10/15 러닝 다음 날","","",null,[["clean","barbell","바벨 클린&저크",30,"kg","30-20-10 파워클린 30kg"]]],
-      ["w_038","2026-10-22","목","","하이록스","","[4분 on / 1분 off] × 4블록, 점수 없음: A) 로잉 / B) 12 버피 투 플레이트 홉 + 24 파머스 그립 업다운 / C) 로잉 / D) 20 런지 + 20 월볼","케틀벨 24kg, 월볼 1라운드 14~16lb → 2라운드 6lb로 낮춤","A 로잉 957m (스플릿 약 2:05, 첫 블록) / B 2라운드 + 버피 4개 / C 로잉 903m (약 2:13) / D 2라운드 + 런지 4개","","로잉 957m","로잉 903m",94,[["rowing","dist_4min","4분 로잉 거리",957,"m","스플릿 2:05"],["rowing","split_500m","500m 스플릿",125,"초","2:05"],["wallball","weight_lb","월볼 무게",14,"lb","1R 14~16lb→2R 6lb"],["gymnastics","retention_machine","머신 유지율",94,"%","957m→903m"]]],
-      ["w_039","2026-10-23","금","","크로스핏","","12분 AMRAP 8 쓰러스터 / 10 버피 투 바터치","쓰러스터 25kg (BG~SC 사이)","4라운드 + 쓰러스터 8 + 버피 3 (총 83렙)","전날 10/22 다음 날 연속, 허벅지 통증 심했음. 코치 목표 7라운드","","",null,[["press","thruster_bb","바벨 쓰러스터",25,"kg","쓰러스터 25kg (BG~SC)"]]],
-      ["w_040","2026-10-27","화","","하이록스","","For Time (Team of 2 or Single) 1200m 로잉/스키 / 50 듀얼 DB 행클린 투 오버헤드 / 100 DB 파머스 런지 / 1200m 로잉/스키 / 100 월볼","DB 10kg, 월볼 10lb (지난번 너무 힘들어서 낮춤)","2인팀 21:57","10/27부터 크로스핏 주 2회 목표","","",null,[["clean","dumbbell","덤벨 클린",10,"kg","듀얼 DB 행클린→OH 10kg"],["wallball","weight_lb","월볼 무게",10,"lb","10lb 낮춰 진행"]]],
-      ["w_041","2026-11-03","화","","하이록스","","[0:45 on / 0:15 off] × 30, 칼로리 로잉 / AMRAP 월볼 교대","월볼 10lb","로잉 총 166cal (12cal 약 5세트 → 11cal 2세트 → 이후 10cal) / 월볼 총 174개 (15개 × 5세트 후 대부분 12개, 중간 13, 마지막 14)","10/27 이후 일주일 만","로잉 12cal / 월볼 15개","로잉 10cal / 월볼 14개",83,[["rowing","cal_per_min","로잉 분당 칼로리",14.7,"cal/m","45초 166cal (12→10cal)"],["wallball","weight_lb","월볼 무게",10,"lb","10lb 고볼륨"],["wallball","reps","월볼 수행량",174,"회","10lb 174회"],["gymnastics","retention_machine","머신 유지율",83,"%","12→10cal"]]],
-      ["w_042","2026-11-05","목","","하이록스","","[2:00 on / 1:00 off] × 2세트: A) 30 KB 스윙 + max 버피 / B) 30 샌드백 런지 + max 버피 / C) 30 월볼 + max 버피","OPEN 기준: KB 16kg, 샌드백 20kg, 월볼 14lb","전반부 전부 완료. 버피 2세트 합계 A 23 / B 12 / C 7","","버피 A 23개","버피 C 7개",30,[["wallball","weight_lb","월볼 무게",14,"lb","OPEN 14lb"],["wallball","reps","월볼 수행량",60,"회","14lb 60회"],["gymnastics","retention_burpee","버피 와드 유지율",30,"%","A 23→B 12→C 7"]]],
-      ["w_043","2026-11-10","화","","하이록스","","[4분 AMRAP / 1분 휴식] × 5블록, C→D→E→A→B 순서","DB 파머스 런지 12kg, 월볼 14lb, 슬레드 160kg","로잉 1000m (첫 블록, 스플릿 약 2:00) / 런지 60개 / 월볼 54개 / 슬레드 푸시 25m × 약 10회 / 버피 브로드점프 개수 기억 안 남","무보조 스트릭트 풀업 5개 (운동 전, 자세 무너지지 않는 선까지. 6개는 힘들 것 같았음)","","",null,[["rowing","dist_4min","4분 로잉 거리",1000,"m","4분 1000m PR! (2:00)"],["rowing","split_500m","500m 스플릿",120,"초","2:00 PR"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 54회"],["wallball","reps","월볼 수행량",54,"회","14lb 54회"],["gymnastics","strict_pullup","무보조 스트릭트 풀업",5,"회","운동 전 무보조 5개 PR!"]]],
-      ["w_044","2026-11-11","수","","크로스핏","","11라운드 For Time: 11 원암 KB 스내치(좌) / 11 (우) / 11 T2B","SC 스케일: 원암 KB 12kg (16kg은 너무 무겁다고 함), T2B는 니레이즈 대체","17:44 (총 363렙)","전날 하이록스 다음 날 연속","","",null,[["snatch","kettlebell","케틀벨 스내치",12,"kg","원암 KB 스내치 SC 12kg"]]],
-      ["w_046","2026-11-17","화","저녁 19:40","하이록스","","[3:00 AMRAP / 1:00 rest] × 3세트: A) 12 DB 파머스 박스 스텝업 + 21 DB 푸시프레스 / B) 21 핸드릴리즈 푸시업 + 12 버피 투 플레이트 홉","덤벨 10kg","A 총 5라운드 / B 총 3라운드","5일 휴식 후. 3분 AMRAP인 줄 모르고 들어감. 본인 표현 \"죽을 뻔했다\". 본인 평가로 버피가 특히 약함","","",null,[["press","thruster_db","덤벨 푸시프레스",10,"kg","DB 푸시프레스 10kg"]]],
-      ["w_048","2026-11-19","목","저녁 19:40","하이록스","","[1:00 on / 0:15 off] × 24 (8세트): A) 칼로리 머신 / B) 버피 / C) 월볼 순환 (처방 BG 9cal/9/12, Open 12cal/12/15)","월볼 14lb","8세트 완료. 처음 Open 기준으로 시작했다가 3세트쯤 무너짐 (버피 5개, 월볼 6개까지 떨어진 세트 있음), 중간에 9cal / 버피 7 / 월볼 12 수준으로 복구","\"간신히 했다\"","Open 12cal/12/15","9cal / 버피 7 / 월볼 12",58,[["rowing","cal_per_min","로잉 분당 칼로리",10.5,"cal/m","12→9cal 복구"],["wallball","weight_lb","월볼 무게",14,"lb","14lb 8세트"],["wallball","reps","월볼 수행량",80,"회","14lb 약 80회"],["gymnastics","retention_burpee","버피 와드 유지율",58,"%","초반 오버페이스→복구 58%"]]],
-      ["w_049","2026-11-24","화","저녁 19:40","하이록스","","[4분 AMRAP / 1분 휴식] × 3세트: A) 15 푸시업 + 10 박스점프 오버 + 5 버피 박스점프 / B) 미터 머신, B-A-B-A-B-A 순서","로잉 선택","B 923m / 918m / 860m, A 2R+3 / 2R / 1R+3","11/19 이후 4일 휴식. 마지막 로잉 후 숨이 너무 차서 마지막 A가 힘들었음","로잉 923m / A 63렙","로잉 860m / A 33렙",52,[["rowing","dist_4min","4분 로잉 거리",923,"m","923/918/860m"],["rowing","split_500m","500m 스플릿",130,"초","평균 2:10"],["gymnastics","retention_machine","머신 유지율",93,"%","923m→860m (93%)"],["gymnastics","retention_burpee","버피 와드 유지율",52,"%","A 63→33렙 (52%)"]]],
-      ["w_050","2026-11-25","수","저녁 19:40","크로스핏","A","Strength 4세트 × 8 숄더프레스 (RIR 2)","","30 / 29 / 27 / 27kg","바벨 스트릭트 프레스 첫 기록. 전날 하이록스 다음 날 연속","30kg×8","27kg×8",90,[["press","strict_press","스트릭트 프레스",30,"kg","30/29/27/27kg 첫 기록"]]],
-      ["w_051","2026-11-25","수","저녁 19:40","크로스핏","B","8분 AMRAP 3 C2B 풀업 / 3 푸시프레스","밴드풀업 라운드당 5개로 늘림, 푸시프레스 30kg","12라운드 (밴드풀업 60 / 푸시프레스 36)","사람이 많아 교대하느라 9분 진행","","",null,[["press","push_press","바벨 푸시프레스",30,"kg","8분 AMRAP 36회"]]],
-      ["w_053","2026-11-30","월","오전 07:40","크로스핏","","EMOM 20분: 홀수 분 A) 칼로리 머신 / 짝수 분 B) 3 파워클린 + 3 프론트스쿼트 + 3 푸시저크","로잉 45초 고정 (BG), 바벨 35kg","로잉 초반 10·10·9·8cal, 이후 40초에 약 6cal. B는 클린 3개 후 바를 내려놨다가 프론트스쿼트+푸시저크 6개를 한 번에","11/25 이후 5일 휴식. 무겁기도 했고 숨이 너무 차서 매우 힘들었음. \"너무 너무 힘들다\"","로잉 10cal","로잉 6cal",60,[["clean","barbell","바벨 클린&저크",35,"kg","EMOM 클린+프론트스쿼트+저크 35kg"],["press","push_press","바벨 푸시저크",35,"kg","푸시저크 35kg"],["rowing","cal_per_min","로잉 분당 칼로리",11.4,"cal/m","45초 10→6cal (오전+5일휴식)"],["gymnastics","retention_machine","머신 유지율",60,"%","10→6cal (오전·공백)"]]],
-      ["w_054","2026-12-02","수","오전 07:40","크로스핏","A","Every 1:30 × 5세트, 3 TnG 파워스내치 (70% 시작, 증량)","","30 / 35 / 35 / 35 / 35kg","스내치 최고 무게 갱신 (기존 33kg). 직전 운동 11/30 오전","30kg×3","35kg×3",100,[["snatch","barbell","바벨 스내치",35,"kg","3 TnG 30/35/35/35/35kg PR!"]]],
-      ["w_055","2026-12-02","수","오전 07:40","크로스핏","B","For Time (TC 7:00) 줄넘기 → 21 파워스내치","싱글언더 400개 (SC 200 DU 환산), 스내치 30kg","줄넘기 약 4분, 스내치 15개에서 타임캡","","SU 400 (약 4분)","스내치 15/21 (TC)",71,[["snatch","barbell","바벨 스내치",30,"kg","For Time 30kg 15/21 (TC)"]]]
-    ];
+    const COMPACT_WORKOUTS = []; // workout records live in the owner's Google Sheet now (see section 5)
 
     const STORAGE_KEY = 'hank_wod_coach_state_v1';
     const DAYS_KR = ['일','월','화','수','목','금','토'];
@@ -487,15 +434,16 @@
         settings: {
           theme: 'dark',
           fontScale: 'normal',
-          aiProvider: 'local',
-          aiModel: 'gemini-3.8-flash',
-          apiKey: '',
+          sheetUrl: '',
           pushTime: '20:00',
           homeMetrics: ['snatch', 'clean', 'rowing', 'deadlift', 'running'],
           aux: { p1: true, p2: false, burpee: false }
         },
         workouts: unpackWorkouts(),
-        pendingCheckins: []
+        pendingCheckins: [],
+        dismissedPending: [],
+        nudgedPending: [],
+        lastSyncAt: ''
       };
     }
 
@@ -510,20 +458,18 @@
     }
     function purgeExpiredPending() {
       const list = STATE.pendingCheckins || [];
-      const keep = list.filter(p => pendingPhase(p) !== 'expired' || (p.id === UI.activePendingId && UI.coachMode === 'post'));
+      const keep = list.filter(p => pendingPhase(p) !== 'expired');
       if (keep.length === list.length) return;
       STATE.pendingCheckins = keep;
-      const ids = new Set(keep.map(p => p.id));
-      if (UI.lastPreResult && UI.lastPreResult.pending && !ids.has(UI.lastPreResult.pending.id)) UI.lastPreResult = null;
-      if (UI.activePendingId && !ids.has(UI.activePendingId)) UI.activePendingId = null;
-      if (UI.expandedPendingId && !ids.has(UI.expandedPendingId)) UI.expandedPendingId = null;
+      if (UI.expandedPendingId && !keep.some(p => p.id === UI.expandedPendingId)) UI.expandedPendingId = null;
       saveState();
     }
     function nudgeLastChance() {
-      const p = (STATE.pendingCheckins || []).find(x => pendingPhase(x) === 'last' && !x.lastNudged);
+      const seen = STATE.nudgedPending || (STATE.nudgedPending = []);
+      const p = (STATE.pendingCheckins || []).find(x => pendingPhase(x) === 'last' && !seen.includes(x.id));
       if (!p) return;
-      p.lastNudged = true; saveState();
-      showToast(`${p.date.slice(5)} 운동 결과를 아직 안 적으셨어요. 오늘 밤 12시에 자동으로 지워져요.`);
+      seen.push(p.id); saveState();
+      showToast(`${p.date.slice(5)} 운동 결과가 아직 없어요. 오늘 밤 12시에 이 카드는 자동으로 사라져요.`);
     }
 
     function loadState() {
@@ -538,6 +484,12 @@
           if (!Array.isArray(parsed.settings.homeMetrics) || parsed.settings.homeMetrics.length === 0) {
             parsed.settings.homeMetrics = def.settings.homeMetrics;
           }
+          // Display-only app: drop the old in-app AI settings (incl. any stored API key) and locally made strategies
+          delete parsed.settings.apiKey; delete parsed.settings.aiProvider; delete parsed.settings.aiModel;
+          parsed.pendingCheckins = (parsed.pendingCheckins || []).filter(p => p && p.fromSheet);
+          parsed.dismissedPending = Array.isArray(parsed.dismissedPending) ? parsed.dismissedPending : [];
+          parsed.nudgedPending = Array.isArray(parsed.nudgedPending) ? parsed.nudgedPending : [];
+          parsed.lastSyncAt = parsed.lastSyncAt || '';
           return parsed;
         }
       } catch (e) {}
@@ -581,6 +533,7 @@
       aiTestState: null,
       showRawCode: false,
       loadingAI: false,
+      syncState: null,
       toast: null
     };
 
@@ -601,28 +554,6 @@
       return false;
     }
     let saveWarned = false;
-
-    // Shrink screenshots before keeping them (phone screenshots are several MB; localStorage holds ~5MB total)
-    function shrinkImage(dataUrl, maxSide = 1600, quality = 0.82) {
-      return new Promise(res => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-            const cv = document.createElement('canvas');
-            cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
-            cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
-            const cx = cv.getContext('2d');
-            cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
-            cx.drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL('image/jpeg', quality);
-            res(out.length < dataUrl.length ? out : dataUrl);
-          } catch (e) { res(dataUrl); }
-        };
-        img.onerror = () => res(dataUrl);
-        img.src = dataUrl;
-      });
-    }
 
     function syncGoals() {
       const done = STATE.workouts.filter(w => w.status === 'completed');
@@ -1102,305 +1033,87 @@
     }
 
     // =========================================================================
-    // 5. AI COACHING & PLAIN-KOREAN ANALYSIS ENGINE
+    // 5. GOOGLE SHEET SYNC (READ-ONLY) — Claude writes the sheet, this app only shows it
     // =========================================================================
-    function maskApiKey(k) {
-      const s = String(k || '').trim();
-      if (!s) return '';
-      if (s.length <= 8) return '••••' + s.slice(-2);
-      return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+    function sheetIdFromUrl(u) {
+      const t = String(u || '').trim();
+      const m = t.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+      return m ? m[1] : (/^[a-zA-Z0-9_-]{20,}$/.test(t) ? t : '');
     }
-
-    function parseLlmJson(txt, cutOff) {
-      if (cutOff) throw new Error('AI 답변이 너무 길어 중간에 끊겼어요');
-      const t = String(txt || '').trim();
-      if (!t) throw new Error('AI가 빈 답을 보냈어요');
-      const a = t.indexOf('{'), b = t.lastIndexOf('}');
-      try { return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t); }
-      catch (e) { throw new Error('AI 답변 형식을 읽지 못했어요'); }
-    }
-
-    async function callConfiguredLlm(prompt, imgs, expectJson = true) {
-      const provider = STATE.settings.aiProvider;
-      const apiKey = (STATE.settings.apiKey || '').trim();
-      if (provider === 'local' || !apiKey) return null;
-
-      if (provider === 'gemini') {
-        const model = (STATE.settings.aiModel || 'gemini-3.8-flash').trim();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-        const parts = [{ text: prompt }];
-        (imgs || []).forEach(src => {
-          const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-          if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
-        });
-        const body = { contents: [{ role: 'user', parts }], generationConfig: expectJson ? { temperature: 0.4, responseMimeType: 'application/json' } : { maxOutputTokens: 20 } };
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body) });
-        if (!res.ok) {
-          let detail = '';
-          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
-          throw new Error(`Gemini HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
-        }
-        const json = await res.json();
-        const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-        return expectJson ? parseLlmJson(txt, json?.candidates?.[0]?.finishReason === 'MAX_TOKENS') : txt;
-      }
-
-      if (provider === 'claude') {
-        const model = (STATE.settings.aiModel || 'claude-sonnet-4-5').trim();
-        const content = [];
-        (imgs || []).forEach(src => {
-          const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-          if (m) content.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
-        });
-        content.push({ type: 'text', text: prompt });
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true'
-          },
-          body: JSON.stringify({ model, max_tokens: expectJson ? 2048 : 20, messages: [{ role: 'user', content }] })
-        });
-        if (!res.ok) {
-          let detail = '';
-          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
-          throw new Error(`Claude HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
-        }
-        const json = await res.json();
-        const txt = json?.content?.map(c => c.text || '').join('') || '';
-        return expectJson ? parseLlmJson(txt, json?.stop_reason === 'max_tokens') : txt;
-      }
-
-      if (provider === 'openai') {
-        const model = (STATE.settings.aiModel || 'gpt-5-mini').trim();
-        const content = [{ type: 'text', text: prompt }];
-        (imgs || []).forEach(src => {
-          if (src.startsWith('data:image/')) content.push({ type: 'image_url', image_url: { url: src } });
-        });
-        const res = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-          body: JSON.stringify({ model, messages: [{ role: 'user', content }], ...(expectJson ? { response_format: { type: 'json_object' } } : { max_tokens: 20 }) })
-        });
-        if (!res.ok) {
-          let detail = '';
-          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
-          throw new Error(`OpenAI HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
-        }
-        const json = await res.json();
-        const txt = json?.choices?.[0]?.message?.content || '';
-        return expectJson ? parseLlmJson(txt, json?.choices?.[0]?.finish_reason === 'length') : txt;
-      }
-
-      return null;
-    }
-
-    async function testAiConnection() {
-      const { aiProvider, aiModel, apiKey } = STATE.settings;
-      if (aiProvider === 'local') {
-        UI.aiTestState = { ok: true, msg: '로컬 스마트 코치는 API 키 없이 바로 동작합니다.' };
-        render(); return;
-      }
-      if (!(apiKey || '').trim()) {
-        UI.aiTestState = { ok: false, msg: '먼저 API 키를 붙여넣어 주세요.' };
-        render(); return;
-      }
-      UI.aiTestState = { testing: true, msg: `${aiProvider.toUpperCase()} (${aiModel}) 연결 확인 중...` };
-      render();
+    const SHEET_SHARE_HELP = '시트를 읽지 못했어요. 주소가 맞는지, 공유가 "링크가 있는 모든 사용자 · 뷰어"인지 확인해 주세요.';
+    async function fetchSheetTab(id, tab, mustHave) {
+      const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}`;
+      let txt = '';
       try {
-        await callConfiguredLlm('Reply with OK only.', [], false);
-        UI.aiTestState = { ok: true, msg: `연결 성공! (${aiModel} 응답 정상)` };
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('http');
+        txt = await res.text();
       } catch (e) {
-        UI.aiTestState = { ok: false, msg: `연결 실패 · ${e.message || '키 또는 모델명을 확인해 주세요'}` };
+        throw new Error(navigator.onLine === false ? '인터넷 연결이 없어요. 마지막으로 불러온 내용을 보여 드려요.' : SHEET_SHARE_HELP);
       }
-      render();
+      const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+      let j = null;
+      try { j = JSON.parse(txt.slice(a, b + 1)); } catch (e) {}
+      if (!j || j.status !== 'ok' || !j.table) throw new Error(SHEET_SHARE_HELP);
+      const labels = j.table.cols.map(c => String(c.label || '').trim());
+      if (!labels.includes(mustHave)) throw new Error(`시트에서 "${tab}" 탭을 찾지 못했어요. 탭 이름과 첫 줄 제목을 바꾸지 않았는지 확인해 주세요.`);
+      return j.table.rows.map(r => {
+        const o = {};
+        labels.forEach((l, i) => { if (l) { const c = (r.c || [])[i]; o[l] = c && c.v != null ? String(c.v).trim() : ''; } });
+        return o;
+      }).filter(o => /^\d{4}-\d{2}-\d{2}$/.test(o['날짜'] || ''));
     }
-
-    function extractMetrics(text) {
-      const metrics = [];
-      const seqM = text.match(/(\d{2,3}(?:\.\d)?)(?:\s*[/,\s]\s*(\d{2,3}(?:\.\d)?)){2,6}/);
-      const seq = seqM ? seqM[0].split(/[/,\s]+/).map(Number).filter(n => !isNaN(n) && n >= 5 && n <= 200) : [];
-      const kgs = [...text.matchAll(/(\d{1,3}(?:\.\d)?)\s*kg/gi)].map(m => parseFloat(m[1]));
-      const maxKg = Math.max(0, ...kgs, ...(seq.length ? seq : [0]));
-      const isDB = /덤벨|\bdb\b/i.test(text), isKB = /케틀벨|\bkb\b/i.test(text);
-
-      if (/스내치|snatch/i.test(text) && maxKg > 0)
-        metrics.push({ group:'snatch', series: isDB?'dumbbell':isKB?'kettlebell':'barbell', label: isDB?'덤벨 스내치':isKB?'케틀벨 스내치':'바벨 스내치', value: maxKg, unit:'kg', note: seq.length ? seq.join('/')+'kg' : maxKg+'kg' });
-      if (/클린|clean/i.test(text) && maxKg > 0)
-        metrics.push({ group:'clean', series: isDB?'dumbbell':'barbell', label: isDB?'덤벨 클린':'바벨 클린&저크', value: maxKg, unit:'kg', note: maxKg+'kg' });
-      if (/프레스|press|쓰러스터|thruster|저크/i.test(text) && maxKg > 0) {
-        const ser = isDB?'thruster_db':/스트릭트|숄더/.test(text)?'strict_press':/쓰러스터|thruster/i.test(text)?'thruster_bb':'push_press';
-        metrics.push({ group:'press', series: ser, label: ser==='strict_press'?'스트릭트 프레스':ser==='thruster_db'?'덤벨 쓰러스터':'바벨 프레스·쓰러스터', value: maxKg, unit:'kg', note: maxKg+'kg' });
-      }
-      if (/데드리프트|deadlift|rdl/i.test(text) && maxKg > 0)
-        metrics.push({ group:'deadlift', series: /rdl/i.test(text)?'rdl':'deadlift', label: /rdl/i.test(text)?'RDL':'데드리프트', value: maxKg, unit:'kg', note: maxKg+'kg' });
-      const lbM = text.match(/월볼[^\d]*(\d{1,2})\s*lb|(\d{1,2})\s*lb/i);
-      if (/월볼/.test(text) && lbM)
-        metrics.push({ group:'wallball', series:'weight_lb', label:'월볼 무게', value: parseFloat(lbM[1]||lbM[2]), unit:'lb', note:(lbM[1]||lbM[2])+'lb' });
-      const puM = text.match(/(?:무보조|스트릭트|맨몸)\s*(?:풀업|턱걸이)[^\d]*(\d{1,2})/);
-      if (puM) metrics.push({ group:'gymnastics', series:'strict_pullup', label:'맨몸 턱걸이', value: parseInt(puM[1],10), unit:'회', note:'맨몸 '+puM[1]+'개' });
-      const rowM = text.match(/로잉[^\d]*(\d{3,4})\s*m/i);
-      if (rowM && parseInt(rowM[1],10) >= 600 && parseInt(rowM[1],10) <= 1300)
-        metrics.push({ group:'rowing', series:'dist_4min', label:'4분 로잉 거리', value: parseInt(rowM[1],10), unit:'m', note: rowM[1]+'m' });
-
-      let firstSet = '', lastSet = '', retentionPct = null;
-      const arrM = text.match(/(\d{1,3})\s*(?:→|->)\s*(?:\d{1,3}\s*(?:→|->)\s*)*(\d{1,3})/);
-      if (arrM && parseFloat(arrM[1]) > 0) {
-        firstSet = arrM[1]; lastSet = arrM[2];
-        retentionPct = Math.round((parseFloat(arrM[2]) / parseFloat(arrM[1])) * 100);
-      } else if (seq.length >= 3) {
-        firstSet = String(seq[0]); lastSet = String(seq[seq.length-1]);
-        retentionPct = Math.round((seq[seq.length-1] / seq[0]) * 100);
-      }
-      if (retentionPct !== null && /버피|burpee/i.test(text))
-        metrics.push({ group:'gymnastics', series:'retention_burpee', label:'버피 후반 체력 유지율', value: Math.min(100, retentionPct), unit:'%', note: `${firstSet}→${lastSet}` });
-      return { metrics, firstSet, lastSet, retentionPct };
+    function rowToWorkout(r, i) {
+      let metrics = [];
+      try { const m = JSON.parse(r['측정값'] || '[]'); if (Array.isArray(m)) metrics = m.filter(x => x && x.group && x.series && isFinite(Number(x.value))).map(x => ({ group: String(x.group), series: String(x.series), label: String(x.label || ''), value: Number(x.value), unit: String(x.unit || ''), note: String(x.note || '') })); } catch (e) {}
+      const pct = parseFloat(r['유지율']);
+      return {
+        id: r.id || `w_${r['날짜']}_${i}`, date: r['날짜'], dayOfWeek: dowKr(r['날짜']), classTime: r['수업시간'] || '', category: r['종류'] || '크로스핏', part: r['파트'] || '',
+        prescription: r['운동내용'] || '', execution: r['수행방식'] || '', result: r['결과'] || '', memo: r['메모'] || '',
+        firstSet: r['첫세트'] || '', lastSet: r['마지막세트'] || '', retentionPct: isFinite(pct) ? pct : null,
+        status: 'completed',
+        uncertain: ((r['수행방식'] || '') + (r['메모'] || '')).includes('불확실') || (r['결과'] || '').includes('기억 안 남'),
+        screenshots: [], metrics
+      };
     }
-
-    async function runPreWod() {
-      if (!UI.coachRx.trim() && UI.coachImgs.length === 0) {
-        showToast('링코 스샷을 올리거나 오늘 운동 내용을 적어주세요.'); return;
+    function rowToPending(r) {
+      return {
+        id: r.id || `p_${r['날짜']}`, fromSheet: true, date: r['날짜'], dayOfWeek: dowKr(r['날짜']), classTime: r['수업시간'] || '', category: r['종류'] || '크로스핏',
+        prescription: r['운동요약'] || '', fullText: r['전체답변'] || '', createdAt: r['작성시각'] || '',
+        aiPrediction: { predictedWeight: r['추천무게'] || '', predictedResult: r['예상결과'] || '', pacingPlan: r['페이스전략'] || '', injuryNote: r['부상주의'] || '', historicalBasis: r['근거'] || '' }
+      };
+    }
+    let syncBusy = false, lastSyncTry = 0;
+    const isTyping = () => { const ae = document.activeElement; return !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'); };
+    async function syncFromSheet(manual) {
+      const id = sheetIdFromUrl(STATE.settings.sheetUrl);
+      if (!id) {
+        if (manual) { UI.syncState = { ok: false, msg: '먼저 설정에서 데이터 시트 주소를 붙여넣어 주세요.' }; render(); }
+        return;
       }
-      UI.loadingAI = true; render();
-      const r = computeReadiness(UI.coachDate);
-      const isMorning = UI.coachTime.includes('오전');
-      let prediction = null, providerUsed = '로컬 스마트 코치', apiFallbackMsg = '';
-
+      if (syncBusy) return;
+      syncBusy = true; lastSyncTry = Date.now();
+      if (manual) { UI.syncState = { busy: true, msg: '시트에서 불러오는 중...' }; render(); }
       try {
-        const llm = await callConfiguredLlm(
-          `당신은 크로스핏터 행크의 AI 코치입니다. 반드시 중학교 3학년도 바로 이해할 수 있는 쉬운 일상 한국어로 답하고, 전문 용어(메트콘, RPE, ACWR 등)는 쓰지 말고 쉽게 풀어서 쓰세요. 날짜 ${UI.coachDate}, 시간대 ${UI.coachTime}, 마지막 운동 ${r.lastDate}(${r.daysSince}일 전). 첨부 이미지와 텍스트(${UI.coachRx})를 분석해 JSON {"parsedPrescription","predictedWeight","predictedResult","pacingPlan","historicalBasis","injuryNote"} 로 답하세요.`,
-          UI.coachImgs,
-          true
-        );
-        if (llm && llm.predictedWeight) {
-          prediction = llm;
-          providerUsed = `${STATE.settings.aiProvider.toUpperCase()} (${STATE.settings.aiModel})`;
-        }
+        const [recs, plans] = await Promise.all([fetchSheetTab(id, '기록', '운동내용'), fetchSheetTab(id, '예정', '운동요약')]);
+        if (!recs.length) throw new Error('시트의 "기록" 탭이 비어 있어요. 기존 화면을 그대로 둘게요.');
+        STATE.workouts = recs.map(rowToWorkout).sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
+        const all = plans.map(rowToPending);
+        const ids = new Set(all.map(x => x.id));
+        STATE.dismissedPending = (STATE.dismissedPending || []).filter(x => ids.has(x));
+        STATE.nudgedPending = (STATE.nudgedPending || []).filter(x => ids.has(x));
+        STATE.pendingCheckins = all.filter(x => !STATE.dismissedPending.includes(x.id) && pendingPhase(x) !== 'expired');
+        STATE.lastSyncAt = `${getKstToday()} ${getKstTimeHHMM()}`;
+        if (!STATE.workouts.some(w => w.id === UI.archiveSelectedId)) UI.archiveSelectedId = STATE.workouts[STATE.workouts.length - 1].id;
+        saveState();
+        UI.syncState = { ok: true, msg: `불러오기 완료 · 기록 ${STATE.workouts.length}건 · 예정 ${STATE.pendingCheckins.length}건` };
       } catch (e) {
-        apiFallbackMsg = e.message || 'API 호출 실패';
+        UI.syncState = { ok: false, msg: e.message || SHEET_SHARE_HELP };
       }
-
-      if (!prediction) {
-        const t = UI.coachRx;
-        const hasClean = /클린|clean/i.test(t), hasPress = /프레스|press|쓰러스터/i.test(t), hasSnatch = /스내치|snatch/i.test(t) || UI.coachImgs.length > 0;
-        const recW = hasClean
-          ? (isMorning ? '바벨 파워클린 30~32.5kg (오전 몸풀림 보정)' : '바벨 파워클린 35kg / 근력 세트 40kg')
-          : hasPress ? (isMorning ? '프레스 25~27.5kg' : '프레스 30 → 32.5kg')
-          : hasSnatch ? (isMorning ? '근력 세트 30→32.5→35kg / 숨차는 본 운동 25~30kg' : '근력 세트 32.5→35→37.5kg / 본 운동 30kg')
-          : (isMorning ? '입문~중급 중간 · 월볼 14lb · 로잉 첫 세트 8칼로리' : '중급~오픈 도전 · 월볼 14lb · 로잉 500m 2분 3~5초');
-        prediction = {
-          parsedPrescription: t || `첨부된 링코 스샷 ${UI.coachImgs.length}장`,
-          predictedWeight: recW,
-          predictedResult: isMorning
-            ? '오전 07:40 보정 반영: 근력 세트는 90% 이상 안정 소화, 숨차는 본 운동은 초반만 아끼면 제한 시간 직전 완주 예상'
-            : '초반 속도를 아끼고 들어가면 제한 시간 내 완주 + 마지막 세트까지 체력 70% 가까이 유지 예상',
-          pacingPlan: '첫 라운드를 "조금 느린가?" 싶을 속도로 시작하세요. 초반에 힘 다 쓰면 3세트쯤 숨이 막히는 패턴을 막을 수 있습니다.',
-          historicalBasis: hasClean
-            ? '근거: 8/12 파워클린 40kg 54회·최고 45kg, 11/30 오전 35kg 소화'
-            : hasSnatch
-            ? '근거: 12/2 오전 스내치 3개×5세트 35kg 신기록, 본 운동 30kg 15개(제한 시간)'
-            : '근거: 11/10 4분 로잉 1000m·맨몸 턱걸이 5개, 11/25 숄더프레스 30kg×8',
-          injuryNote: isMorning
-            ? '오전 07:40에는 몸이 덜 데워져 어깨·허리 부상 위험이 높아요. 바벨 잡기 전 로잉 5분 + 어깨·등 스트레칭 5분 꼭 챙기세요.'
-            : r.daysSince >= 4
-            ? `${r.daysSince}일 쉬고 복귀하는 날입니다. 첫 2세트는 10점 중 7점 정도 여유 강도로 몸을 먼저 깨워주세요.`
-            : '최근 운동 리듬이 아주 안정적입니다. 머리 위로 드는 동작 전 손목·어깨 워밍업 5분만 챙기세요.'
-        };
-      }
-
-      const pending = {
-        id: 'pend_' + Date.now(), date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
-        classTime: UI.coachTime, category: UI.coachCat,
-        prescription: prediction.parsedPrescription || UI.coachRx || '링코 와드',
-        screenshots: UI.coachImgs.slice(0, 2), aiPrediction: prediction, providerUsed, createdAt: new Date().toISOString()
-      };
-      STATE.pendingCheckins = [pending, ...STATE.pendingCheckins.filter(p => p.date !== pending.date)];
-      saveState();
-      UI.lastPreResult = { providerUsed, pending };
-      UI.activePendingId = pending.id;
-      UI.coachRx = pending.prescription;
-      UI.loadingAI = false;
-      showToast(apiFallbackMsg ? `${apiFallbackMsg} → 로컬 코치로 분석했어요.` : `${providerUsed} 분석 완료! 기록을 잊으면 20시에 체크인해 드려요.`);
+      syncBusy = false;
+      if (manual || !isTyping()) { render(); nudgeLastChance(); }
     }
-
-    async function runPostWod() {
-      if (!UI.coachNote.trim()) {
-        showToast('운동 결과를 편하게 한 줄 이상 적어주세요!'); return;
-      }
-      UI.loadingAI = true; render();
-      const pending = STATE.pendingCheckins.find(p => p.id === UI.activePendingId || p.date === UI.coachDate);
-      const r = computeReadiness(UI.coachDate);
-      const note = UI.coachNote.trim();
-      const isMorning = UI.coachTime.includes('오전');
-      const isHard = /숨|죽을|힘들|무너|타임캡|tc|오버페이스/i.test(note);
-
-      const ab = note.match(/a[는은:\s]+(.+?)(?:\s+b[는은:\s]+(.+))$/i);
-      const created = [];
-      const rxBase = UI.coachRx || pending?.prescription || '오늘 운동 기록';
-
-      if (ab && ab[2]) {
-        const eA = extractMetrics(rxBase + ' ' + ab[1]);
-        const eB = extractMetrics(rxBase + ' ' + ab[2]);
-        created.push({
-          id: 'w_' + Date.now() + '_a', date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
-          classTime: UI.coachTime, category: UI.coachCat, part: 'A',
-          prescription: rxBase, execution: ab[1].trim(), result: ab[1].trim(),
-          memo: isMorning ? '오전 07:40 수업' : '', uncertain: /불확실|아마/.test(ab[1]),
-          status: 'completed', firstSet: eA.firstSet, lastSet: eA.lastSet, retentionPct: eA.retentionPct,
-          screenshots: [], metrics: eA.metrics
-        });
-        created.push({
-          id: 'w_' + Date.now() + '_b', date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
-          classTime: UI.coachTime, category: UI.coachCat, part: 'B',
-          prescription: rxBase, execution: ab[2].trim(), result: ab[2].trim(),
-          memo: isHard ? '후반 호흡·페이스 부담 발생' : '', uncertain: /불확실|아마/.test(ab[2]),
-          status: 'completed', firstSet: eB.firstSet, lastSet: eB.lastSet, retentionPct: eB.retentionPct,
-          screenshots: [], metrics: eB.metrics
-        });
-      } else {
-        const ext = extractMetrics(rxBase + ' ' + note);
-        created.push({
-          id: 'w_' + Date.now(), date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
-          classTime: UI.coachTime, category: UI.coachCat, part: '',
-          prescription: rxBase, execution: note, result: note,
-          memo: [r.daysSince >= 4 ? `${r.daysSince}일 휴식 후` : '', isMorning ? '오전 수업' : ''].filter(Boolean).join(', '),
-          uncertain: /불확실|아마/.test(note), status: 'completed',
-          firstSet: ext.firstSet, lastSet: ext.lastSet, retentionPct: ext.retentionPct,
-          screenshots: [], metrics: ext.metrics
-        });
-      }
-
-      const topM = created.flatMap(c => c.metrics)[0];
-      const reasons = [];
-      if (isMorning) reasons.push('오전 07:40이라 몸이 덜 풀린 영향');
-      if (r.daysSince >= 4) reasons.push(`${r.daysSince}일 쉬고 복귀해 심폐 적응이 덜 된 영향`);
-      if (isHard) reasons.push('초반에 너무 빠르게 들어가 숨이 일찍 턱까지 찬 영향');
-      if (!reasons.length) reasons.push('적당한 휴식 덕분에 예상대로 힘이 잘 나온 결과');
-
-      const calInsight = `${UI.coachDate} 보정: ${isMorning?'오전 수업 ':''}${isHard?'초반 숨 급상승 확인 → 다음 비슷한 운동은 첫 세트 10% 더 천천히 예측':topM?`${topM.label} ${topM.value}${topM.unit} 소화 확인 → 다음 추천 무게 기준 상향`:'안정 수행 누적'}`;
-      const review = {
-        summary: topM ? `${topM.label} ${topM.value}${topM.unit} 기록 완료! ${isHard?'중후반 숨이 많이 찼지만 끝까지 밀어붙인 점 좋아요.':'꾸준한 리듬을 잘 지켰습니다.'}` : '오늘 운동 기록을 저장했습니다!',
-        gapAnalysis: pending
-          ? `운동 전 예상("${pending.aiPrediction.predictedResult}")과 비교하면, ${reasons.join(' + ')}이 가장 컸습니다.`
-          : `평소 기록과 비교했을 때 ${reasons.join(' + ')}이 오늘 결과에 나타났습니다.`,
-        nextTip: isHard ? '다음 비슷한 운동에서는 처음 2분을 평소보다 10% 천천히 들어가면 후반에 훨씬 덜 무너집니다.' : '수업 전 맨몸 턱걸이 3세트와 2주 +2.5kg 증량 흐름을 이어가 보세요.',
-        calibrationInsight: calInsight
-      };
-
-      created[0].aiReview = review;
-      STATE.workouts = [...created, ...STATE.workouts];
-      STATE.pendingCheckins = STATE.pendingCheckins.filter(p => p.date !== UI.coachDate && p.id !== UI.activePendingId);
-      STATE.profile.calibrations.push({ id: 'cal_' + Date.now(), date: UI.coachDate, insight: calInsight });
-      saveState();
-
-      UI.lastPostResult = { review, count: created.length };
-      UI.coachNote = '';
-      UI.activePendingId = null;
-      UI.loadingAI = false;
-      showToast(`기록 ${created.length}건 저장 및 성장 그래프 반영 완료!`);
-    }
+    window.syncFromSheet = syncFromSheet;
 
     // =========================================================================
     // 6. CLAUDE HANDOFF EXPORTS (IN SETTINGS ONLY)
@@ -1552,8 +1265,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                       ? `${dayTag} 운동 다녀오셨나요? (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
                       : `${isFuture ? `예정된 ${dayTag} 운동 전략` : '오늘 운동 전략'} (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
                   }</h2>
-                  <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}${pred.predictedWeight ? ` · ${esc(pred.predictedWeight)}` : ''}</p>
-                  ${isLast ? `<p class="text-xs font-bold" style="color:var(--coral);margin:6px 0 0">오늘 밤 12시에 자동으로 지워져요</p>` : ''}
+                  <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}</p>
+                  ${isLast ? `<p class="text-xs font-bold" style="color:var(--coral);margin:6px 0 0">오늘 밤 12시에 이 카드는 자동으로 사라져요</p>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5" style="flex-shrink:0">
                   <span class="pill ${isLast ? 'coral' : isCheckinDue ? 'amber' : isFuture ? 'sky' : 'accent'} num">${
@@ -1563,6 +1276,9 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 </div>
               </div>
 
+              ${p.prescription ? `<div class="text-sm mb-3" style="line-height:1.6;white-space:pre-line;${isOpen ? '' : 'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden'}"><strong style="color:var(--fg2)">운동</strong> · ${esc(p.prescription)}</div>` : ''}
+              ${!isOpen && pred.predictedWeight ? `<div class="text-sm mb-3"><strong style="color:var(--accent)">추천 무게</strong> · ${esc(pred.predictedWeight)}</div>` : ''}
+
               ${isOpen ? `<div class="hairline-list text-sm mb-3" style="color:var(--fg2)">
                 ${pred.predictedWeight ? `<div class="row-item"><strong style="color:var(--accent)">추천 무게</strong> · <span style="color:var(--fg)">${esc(pred.predictedWeight)}</span></div>` : ''}
                 ${pred.predictedResult ? `<div class="row-item"><strong style="color:var(--sky)">예상 결과</strong> · ${esc(pred.predictedResult)}</div>` : ''}
@@ -1571,9 +1287,10 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>` : ''}
 
               <div class="flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openPendingToPost('${p.id}')">${ic('check', 14)} 운동 끝났어요 → 결과 적기</button>
+                ${isOpen && p.fullText ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();setTab('coach')">${ic('book', 14)} 클로드 답변 전체 보기</button>` : ''}
                 <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="event.stopPropagation();discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
               </div>
+              ${isCheckinDue ? `<p class="text-xs" style="color:var(--muted);margin:10px 0 0">다녀오셨다면 클로드에게 "와드 결과"라고 말하고 결과를 알려 주세요.</p>` : ''}
             </div>`;
           }).join('')
         : '';
@@ -1586,7 +1303,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">행크님의 오늘 컨디션</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘 ${r.todayStr} (${dowKr(r.todayStr)}) · 누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.daysSinceLabel}</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="setTab('coach')">${ic('camera', 15)} 링코 스샷 올리기</button>
+          <button class="btn btn-sm" onclick="syncFromSheet(true)">${ic('download', 15)} 새로 불러오기</button>
         </div>
 
         ${pendingHtml}
@@ -1876,140 +1593,68 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     function renderCoach() {
       const kstToday = getKstToday();
       const kstTomorrow = addDaysDate(kstToday, 1);
-      const shownPre = UI.lastPreResult || (STATE.pendingCheckins[0]
-        ? { providerUsed: STATE.pendingCheckins[0].providerUsed || '저장된 운동 전 전략', pending: STATE.pendingCheckins[0] }
-        : null);
+      const list = [...STATE.pendingCheckins].sort((a, b) => a.date.localeCompare(b.date));
+      const hasSheet = !!sheetIdFromUrl(STATE.settings.sheetUrl);
+      const rowsOf = pred => [
+        ['추천 무게', 'var(--accent)', pred.predictedWeight, pred.historicalBasis],
+        ['예상 결과', 'var(--sky)', pred.predictedResult],
+        ['페이스 전략', 'var(--fg)', pred.pacingPlan],
+        ['부상 주의', 'var(--amber)', pred.injuryNote]
+      ].filter(x => x[2]);
+
+      const cards = list.map(p => {
+        const pred = p.aiPrediction || {};
+        const phase = pendingPhase(p);
+        const dayTag = p.date === kstTomorrow ? '내일' : p.date === kstToday ? '오늘' : p.date === addDaysDate(kstToday, -1) ? '어제' : p.date.slice(5);
+        return `<div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">${ic('spark', 18)} ${dayTag} 운동 전략 (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})</h2>
+              <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')} · 클로드 작성${p.createdAt ? ` ${esc(p.createdAt)}` : ''}</p>
+            </div>
+            <span class="pill ${phase === 'last' ? 'coral' : phase === 'due' ? 'amber' : phase === 'future' ? 'sky' : 'accent'}">${phase === 'last' ? '마지막 알림' : phase === 'due' ? '결과 대기' : phase === 'future' ? '예정됨' : '오늘 예정'}</span>
+          </div>
+          <div class="hairline-list text-sm" style="line-height:1.65">
+            ${p.prescription ? `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:var(--fg2)">운동 내용</div><div style="white-space:pre-line">${esc(p.prescription)}</div></div>` : ''}
+            ${rowsOf(pred).map(([lbl, col, val, sub]) => `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:${col}">${lbl}</div><div style="white-space:pre-line">${esc(val)}</div>${sub ? `<div class="text-xs mt-1" style="color:var(--muted);white-space:pre-line">${esc(sub)}</div>` : ''}</div>`).join('')}
+            ${p.fullText ? `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:var(--fg2)">클로드 답변 전체</div><div style="white-space:pre-line;color:var(--fg2)">${esc(p.fullText)}</div></div>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="discardPending('${p.id}')">${ic('trash', 14)} ${phase === 'future' ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
+          </div>
+        </div>`;
+      }).join('');
 
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">AI 코칭 & 기록</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘·내일 링코 스샷으로 무게·예상 받고, 운동 후 편하게 한 줄 남겨보세요</p>
+            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">운동 전략</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">클로드가 답한 전략을 그대로 보여 드려요${STATE.lastSyncAt ? ` · 마지막 불러오기 ${esc(STATE.lastSyncAt)}` : ''}</p>
           </div>
-          <span class="pill muted num">${STATE.settings.aiProvider==='local'?'로컬 스마트 코치':STATE.settings.aiProvider.toUpperCase()}</span>
+          <button class="btn btn-sm" onclick="syncFromSheet(true)">${ic('download', 15)} 새로 불러오기</button>
         </div>
 
+        ${UI.syncState && !UI.syncState.ok ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.syncState.busy ? 'var(--s2)' : 'var(--coral-soft)'};color:${UI.syncState.busy ? 'var(--fg2)' : 'var(--coral)'};font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
+
         <div class="fold-grid">
-          <div class="card space-y-3">
-            <div class="seg">
-              <button class="${UI.coachMode==='pre'?'active':''}" onclick="UI.coachMode='pre';render()">운동 전 · 전략 & 예상</button>
-              <button class="${UI.coachMode==='post'?'active':''}" onclick="UI.coachMode='post';render()">운동 후 · 결과 & 보정</button>
-            </div>
-
-            <label class="flex flex-col items-center justify-center p-4" style="border:1.5px dashed var(--line-strong);border-radius:14px;background:var(--s2);cursor:pointer;text-align:center">
-              <input type="file" accept="image/*" multiple style="display:none" onchange="onUploadImgs(this.files)" />
-              <span style="color:var(--accent);margin-bottom:4px">${ic('camera', 22)}</span>
-              <span class="text-sm font-bold">링코 스샷 올리기 (갤러리 · 구글 포토)</span>
-              <span class="text-xs mt-1" style="color:var(--muted)">A/B 파트 여러 장 선택 가능</span>
-            </label>
-
-            ${UI.coachImgs.length ? `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${UI.coachImgs.map((s,i)=>`<div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:9/14;background:var(--s3)"><img src="${s}" style="width:100%;height:100%;object-fit:cover"/><button onclick="UI.coachImgs.splice(${i},1);render()" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:99px;border:0;background:rgba(0,0,0,.78);color:#fff;display:grid;place-items:center;cursor:pointer">${ic('x', 12)}</button></div>`).join('')}</div>` : ''}
-
-            <div class="space-y-2.5">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <div class="text-xs font-semibold" style="color:var(--fg2)">운동 날짜</div>
-                  <div class="flex gap-1.5">
-                    <button type="button" class="chip ${UI.coachDate===kstToday?'active':''}" style="padding:4px 10px;font-size:12px" onclick="UI.coachDate='${kstToday}';render()">오늘 (${kstToday.slice(5)})</button>
-                    <button type="button" class="chip ${UI.coachDate===kstTomorrow?'active':''}" style="padding:4px 10px;font-size:12px" onclick="UI.coachDate='${kstTomorrow}';render()">내일 (${kstTomorrow.slice(5)})</button>
-                  </div>
-                </div>
-                <input type="date" class="inp num" value="${esc(UI.coachDate)}" onchange="UI.coachDate=this.value;render()" />
-              </div>
-
-              <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">수업 시간대</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${['오전 07:40','저녁 19:40','미지정'].map(t=>`<button type="button" class="chip ${UI.coachTime===t?'active':''}" onclick="UI.coachTime='${t}';render()">${t}</button>`).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">수업 구분</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${['크로스핏','하이록스','개인 러닝','측정'].map(c=>`<button type="button" class="chip ${UI.coachCat===c?'active':''}" onclick="UI.coachCat='${c}';render()">${c}</button>`).join('')}
-              </div>
-            </div>
-
-            ${UI.coachMode === 'pre' ? `
-              <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">운동 내용 / 궁금한 점</div>
-                <textarea class="inp" rows="3" placeholder="스샷만 올려도 되고, 무게나 페이스 궁금한 점을 편하게 적어보세요." oninput="UI.coachRx=this.value">${esc(UI.coachRx)}</textarea>
-              </div>
-              <button type="button" class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPreWod()">${ic('spark', 15)} ${UI.loadingAI?'분석 중...':'무게 추천 & AI 예상 받기'}</button>
-            ` : `
-              <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">운동 처방 (선택)</div>
-                <input class="inp" value="${esc(UI.coachRx)}" placeholder="운동 전 스샷에서 자동 채워집니다" oninput="UI.coachRx=this.value" />
-              </div>
-              <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">어떻게 운동했나요?</div>
-                <textarea class="inp" rows="3" placeholder="예: a는 30 35 35 35 35로 했고 b는 싱글언더 400개 스내치 30kg 15개 함. 후반에 숨이 엄청 찼어" oninput="UI.coachNote=this.value">${esc(UI.coachNote)}</textarea>
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                  ${['불확실','제한시간 종료','초반 너무 빠름','숨 엄청 찼음'].map(tag=>`<button type="button" class="chip" onclick="UI.coachNote=(UI.coachNote?UI.coachNote+' · ':'')+'${tag}';render()">+ ${tag}</button>`).join('')}
-                </div>
-              </div>
-              <button type="button" class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPostWod()">${ic('check', 15)} ${UI.loadingAI?'저장 중...':'기록 저장 & 예상 비교 분석'}</button>
-            `}
-          </div>
-
           <div class="space-y-4">
-            ${shownPre ? `
-              <div class="card">
-                <div class="card-header">
-                  <div>
-                    <h2 class="card-title">${ic('spark', 18)} ${shownPre.pending.date > kstToday ? '예정된 내일 운동 전략' : '운동 전 전략 & AI 예상'}</h2>
-                    <p class="card-sub">${esc(shownPre.pending.date)} (${esc(shownPre.pending.dayOfWeek || dowKr(shownPre.pending.date))}) · ${esc(shownPre.providerUsed)}</p>
-                  </div>
-                  <span class="pill ${shownPre.pending.date > kstToday ? 'sky' : 'amber'}">${shownPre.pending.date > kstToday ? '예정됨' : `${esc(STATE.settings.pushTime||'20:00')} 체크인`}</span>
-                </div>
-                <div class="hairline-list text-sm" style="line-height:1.6">
-                  <div class="row-item">
-                    <div class="text-xs font-bold mb-1" style="color:var(--accent)">추천 무게 · 난이도</div>
-                    <div class="font-bold">${esc(shownPre.pending.aiPrediction.predictedWeight)}</div>
-                    <div class="text-xs mt-1" style="color:var(--muted)">${esc(shownPre.pending.aiPrediction.historicalBasis)}</div>
-                  </div>
-                  <div class="row-item">
-                    <div class="text-xs font-bold mb-1" style="color:var(--sky)">AI 예상 결과</div>
-                    <div>${esc(shownPre.pending.aiPrediction.predictedResult)}</div>
-                  </div>
-                  <div class="row-item">
-                    <div class="text-xs font-bold mb-1" style="color:var(--fg2)">페이스 전략</div>
-                    <div style="color:var(--fg2)">${esc(shownPre.pending.aiPrediction.pacingPlan)}</div>
-                  </div>
-                  <div class="row-item" style="color:var(--amber)">
-                    <strong>부상 주의:</strong> ${esc(shownPre.pending.aiPrediction.injuryNote)}
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-2 mt-3">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="openPendingToPost('${shownPre.pending.id}')">운동 끝났어요 → 결과 적기</button>
-                  <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="UI.lastPreResult=null;discardPending('${shownPre.pending.id}')">삭제</button>
-                </div>
-              </div>` : ''}
-
-            ${UI.lastPostResult ? `
-              <div class="card">
-                <div class="card-header">
-                  <h2 class="card-title">${ic('check', 18)} 운동 후 분석 & 보정 완료</h2>
-                  <span class="pill accent">${UI.lastPostResult.count}건 저장</span>
-                </div>
-                <div class="hairline-list text-sm" style="line-height:1.65">
-                  <div class="row-item"><strong style="color:var(--accent)">핵심 요약:</strong> ${esc(UI.lastPostResult.review.summary)}</div>
-                  <div class="row-item"><strong style="color:var(--amber)">예상 vs 실제 원인:</strong> <span style="color:var(--fg2)">${esc(UI.lastPostResult.review.gapAnalysis)}</span></div>
-                  <div class="row-item"><strong style="color:var(--sky)">다음 운동 팁:</strong> ${esc(UI.lastPostResult.review.nextTip)}</div>
-                </div>
-              </div>` : ''}
-
-            ${!shownPre && !UI.lastPostResult ? `
-              <div class="card">
-                <h2 class="card-title mb-2">${ic('book', 18)} 빠른 기록 가이드</h2>
-                <div class="hairline-list text-sm" style="color:var(--fg2);line-height:1.65">
-                  <div class="row-item"><strong style="color:var(--fg)">1. 오늘·내일 미리 올리기:</strong> 날짜에서 [오늘] 또는 [내일]을 누르고 링코 스샷·질문을 올리면 추천 무게와 페이스 전략이 홈과 여기에 자동 저장됩니다.</div>
-                  <div class="row-item"><strong style="color:var(--fg)">2. 운동 후 기록:</strong> 당일 20시 이후 홈에 체크인 카드가 뜨며, 한 줄만 적으면 그래프와 아카이브에 자동 반영됩니다.</div>
-                  <div class="row-item"><strong style="color:var(--fg)">3. 못 간 날:</strong> [안 갔어요]를 누르면 불참 기록 없이 깔끔하게 삭제됩니다.</div>
-                </div>
-              </div>` : ''}
+            ${!hasSheet ? `<div class="card">
+              <h2 class="card-title mb-2">${ic('info', 18)} 데이터 시트를 아직 연결하지 않았어요</h2>
+              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">설정에서 구글시트 주소를 한 번 붙여넣으면, 클로드가 적어 둔 전략과 기록을 여기서 볼 수 있어요.</p>
+              <button type="button" class="btn btn-primary btn-sm mt-3" onclick="UI.settingsOpen=true;render()">${ic('sliders', 14)} 설정 열기</button>
+            </div>` : ''}
+            ${cards || (hasSheet ? `<div class="card">
+              <h2 class="card-title mb-2">${ic('calendar', 18)} 예정된 운동이 없어요</h2>
+              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내면, 1~2분 안에 여기에 전략이 떠요.</p>
+            </div>` : '')}
+          </div>
+          <div class="card">
+            <h2 class="card-title mb-2">${ic('book', 18)} 기록은 클로드에서</h2>
+            <div class="hairline-list text-sm" style="color:var(--fg2);line-height:1.65">
+              <div class="row-item"><strong style="color:var(--fg)">1. 운동 전:</strong> 클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내요. 클로드가 분석해서 답하고, 같은 내용이 이 앱에 떠요.</div>
+              <div class="row-item"><strong style="color:var(--fg)">2. 운동 후:</strong> 클로드에게 "와드 결과"라고 말하고 결과를 편하게 알려 줘요. 그래프와 아카이브에 반영돼요.</div>
+              <div class="row-item"><strong style="color:var(--fg)">3. 못 간 날:</strong> [안 갔어요 (삭제)]를 누르면 불참 기록 없이 카드만 사라져요.</div>
+            </div>
           </div>
         </div>
       </div>`;
@@ -2315,7 +1960,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                     <span class="pill" style="background:var(--s2);color:${dotCol(sel.category)}">${sel.category}${sel.part?' · Part '+sel.part:''}</span>
                     ${sel.classTime?`<span class="pill muted">${sel.classTime}</span>`:''}
                   </div>
-                  <button class="icon-btn" style="color:var(--coral)" onclick="deleteWorkout('${sel.id}')" aria-label="삭제">${ic('trash', 15)}</button>
                 </div>
                 <div class="hairline-list text-xs" style="line-height:1.65">
                   <div class="row-item"><div class="font-bold mb-1" style="color:var(--muted)">오늘의 운동 처방</div><div>${esc(sel.prescription||'-')}</div></div>
@@ -2337,7 +1981,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       return `<div style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px" onclick="UI.settingsOpen=false;render()">
         <div class="card w-full space-y-4" style="max-width:500px;max-height:88vh;overflow-y:auto" onclick="event.stopPropagation()">
           <div class="card-header" style="margin-bottom:4px">
-            <h2 class="card-title text-base">${ic('sliders', 16)} 설정 · AI 모델 · 백업</h2>
+            <h2 class="card-title text-base">${ic('sliders', 16)} 설정 · 데이터 시트 · 백업</h2>
             <button class="icon-btn" onclick="UI.settingsOpen=false;render()">${ic('x', 16)}</button>
           </div>
 
@@ -2366,21 +2010,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
             <div class="row-item space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div class="text-sm font-bold">AI 코치 엔진 (언제든 모델 교체)</div>
-                ${s.aiProvider !== 'local' && (s.apiKey||'').trim() ? `<span class="pill accent num">키 저장됨 · ${esc(maskApiKey(s.apiKey))}</span>` : ''}
+                <div class="text-sm font-bold">데이터 시트 (구글시트)</div>
+                ${sheetIdFromUrl(s.sheetUrl) ? `<span class="pill accent">연결됨</span>` : `<span class="pill muted">연결 안 됨</span>`}
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${[['local','로컬 스마트 코치'],['gemini','Gemini API'],['claude','Claude API'],['openai','OpenAI API']].map(([k,l])=>`<button class="chip ${s.aiProvider===k?'active':''}" onclick="selectAiProvider('${k}')">${l}</button>`).join('')}
+              <div class="text-xs" style="color:var(--muted);line-height:1.6">클로드가 채우는 구글시트 주소를 붙여넣어 주세요. 이 폰에만 저장되고 앱 코드에는 들어가지 않아요.</div>
+              <input type="password" class="inp" value="${esc(s.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" oninput="STATE.settings.sheetUrl=this.value.trim();saveState();UI.syncState=null" onblur="render()" />
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" class="btn btn-sm btn-primary" onclick="syncFromSheet(true)" ${UI.syncState?.busy?'disabled':''}>${ic('download', 13)} ${UI.syncState?.busy?'불러오는 중...':'지금 불러오기'}</button>
+                ${(s.sheetUrl||'').trim() ? `<button type="button" class="btn btn-sm btn-ghost" style="color:var(--muted)" onclick="STATE.settings.sheetUrl='';UI.syncState=null;saveState();render();showToast('시트 주소를 지웠습니다.')">주소 지우기</button>` : ''}
               </div>
-              ${s.aiProvider !== 'local' ? `
-                <input class="inp num" value="${esc(s.aiModel)}" placeholder="모델명 (예: gemini-3.8-flash)" oninput="STATE.settings.aiModel=this.value.trim();saveState()" />
-                <input type="password" class="inp num" value="${esc(s.apiKey)}" placeholder="API 키 붙여넣기 (즉시 이 기기에만 저장)" oninput="STATE.settings.apiKey=this.value.trim();saveState();UI.aiTestState=null" onblur="render()" />
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="testAiConnection()" ${UI.aiTestState?.testing?'disabled':''}>${ic('pulse', 13)} ${UI.aiTestState?.testing?'확인 중...':'연결 테스트'}</button>
-                  ${(s.apiKey||'').trim() ? `<button type="button" class="btn btn-sm btn-ghost" style="color:var(--muted)" onclick="STATE.settings.apiKey='';UI.aiTestState=null;saveState();render();showToast('API 키를 지웠습니다.')">키 삭제</button>` : `<span class="text-xs" style="color:var(--muted)">붙여넣으면 자동 저장됩니다</span>`}
-                </div>
-                ${UI.aiTestState ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.aiTestState.ok?'var(--accent-soft)':UI.aiTestState.testing?'var(--s2)':'var(--coral-soft)'};color:${UI.aiTestState.ok?'var(--accent)':UI.aiTestState.testing?'var(--fg2)':'var(--coral)'};font-weight:600">${esc(UI.aiTestState.msg)}</div>` : ''}
-              ` : `<div class="text-xs" style="color:var(--muted)">API 키 없이도 50여 개 실기록 기반 로컬 코치가 바로 동작합니다.</div>`}
+              ${UI.syncState ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.syncState.ok?'var(--accent-soft)':UI.syncState.busy?'var(--s2)':'var(--coral-soft)'};color:${UI.syncState.ok?'var(--accent)':UI.syncState.busy?'var(--fg2)':'var(--coral)'};font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
+              ${STATE.lastSyncAt ? `<div class="text-xs num" style="color:var(--muted)">마지막 불러오기 ${esc(STATE.lastSyncAt)} (한국 시간)</div>` : ''}
             </div>
 
             <div class="row-item flex items-center justify-between gap-2">
@@ -2394,7 +2034,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div class="row-item space-y-2.5">
               <div>
                 <div class="text-sm font-bold">클로드 공유용 시트 & 소개 문서</div>
-                <div class="text-xs mt-0.5" style="color:var(--muted)">모든 운동 기록과 PR이 메모리에 자동 누적되어 언제든 바로 생성됩니다.</div>
+                <div class="text-xs mt-0.5" style="color:var(--muted)">지금 앱에 불러온 기록으로 바로 만들어요.</div>
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button class="btn btn-primary btn-sm" onclick="exportExcelWorkbook()">${ic('download', 13)} 최신 엑셀(.xls)</button>
@@ -2564,7 +2204,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         ['archive', 'calendar', '아카이브', false],
         ['growth', 'chart', '성장 그래프', false],
         ['home', 'home', '홈', true],
-        ['coach', 'camera', '코칭·기록', false],
+        ['coach', 'spark', '전략', false],
         ['report', 'book', '리포트', false]
       ];
 
@@ -2616,18 +2256,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
-    window.selectAiProvider = p => {
-      STATE.settings.aiProvider = p;
-      const defaults = { gemini: 'gemini-3.8-flash', claude: 'claude-sonnet-4-5', openai: 'gpt-5-mini' };
-      if (defaults[p]) {
-        const cur = (STATE.settings.aiModel || '').toLowerCase();
-        const matches = (p === 'gemini' && cur.includes('gemini')) || (p === 'claude' && cur.includes('claude')) || (p === 'openai' && (cur.includes('gpt') || cur.startsWith('o')));
-        if (!cur || !matches) STATE.settings.aiModel = defaults[p];
-      }
-      UI.aiTestState = null;
-      saveState(); render();
-    };
-    window.testAiConnection = testAiConnection;
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
     window.toggleHomeMetric = key => {
@@ -2668,28 +2296,11 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       UI.tab = 'archive';
       render();
     };
-    window.deleteWorkout = id => {
-      if (!confirm('이 운동 기록을 삭제할까요?')) return;
-      STATE.workouts = STATE.workouts.filter(w => w.id !== id);
-      saveState(); showToast('기록을 삭제했습니다.');
-    };
-    window.openPendingToPost = id => {
-      const p = STATE.pendingCheckins.find(x => x.id === id);
-      if (!p) return;
-      UI.activePendingId = id; UI.coachMode = 'post';
-      UI.coachDate = p.date; UI.coachTime = p.classTime; UI.coachCat = p.category; UI.coachRx = p.prescription;
-      UI.lastPreResult = { providerUsed: '저장된 운동 전 전략', pending: p };
-      UI.tab = 'coach'; render();
-    };
     window.discardPending = id => {
+      if (!confirm('이 예정 운동을 이 폰에서 지울까요? 불참 기록은 남지 않아요.')) return;
+      if (!STATE.dismissedPending.includes(id)) STATE.dismissedPending.push(id);
       STATE.pendingCheckins = STATE.pendingCheckins.filter(x => x.id !== id);
-      saveState(); showToast('대기 중이던 운동을 깔끔하게 삭제했습니다.');
-    };
-    window.onUploadImgs = files => {
-      if (!files || !files.length) return;
-      Promise.all([...files].map(f => new Promise(res => {
-        const rd = new FileReader(); rd.onload = () => res(shrinkImage(rd.result)); rd.readAsDataURL(f);
-      }))).then(arr => { UI.coachImgs.push(...arr); render(); });
+      saveState(); showToast('예정 운동을 지웠습니다.');
     };
 
     function getCleanSelfHtml() {
@@ -2732,8 +2343,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
     window.getCleanSelfHtml = getCleanSelfHtml;
     window.copySelfHtml = copySelfHtml;
-    window.runPreWod = runPreWod;
-    window.runPostWod = runPostWod;
     window.exportExcelWorkbook = exportExcelWorkbook;
     window.exportCSV = exportCSV;
     window.copyClaudeDoc = copyClaudeDoc;
@@ -2799,12 +2408,11 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // Returning to the app (next day / after check-in time): refresh the screen, never while typing
     let lastSeenDay = getKstToday();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || UI.loadingAI) return;
-      const ae = document.activeElement;
-      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastSyncTry > 60000) syncFromSheet(false);
+      if (isTyping()) return;
       const today = getKstToday();
       if (today !== lastSeenDay) {
-        if (UI.coachDate === lastSeenDay && !UI.activePendingId) UI.coachDate = today;
         if (UI.archiveMonth === lastSeenDay.slice(0, 7) && !UI.archiveDate) UI.archiveMonth = today.slice(0, 7);
         lastSeenDay = today;
       }
@@ -2833,32 +2441,13 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const params = new URLSearchParams(location.search);
       const t = params.get('tab');
       if (t && TAB_ORDER.includes(t)) UI.tab = t;
-      if (params.get('shared') === '1' && 'caches' in window) {
-        try {
-          const c = await caches.open('hank-wod-shared-v1');
-          const mr = await c.match('/__shared_meta');
-          if (mr) {
-            const meta = await mr.json();
-            for (const k of meta.keys || []) {
-              const ir = await c.match(k);
-              if (ir) {
-                const b = await ir.blob();
-                const dUrl = await new Promise(res => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(b); });
-                UI.coachImgs.push(await shrinkImage(dUrl));
-                await c.delete(k);
-              }
-            }
-            await c.delete('/__shared_meta');
-            if (UI.coachImgs.length) { UI.tab = 'coach'; showToast(`공유하기로 링코 스샷 ${UI.coachImgs.length}장을 불러왔어요!`); }
-          }
-        } catch {}
-      }
     })();
 
     syncGoals();
     saveState();
     render();
     nudgeLastChance();
+    syncFromSheet(false);
   </script>
 </body>
 </html>
