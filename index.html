@@ -559,7 +559,42 @@
 
     function saveState() {
       syncGoals();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); return true; } catch (e) {}
+      // Storage full: drop stored screenshots (largest items) and retry so records are never lost silently
+      try {
+        (STATE.pendingCheckins || []).forEach(p => { p.screenshots = []; });
+        (STATE.workouts || []).forEach(w => { if (w.screenshots && w.screenshots.length) w.screenshots = []; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+        return true;
+      } catch (e) {}
+      if (!saveWarned) {
+        saveWarned = true;
+        setTimeout(() => alert('저장 공간이 부족해서 방금 내용이 폰에 저장되지 않았어요. 설정에서 백업을 먼저 받아 두세요.'), 0);
+      }
+      return false;
+    }
+    let saveWarned = false;
+
+    // Shrink screenshots before keeping them (phone screenshots are several MB; localStorage holds ~5MB total)
+    function shrinkImage(dataUrl, maxSide = 1600, quality = 0.82) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+            const cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const cx = cv.getContext('2d');
+            cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(img, 0, 0, cv.width, cv.height);
+            const out = cv.toDataURL('image/jpeg', quality);
+            res(out.length < dataUrl.length ? out : dataUrl);
+          } catch (e) { res(dataUrl); }
+        };
+        img.onerror = () => res(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
     function syncGoals() {
@@ -617,16 +652,15 @@
       // Current KST week (Monday ~ Sunday)
       const nowD = new Date(todayStr + 'T00:00:00');
       const day = nowD.getDay();
-      const mon = new Date(nowD.getTime() + (day === 0 ? -6 : 1 - day) * 86400000);
-      const monStr = mon.toISOString().slice(0,10);
-      const sunStr = new Date(mon.getTime() + 6 * 86400000).toISOString().slice(0,10);
+      const monStr = addDaysDate(todayStr, day === 0 ? -6 : 1 - day);
+      const sunStr = addDaysDate(monStr, 6);
       const weekMap = new Map();
       done.filter(w => w.date >= monStr && w.date <= sunStr).forEach(w => { if (!weekMap.has(w.date)) weekMap.set(w.date, w.category); });
       let weekCF = 0, weekHX = 0;
       weekMap.forEach(c => { if (c === '크로스핏') weekCF++; if (c === '하이록스') weekHX++; });
 
-      const d7 = new Date(nowD.getTime() - 6 * 86400000).toISOString().slice(0,10);
-      const d28 = new Date(nowD.getTime() - 27 * 86400000).toISOString().slice(0,10);
+      const d7 = addDaysDate(todayStr, -6);
+      const d28 = addDaysDate(todayStr, -27);
       const acute7 = dates.filter(d => d >= d7 && d <= todayStr).length;
       const chronic = dates.filter(d => d >= d28 && d <= todayStr).length / 4;
       const loadRatio = chronic > 0 ? +(acute7 / chronic).toFixed(2) : 1.0;
@@ -1050,6 +1084,15 @@
       return `${s.slice(0, 4)}••••${s.slice(-4)}`;
     }
 
+    function parseLlmJson(txt, cutOff) {
+      if (cutOff) throw new Error('AI 답변이 너무 길어 중간에 끊겼어요');
+      const t = String(txt || '').trim();
+      if (!t) throw new Error('AI가 빈 답을 보냈어요');
+      const a = t.indexOf('{'), b = t.lastIndexOf('}');
+      try { return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t); }
+      catch (e) { throw new Error('AI 답변 형식을 읽지 못했어요'); }
+    }
+
     async function callConfiguredLlm(prompt, imgs, expectJson = true) {
       const provider = STATE.settings.aiProvider;
       const apiKey = (STATE.settings.apiKey || '').trim();
@@ -1057,22 +1100,22 @@
 
       if (provider === 'gemini') {
         const model = (STATE.settings.aiModel || 'gemini-3.8-flash').trim();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
         const parts = [{ text: prompt }];
         (imgs || []).forEach(src => {
           const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
           if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
         });
         const body = { contents: [{ role: 'user', parts }], generationConfig: expectJson ? { temperature: 0.4, responseMimeType: 'application/json' } : { maxOutputTokens: 20 } };
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body) });
         if (!res.ok) {
           let detail = '';
           try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
           throw new Error(`Gemini HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
         }
         const json = await res.json();
-        const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
-        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+        const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        return expectJson ? parseLlmJson(txt, json?.candidates?.[0]?.finishReason === 'MAX_TOKENS') : txt;
       }
 
       if (provider === 'claude') {
@@ -1091,7 +1134,7 @@
             'anthropic-version': '2023-06-01',
             'anthropic-dangerous-direct-browser-access': 'true'
           },
-          body: JSON.stringify({ model, max_tokens: expectJson ? 1024 : 20, messages: [{ role: 'user', content }] })
+          body: JSON.stringify({ model, max_tokens: expectJson ? 2048 : 20, messages: [{ role: 'user', content }] })
         });
         if (!res.ok) {
           let detail = '';
@@ -1099,8 +1142,8 @@
           throw new Error(`Claude HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
         }
         const json = await res.json();
-        const txt = json?.content?.map(c => c.text).join('') || '';
-        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+        const txt = json?.content?.map(c => c.text || '').join('') || '';
+        return expectJson ? parseLlmJson(txt, json?.stop_reason === 'max_tokens') : txt;
       }
 
       if (provider === 'openai') {
@@ -1121,7 +1164,7 @@
         }
         const json = await res.json();
         const txt = json?.choices?.[0]?.message?.content || '';
-        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+        return expectJson ? parseLlmJson(txt, json?.choices?.[0]?.finish_reason === 'length') : txt;
       }
 
       return null;
@@ -2610,7 +2653,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.onUploadImgs = files => {
       if (!files || !files.length) return;
       Promise.all([...files].map(f => new Promise(res => {
-        const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(f);
+        const rd = new FileReader(); rd.onload = () => res(shrinkImage(rd.result)); rd.readAsDataURL(f);
       }))).then(arr => { UI.coachImgs.push(...arr); render(); });
     };
 
@@ -2718,6 +2761,21 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     };
     window.addEventListener('resize', onViewportChange);
 
+    // Returning to the app (next day / after check-in time): refresh the screen, never while typing
+    let lastSeenDay = getKstToday();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || UI.loadingAI) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+      const today = getKstToday();
+      if (today !== lastSeenDay) {
+        if (UI.coachDate === lastSeenDay && !UI.activePendingId) UI.coachDate = today;
+        if (UI.archiveMonth === lastSeenDay.slice(0, 7) && !UI.archiveDate) UI.archiveMonth = today.slice(0, 7);
+        lastSeenDay = today;
+      }
+      render();
+    });
+
     // Service Worker registration on HTTPS + Android Share Target image receiver
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2737,7 +2795,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               if (ir) {
                 const b = await ir.blob();
                 const dUrl = await new Promise(res => { const rd = new FileReader(); rd.onload = () => res(rd.result); rd.readAsDataURL(b); });
-                UI.coachImgs.push(dUrl);
+                UI.coachImgs.push(await shrinkImage(dUrl));
                 await c.delete(k);
               }
             }
