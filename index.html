@@ -23,6 +23,24 @@
        ===================================================================== */
     :root {
       --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --fs-xs: 13px;
+      --fs-sm: 14.5px;
+      --fs-base: 17px;
+      --fs-lg: 20px;
+      --fs-xl: 25px;
+      --fs-card-title: 18.5px;
+      --fs-sub: 13.5px;
+      --fs-kpi: 24px;
+    }
+    html[data-font="large"] {
+      --fs-xs: 14.5px;
+      --fs-sm: 16px;
+      --fs-base: 19px;
+      --fs-lg: 22px;
+      --fs-xl: 28px;
+      --fs-card-title: 20.5px;
+      --fs-sub: 15px;
+      --fs-kpi: 27px;
     }
     [data-mode="dark"] {
       --bg: #090c10;
@@ -83,7 +101,7 @@
       background-color: var(--bg); background-image: var(--bg-glow); background-attachment: fixed;
       color: var(--fg);
       font-family: var(--font-sans);
-      font-size: 14.5px; line-height: 1.58; letter-spacing: -0.012em;
+      font-size: var(--fs-sm); line-height: 1.6; letter-spacing: -0.012em;
       word-break: keep-all; overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
     }
@@ -119,11 +137,11 @@
     /* Clean Architectural Surfaces (Minimal nesting, hairline dividers) */
     .card {
       background: var(--s1); border: 1px solid var(--line); border-radius: 18px;
-      padding: 18px; box-shadow: var(--inset); min-width: 0; max-width: 100%; overflow: hidden;
+      padding: 20px 18px; box-shadow: var(--inset); min-width: 0; max-width: 100%; overflow: hidden;
     }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.3; display: flex; align-items: center; gap: 7px; }
-    .card-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; letter-spacing: -0.005em; }
+    .card-title { margin: 0; font-size: var(--fs-card-title); font-weight: 700; letter-spacing: -0.024em; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+    .card-sub { margin: 4px 0 0; font-size: var(--fs-sub); color: var(--muted); line-height: 1.45; letter-spacing: -0.005em; }
     .hairline-list > * + * { border-top: 1px solid var(--line); }
     .row-item { padding: 12px 0; }
     .row-item:first-child { padding-top: 2px; }
@@ -208,7 +226,7 @@
       display: flex; flex-direction: column; gap: 4px; min-width: 0;
     }
     .metric-tile.active { border-color: var(--accent); background: var(--s1); box-shadow: 0 0 0 1px var(--accent-soft); }
-    .metric-tile .val { font-size: 21px; font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
+    .metric-tile .val { font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
 
     /* Subtle Circle-i Info Trigger */
     .info-btn {
@@ -264,8 +282,8 @@
     /* Collapsible Disclosure */
     .disclosure-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 11px 13px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line);
-      color: var(--fg2); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
+      padding: 12px 14px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line);
+      color: var(--fg2); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background .15s;
     }
     .disclosure-btn:hover { background: var(--s3); color: var(--fg); }
 
@@ -274,18 +292,18 @@
     .fade-in { animation: fadeUp .18s ease; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Utility shorthands (SCI Type Scale: 12.5 / 14 / 16 / 19 / 22, 4-step weights 400-700) */
+    /* Utility shorthands (Scalable SCI Type Scale, 4-step weights 400-700) */
     .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; }
     .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
     .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
     .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; } .space-y-3 > * + * { margin-top: 12px; } .space-y-4 > * + * { margin-top: 16px; }
     .w-full { width: 100%; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .text-xs { font-size: 12.5px; line-height: 1.5; letter-spacing: -0.004em; }
-    .text-sm { font-size: 14px; line-height: 1.55; letter-spacing: -0.01em; }
-    .text-base { font-size: 16px; line-height: 1.4; letter-spacing: -0.018em; }
-    .text-lg { font-size: 19px; line-height: 1.25; letter-spacing: -0.022em; }
-    .text-xl { font-size: 22px; line-height: 1.25; letter-spacing: -0.026em; }
+    .text-xs { font-size: var(--fs-xs); line-height: 1.52; letter-spacing: -0.004em; }
+    .text-sm { font-size: var(--fs-sm); line-height: 1.58; letter-spacing: -0.01em; }
+    .text-base { font-size: var(--fs-base); line-height: 1.38; letter-spacing: -0.02em; }
+    .text-lg { font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.022em; }
+    .text-xl { font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -0.026em; }
     .text-center { text-align: center; } .text-left { text-align: left; }
     .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 700; letter-spacing: -0.025em; }
     .m-0 { margin: 0; } .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
@@ -460,6 +478,7 @@
         },
         settings: {
           theme: 'dark',
+          fontScale: 'normal',
           aiProvider: 'local',
           aiModel: 'gemini-3.8-flash',
           apiKey: '',
@@ -512,6 +531,8 @@
       historySearch: '',
       historyFilter: '전체',
       reportPeriod: 'weekly',
+      repSportsOpen: false,
+      repPsyOpen: false,
       sciRefsOpen: false,
       psyRefsOpen: false,
       archiveMonth: TODAY_KST.slice(0, 7),
@@ -601,9 +622,16 @@
       const loadRatio = chronic > 0 ? +(acute7 / chronic).toFixed(2) : 1.0;
 
       const lastLogs = done.filter(w => w.date === lastDate);
+      const firstLog = lastLogs[0];
+      const topMetric = lastLogs.flatMap(w => w.metrics || [])[0];
+      const lastBrief = firstLog
+        ? `${firstLog.category} · ${topMetric ? `${topMetric.label} ${fmtVal(topMetric.value, topMetric.unit)}` : (firstLog.result || firstLog.prescription).slice(0, 26)}`
+        : '-';
       return {
         todayStr, totalSessions: dates.length, lastDate, daysSince,
         daysSinceLabel: daysSince === 0 ? '오늘' : daysSince === 1 ? '어제' : `${daysSince}일 전`,
+        lastId: firstLog?.id || '',
+        lastBrief,
         lastSummary: lastLogs.map(w => `${w.category}${w.part?' '+w.part:''}: ${w.prescription.slice(0,40)}`).join(' / '),
         weekRange: `${monStr.slice(5)} ~ ${sunStr.slice(5)}`,
         weekTotal: weekMap.size, weekCF, weekHX, loadRatio, acute7, chronic: +chronic.toFixed(1)
@@ -611,7 +639,7 @@
     }
 
     // =========================================================================
-    // 4. STATISTICAL GRAPHICS ENGINE (WILKINSON NICE TICKS + SMOOTH SPLINE)
+    // 4. STATISTICAL GRAPHICS ENGINE (WILKINSON NICE TICKS + MONOTONE SPLINE)
     // =========================================================================
     function niceScale(minRaw, maxRaw, tickCount = 4) {
       let range = maxRaw - minRaw;
@@ -630,20 +658,36 @@
       return { min, max: ticks[ticks.length - 1] || max, ticks };
     }
 
+    // Fritsch-Carlson Monotone Cubic Hermite Spline (smooth with ZERO backwards S-loops!)
     function smoothPath(pts) {
-      if (pts.length === 0) return '';
-      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      const n = pts.length;
+      if (n === 0) return '';
+      if (n === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      if (n === 2) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
+      const dx = [], dy = [], m = [];
+      for (let i = 0; i < n - 1; i++) {
+        dx.push(Math.max(pts[i + 1].x - pts[i].x, 0.5));
+        dy.push(pts[i + 1].y - pts[i].y);
+        m.push(dy[i] / dx[i]);
+      }
+      const tang = new Array(n);
+      tang[0] = m[0];
+      tang[n - 1] = m[n - 2];
+      for (let i = 1; i < n - 1; i++) {
+        if (m[i - 1] * m[i] <= 0) tang[i] = 0;
+        else {
+          const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1];
+          tang[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
+        }
+      }
       let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i === 0 ? i : i - 1];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
-        const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
-        const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
-        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      for (let i = 0; i < n - 1; i++) {
+        const h = dx[i];
+        const cp1x = pts[i].x + h / 3;
+        const cp1y = pts[i].y + (tang[i] * h) / 3;
+        const cp2x = pts[i + 1].x - h / 3;
+        const cp2y = pts[i + 1].y - (tang[i + 1] * h) / 3;
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
       }
       return d;
     }
@@ -852,8 +896,8 @@
       const vals = pts.map(p => p.value);
       const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : vals;
       const scale = niceScale(Math.min(...scaleVals), Math.max(...scaleVals), 4);
-      const W = 540, H = compact ? 186 : 206;
-      const pL = 18, pR = 56, pT = 32, pB = 28;
+      const W = 540, H = compact ? 190 : 210;
+      const pL = 18, pR = 66, pT = 34, pB = 30;
       const plotW = W - pL - pR, plotH = H - pT - pB;
 
       // Time-proportional X-axis (actual date gaps!)
@@ -899,27 +943,30 @@
           ${scale.ticks.map(tv => {
             const y = gy(tv);
             return `<line x1="${pL}" x2="${W - pR}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>
-                    <text x="${W - pR + 8}" y="${y + 4}" text-anchor="start" font-size="11.5" fill="var(--muted)" class="mono">${esc(fmtVal(tv, metric.unit))}</text>`;
+                    <text x="${W - pR + 12}" y="${y + 4}" text-anchor="start" font-size="12.5" fill="var(--muted)" class="num">${esc(fmtVal(tv, metric.unit))}</text>`;
           }).join('')}
           ${typeof metric.target === 'number' ? `<line x1="${pL}" x2="${W - pR}" y1="${gy(metric.target)}" y2="${gy(metric.target)}" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.75"/>` : ''}
           <line x1="${active.x}" x2="${active.x}" y1="${pT - 6}" y2="${pT + plotH}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
           ${areaD ? `<path d="${areaD}" fill="url(#${gradId})"/>` : ''}
-          ${coords.length > 1 ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+          ${coords.length > 1 ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
           ${coords.map((pt, idx) => {
             const isSel = idx === selIdx;
             const isPR = pt.value === bestV && coords.length > 1;
             const showLbl = labelIndices.has(idx);
             const prevPt = idx > 0 ? coords[idx - 1] : null;
             const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 34 && idx !== selIdx && idx !== coords.length - 1;
+            const isLast = idx === coords.length - 1 && coords.length > 1;
+            const lblX = isLast ? pt.x - 4 : pt.x;
+            const lblAnchor = isLast ? 'end' : 'middle';
             return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${idx})">
               ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${metric.color}" opacity="0.2"/>` : ''}
               <circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5 : 3.8}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.8 : 2.2}"/>
-              ${showLbl && !tooClose ? `<text x="${pt.x}" y="${pt.y - 10}" text-anchor="middle" font-size="11.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="mono">${esc(fmtVal(pt.value, ''))}</text>` : ''}
+              ${showLbl && !tooClose ? `<text x="${lblX}" y="${pt.y - 11}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(fmtVal(pt.value, ''))}</text>` : ''}
               <circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent"/>
             </g>`;
           }).join('')}
-          <text x="${pL}" y="${H - 6}" text-anchor="start" font-size="11.5" fill="var(--muted)" class="mono">${pts[0].date.slice(5).replace('-','.')}</text>
-          ${pts.length > 1 ? `<text x="${W - pR}" y="${H - 6}" text-anchor="end" font-size="11.5" fill="var(--muted)" class="mono">${pts[pts.length-1].date.slice(5).replace('-','.')}</text>` : ''}
+          <text x="${pL}" y="${H - 6}" text-anchor="start" font-size="12.5" fill="var(--muted)" class="num">${pts[0].date.slice(5).replace('-','.')}</text>
+          ${pts.length > 1 ? `<text x="${W - pR}" y="${H - 6}" text-anchor="end" font-size="12.5" fill="var(--muted)" class="num">${pts[pts.length-1].date.slice(5).replace('-','.')}</text>` : ''}
         </svg>
       </div>`;
     }
@@ -1386,13 +1433,13 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         </div>
 
         <div class="fold-grid">
-          <!-- LEFT: Weekly Rhythm + Injury/Growth Summary -->
+          <!-- LEFT: Weekly Rhythm + Single Consolidated Coach Highlight Card -->
           <div class="space-y-4">
             <div class="card">
               <div class="card-header">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <h2 class="card-title">${ic('pulse', 16)} 이번 주 출석 리듬</h2>
+                    <h2 class="card-title">${ic('pulse', 18)} 이번 주 출석 리듬</h2>
                     <button class="info-btn" onclick="openInfo('rhythm')" aria-label="출석 리듬 설명">${ic('info', 15)}</button>
                   </div>
                   <p class="card-sub">${r.weekRange} · 주 3회 (크로스핏 2 + 하이록스 1)</p>
@@ -1402,82 +1449,66 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px" class="mb-3">
                 <div>
                   <div class="text-xs" style="color:var(--muted)">이번 주</div>
-                  <div class="mono font-extrabold" style="font-size:24px;line-height:1.2">${r.weekTotal}<span class="text-sm" style="color:var(--muted)">/3</span></div>
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.weekTotal}<span class="text-sm" style="color:var(--muted)">/3</span></div>
                   <div class="text-xs" style="color:var(--fg2)">CF ${r.weekCF} · HX ${r.weekHX}</div>
                 </div>
                 <div>
                   <div class="text-xs" style="color:var(--muted)">마지막 운동</div>
-                  <div class="mono font-extrabold" style="font-size:24px;line-height:1.2;color:${restWarn?'var(--amber)':'var(--accent)'}">${r.daysSince}일 전</div>
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2;color:${restWarn?'var(--amber)':'var(--accent)'}">${r.daysSince}일 전</div>
                   <div class="text-xs" style="color:var(--fg2)">${r.daysSinceLabel} (${r.lastDate.slice(5)})</div>
                 </div>
                 <div>
                   <div class="text-xs" style="color:var(--muted)">누적 출석</div>
-                  <div class="mono font-extrabold" style="font-size:24px;line-height:1.2">${r.totalSessions}회</div>
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.totalSessions}회</div>
                   <div class="text-xs" style="color:var(--fg2)">6/29 시작</div>
                 </div>
               </div>
-              <div class="pt-2" style="border-top:1px solid var(--line);font-size:12.5px;color:var(--fg2)">
-                <strong style="color:var(--fg)">직전(${r.lastDate.slice(5)}):</strong> ${esc(r.lastSummary)}
-              </div>
+              <button type="button" class="w-full flex items-center justify-between gap-2 pt-2.5 text-left text-sm" style="background:transparent;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--fg2)" onclick="${r.lastId ? `jumpToArchive('${r.lastId}','${r.lastDate}')` : `setTab('archive')`}">
+                <span class="truncate"><strong style="color:var(--fg)">직전(${r.lastDate.slice(5)}):</strong> ${esc(r.lastBrief)}</span>
+                <span style="color:var(--muted);flex-shrink:0">${ic('chevronRight', 15)}</span>
+              </button>
               ${(() => {
+                const remain = Math.max(0, 3 - r.weekTotal);
                 const goodLine =
-                  r.weekTotal >= 3 ? `이번 주 목표 3회를 모두 채웠어요! 최근 4주 평균(${r.chronic}회)보다도 훌륭한 페이스예요.` :
-                  r.weekTotal === 2 ? `벌써 이번 주 2회 출석 완료! 스내치 신기록(35kg)까지 내며 주 3회 리듬을 아주 잘 지키고 있어요.` :
-                  r.weekTotal === 1 ? `이번 주 첫 운동을 잘 끊었어요! 6월부터 쌓아온 누적 ${r.totalSessions}회 출석 습관이 탄탄해요.` :
-                  `누적 ${r.totalSessions}회 출석으로 기초 체력이 탄탄해요. 이번 주 첫 수업만 나가면 리듬이 바로 살아나요.`;
+                  r.weekTotal >= 3 ? `이번 주 목표 3회 완료 · 최근 4주 평균(${r.chronic}회) 초과 달성` :
+                  r.weekTotal === 2 ? `주 2회 완료 + 스내치 신기록(35kg) · 리듬 아주 좋음` :
+                  r.weekTotal === 1 ? `이번 주 첫 출석 완료 · 누적 ${r.totalSessions}회 습관 탄탄` :
+                  `누적 ${r.totalSessions}회 기초 탄탄 · 첫 수업만 나가면 리듬 회복`;
                 const improveLine =
-                  restWarn ? `운동 간격이 ${r.daysSince}일 벌어졌어요. 이번엔 무게 욕심 내려놓고 가볍게 땀만 빼는 복귀 수업으로 이어가세요.` :
-                  r.weekTotal < 3 && r.weekHX === 0 ? `남은 ${3 - r.weekTotal}회 중 1회는 하이록스·유산소로 채우고, 본 운동 첫 라운드만 살짝 힘 아껴 시작해 보세요.` :
-                  r.weekTotal < 3 ? `주 3회 완성까지 ${3 - r.weekTotal}회 남았어요. 오전 수업 전 10분 어깨·허리 풀기만 꼭 챙겨 주세요.` :
-                  `목표를 다 채웠으니 주말엔 충분한 휴식과 스트레칭으로 다음 주 바벨 증량 컨디션을 지켜 주세요.`;
-                return `<div class="hairline-list mt-2.5 pt-1 text-xs" style="border-top:1px solid var(--line);line-height:1.55;color:var(--fg2)">
-                  <div class="row-item" style="padding:7px 0"><strong style="color:var(--accent)">잘하고 있는 점:</strong> ${esc(goodLine)}</div>
-                  <div class="row-item" style="padding:7px 0 0"><strong style="color:var(--amber)">보완하면 좋은 점:</strong> ${esc(improveLine)}</div>
+                  restWarn ? `${r.daysSince}일 공백 · 무게 낮춰 가볍게 땀만 빼며 복귀 추천` :
+                  remain === 1 && r.weekHX === 0 ? `남은 1회는 하이록스·유산소 추천 · 초반 페이스 여유 있게` :
+                  remain > 1 && r.weekHX === 0 ? `남은 ${remain}회 중 1회는 하이록스 추천 · 초반 힘 아끼기` :
+                  remain > 0 ? `목표까지 ${remain}회 남음 · 오전 수업 전 10분 워밍업 필수` :
+                  `주간 목표 달성 · 주말 충분한 휴식과 스트레칭 추천`;
+                return `<div class="hairline-list mt-2.5 pt-1 text-sm" style="border-top:1px solid var(--line);color:var(--fg2)">
+                  <div class="row-item" style="padding:8px 0"><strong style="color:var(--accent)">잘함</strong> · ${esc(goodLine)}</div>
+                  <div class="row-item" style="padding:8px 0 0"><strong style="color:var(--amber)">보완</strong> · ${esc(improveLine)}</div>
                 </div>`;
               })()}
             </div>
 
-            <!-- Concise Injury Prevention & Growth Forecast Summary Card -->
+            <!-- Single Consolidated Coach Highlight Card (Option 2: 3 concise 1-liners!) -->
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title" style="color:var(--sky)">${ic('shield', 16)} 부상 방지 & 성장 전망 요약</h2>
-                <button class="btn btn-sm btn-ghost" onclick="setTab('report')">자세히 ${ic('chevronRight', 14)}</button>
+                <h2 class="card-title" style="color:var(--sky)">${ic('spark', 18)} 오늘의 코치 한 줄</h2>
+                <button class="btn btn-sm btn-ghost" onclick="setTab('report')">리포트 자세히 ${ic('chevronRight', 14)}</button>
               </div>
-              <div class="hairline-list text-xs" style="color:var(--fg2);line-height:1.6">
-                <div class="row-item">
-                  <strong style="color:var(--amber)">부상 주의:</strong> 오전 07:40 수업은 몸이 덜 풀려 어깨·허리에 무리가 가기 쉬워요. 바벨 잡기 전 로잉 5분 + 어깨 스트레칭 5분은 꼭 챙기세요.
-                </div>
-                <div class="row-item">
-                  <strong style="color:var(--accent)">1월 성장 전망:</strong> 지금 속도대로 주 3회 + 2주 2.5kg씩만 올리면 4분 로잉 1020m, 맨몸 턱걸이 7~8개, 클린 50kg 도달이 매우 유력합니다.
-                </div>
+              <div class="hairline-list text-sm" style="color:var(--fg2)">
+                <div class="row-item"><strong style="color:var(--amber)">부상 주의</strong> · 07:40 수업 전 로잉 5분 + 어깨 풀기 5분 필수</div>
+                <div class="row-item"><strong style="color:var(--accent)">1월 전망</strong> · 주 3회 유지 시 로잉 1020m · 클린 50kg 유력</div>
+                <div class="row-item"><strong style="color:var(--fg)">이번 주 미션</strong> · 수업 전 턱걸이 3세트 · 첫 라운드 힘 아끼기</div>
               </div>
             </div>
           </div>
 
-          <!-- RIGHT: Motivation Summary + Retest Goals + Aux Checklist -->
+          <!-- RIGHT: Retest Goals + Aux Checklist -->
           <div class="space-y-4">
-            <!-- Concise Attendance & Growth Motivation Summary Card -->
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title" style="color:var(--amber)">${ic('spark', 16)} 출석 & 성장 동기부여 요약</h2>
-                <button class="btn btn-sm btn-ghost" onclick="setTab('report')">자세히 ${ic('chevronRight', 14)}</button>
-              </div>
-              <div class="hairline-list text-xs" style="color:var(--fg2);line-height:1.6">
-                <div class="row-item">
-                  <strong style="color:var(--fg)">꾸준함 팁:</strong> 컨디션이 애매한 날엔 "무게 낮춰서 가볍게 땀만 빼고 오자"로 문턱을 낮추면 장기 출석률이 2배 높아집니다.
-                </div>
-                <div class="row-item">
-                  <strong style="color:var(--accent)">이번 주 미션:</strong> 수업 5분 전 맨몸 턱걸이 3세트 하고, 숨차는 본 운동 첫 라운드는 살짝 여유 있게 시작하기!
-                </div>
-              </div>
-            </div>
-
             <!-- 1월 재측정 목표 -->
             <div class="card">
               <div class="card-header">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <h2 class="card-title">${ic('target', 16)} 1월 둘째 주 재측정 목표</h2>
+                    <h2 class="card-title">${ic('target', 18)} 1월 둘째 주 재측정 목표</h2>
                     <button class="info-btn" onclick="openInfo('retest')" aria-label="재측정 목표 설명">${ic('info', 15)}</button>
                   </div>
                   <p class="card-sub">${STATE.profile.plan.title}</p>
@@ -1488,9 +1519,9 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                   const pct = Math.max(8, Math.min(100, Math.round(((g.current - g.baseline) / Math.max(g.target - g.baseline, 1)) * 100)));
                   const col = pct >= 90 ? 'var(--accent)' : pct >= 60 ? 'var(--sky)' : 'var(--amber)';
                   return `<div>
-                    <div class="flex justify-between text-xs mb-1">
+                    <div class="flex justify-between text-sm mb-1.5">
                       <span class="font-semibold">${esc(g.label)}</span>
-                      <span class="mono"><strong style="color:var(--accent)">${g.current}${g.unit}</strong> <span style="color:var(--muted)">/ ${g.target}${g.unit}</span></span>
+                      <span class="num"><strong style="color:var(--accent)">${g.current}${g.unit}</strong> <span style="color:var(--muted)">/ ${g.target}${g.unit}</span></span>
                     </div>
                     <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%;background:${col}"></div></div>
                   </div>`;
@@ -1498,14 +1529,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>
 
               <div class="mt-3 pt-3" style="border-top:1px solid var(--line)">
-                <div class="text-xs font-bold mb-2" style="color:var(--muted)">이번 주 보조 훈련 체크</div>
+                <div class="text-xs font-semibold mb-2" style="color:var(--muted)">이번 주 보조 훈련 체크</div>
                 <div class="hairline-list">
                   ${[
-                    ['p1', '크로스핏 1회차 전 · 맨몸 턱걸이 최대 × 3세트', STATE.settings.aux.p1],
-                    ['p2', '크로스핏 2회차 전 · 맨몸 턱걸이 최대 × 3세트', STATE.settings.aux.p2],
+                    ['p1', '크로스핏 1회차 전 · 턱걸이 최대 × 3세트', STATE.settings.aux.p1],
+                    ['p2', '크로스핏 2회차 전 · 턱걸이 최대 × 3세트', STATE.settings.aux.p2],
                     ['burpee', '주 1회 수업 후 · 5분간 매분 버피 6개', STATE.settings.aux.burpee]
                   ].map(([k, txt, on]) => `
-                    <button class="row-item w-full flex items-center justify-between gap-2 text-xs text-left" style="background:transparent;border:0;cursor:pointer;color:${on?'var(--fg)':'var(--fg2)'}" onclick="toggleAux('${k}')">
+                    <button class="row-item w-full flex items-center justify-between gap-2 text-sm text-left" style="background:transparent;border:0;cursor:pointer;color:${on?'var(--fg)':'var(--fg2)'}" onclick="toggleAux('${k}')">
                       <span>${txt}</span>
                       <span class="pill ${on?'accent':'muted'}">${on?'완료':'예정'}</span>
                     </button>`).join('')}
@@ -1579,17 +1610,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 : `${st.periodLabel}(${fmtVal(st.first, m.unit)})보다 ${fmtDelta(st.diff, m.unit)}`);
 
             return `<div class="card">
-              <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-start justify-between gap-2 mb-2.5">
                 <div style="min-width:0">
-                  <div class="text-xs font-semibold" style="color:var(--muted)">${esc(m.group)} · ${esc(m.unitDesc)}</div>
-                  <div class="flex items-center gap-1 mt-0.5">
-                    <h3 class="text-base font-bold m-0">${esc(m.label)}</h3>
+                  <div class="text-xs font-medium" style="color:var(--muted)">${esc(m.group)} · ${esc(m.unitDesc)}</div>
+                  <div class="flex items-center gap-1 mt-1">
+                    <h3 class="card-title m-0">${esc(m.label)}</h3>
                     <button type="button" class="info-btn" onclick="openInfo('${m.key}')" aria-label="${esc(m.label)} 설명">${ic('info', 15)}</button>
                   </div>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
-                  <div class="mono font-extrabold text-lg" style="color:${m.color};line-height:1.1">${esc(fmtVal(best, m.unit))}</div>
-                  <div class="mono" style="font-size:11px;margin-top:2px;color:${st.count<=1||st.diff===0?'var(--muted)':st.improved?'var(--accent)':'var(--amber)'}">
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);color:${m.color};line-height:1.1">${esc(fmtVal(best, m.unit))}</div>
+                  <div style="font-size:12px;margin-top:3px;font-weight:500;color:${st.count<=1||st.diff===0?'var(--muted)':st.improved?'var(--accent)':'var(--amber)'}">
                     ${esc(deltaLabel)}
                   </div>
                 </div>
@@ -1800,74 +1831,82 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
           </div>
         </div>
 
-        <!-- Diagnostic Banner (Plain Korean, zero jargon!) -->
+        <!-- Diagnostic Banner (Plain Korean, zero jargon, larger readable typography!) -->
         <div class="card">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div style="flex:1;min-width:220px">
               <span class="pill accent mb-2">${w ? '이번 주 한눈에 진단' : '이번 달 한눈에 진단'}</span>
-              <h2 class="text-base font-extrabold m-0" style="line-height:1.45">
-                ${w ? `오전 스내치 ${snBest}kg 신기록 돌파! 로잉 체력은 이미 탄탄하니 '초반 힘 아끼기'만 익히면 1월 목표 모두 달성 가능해요`
-                    : `6개월 동안 총 ${r.totalSessions}회 출석! 로잉·턱걸이·스내치 3가지가 함께 성장하며 확실한 중급 단계로 올라서고 있어요`}
+              <h2 class="text-base font-bold m-0" style="line-height:1.45">
+                ${w ? `오전 스내치 ${snBest}kg 신기록 돌파! '초반 힘 아끼기'만 익히면 1월 목표 모두 달성 가능해요`
+                    : `6개월 총 ${r.totalSessions}회 출석! 로잉·턱걸이·스내치 모두 중급 단계로 올라서고 있어요`}
               </h2>
-              <p class="text-xs mt-2 m-0" style="color:var(--fg2);line-height:1.65">
-                최근 1주간 <strong>${r.acute7}회</strong> 운동했고, 평소 4주 평균은 주 <strong>${r.chronic}회</strong>입니다.
-                최근 운동량과 평소 운동량의 비율(무리 지수)이 <strong class="mono" style="color:var(--sky)">${r.loadRatio}</strong>로,
-                스포츠과학에서 부상 위험이 가장 적고 체력이 잘 오르는 <strong>안전 구간(0.8 ~ 1.3)</strong> 안에 잘 들어와 있습니다.
+              <p class="text-sm mt-2 m-0" style="color:var(--fg2)">
+                최근 1주 <strong>${r.acute7}회</strong> · 평소 평균 <strong>${r.chronic}회</strong> · 무리 지수 <strong class="num" style="color:var(--sky)">${r.loadRatio}</strong> (안전 구간 0.8~1.3)
               </p>
             </div>
             <div class="flex gap-3">
               <div style="text-align:center;min-width:74px">
                 <div class="text-xs" style="color:var(--muted)">컨디션 점수</div>
-                <div class="mono font-extrabold" style="font-size:28px;color:var(--accent);line-height:1.15">84</div>
+                <div class="num font-bold" style="font-size:30px;color:var(--accent);line-height:1.15">84</div>
               </div>
               <div style="text-align:center;min-width:74px">
                 <div class="text-xs" style="color:var(--muted)">무리 지수</div>
-                <div class="mono font-extrabold" style="font-size:28px;color:var(--sky);line-height:1.15">${r.loadRatio}</div>
+                <div class="num font-bold" style="font-size:30px;color:var(--sky);line-height:1.15">${r.loadRatio}</div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="fold-grid">
-          <!-- LEFT: Detailed Easy-to-Understand Sports Science, Injury Prevention & Future Forecast -->
-          <div class="card space-y-4">
+          <!-- LEFT: Scannable Sports Science Takeaways + Collapsible Deep Dive -->
+          <div class="card space-y-3">
             <div>
-              <h2 class="card-title" style="color:var(--sky)">${ic('shield', 16)} 부상 방지 & 앞으로의 성장 전망</h2>
-              <p class="card-sub">어려운 운동학 용어 없이 쉽게 풀어 설명했어요</p>
+              <h2 class="card-title" style="color:var(--sky)">${ic('shield', 18)} 부상 방지 & 성장 전망</h2>
+              <p class="card-sub">핵심만 먼저 보고 필요할 때 자세히 펼쳐보세요</p>
             </div>
 
-            <div class="text-xs space-y-2.5" style="line-height:1.7;color:var(--fg)">
-              <p class="m-0">
-                ${w
-                  ? `<strong>1) 지금 몸 상태가 보여주는 아주 좋은 신호:</strong> 11월 30일 오전 수업은 5일 쉬고 나간 날이라 로잉 후반에 힘이 60%까지 빠졌지만, 딱 이틀 쉬고 나간 12월 2일 오전에는 스내치 3개 연속 <strong>${snBest}kg 신기록</strong>을 세웠습니다. 이건 아침 시간대가 <strong>숨이 오래 차는 운동</strong>에는 불리하지만, 이틀 정도 잘 쉬면 <strong>순간적으로 무거운 걸 드는 힘</strong>은 충분히 잘 나온다는 뜻이에요.`
-                  : `<strong>1) 6개월 동안 몸이 어떻게 달라졌나:</strong> 처음 시작할 때(6월 말)와 비교하면 4분 로잉은 <strong>932m → 1000m</strong>로 폐활량이 크게 늘었고, 밴드 없이 못 하던 턱걸이도 <strong>0개 → 5개</strong>, 바벨 스내치는 <strong>20kg → ${snBest}kg</strong>으로 거의 두 배 가까이 늘었습니다. 이제 심폐 기초는 아주 탄탄하니, <strong>숨이 턱까지 찼을 때 버피를 버티는 힘</strong>만 키우면 전체 실력이 한 단계 확 뜁니다.`}
-              </p>
+            <div class="hairline-list text-sm" style="color:var(--fg2)">
+              <div class="row-item"><strong style="color:var(--fg)">몸 상태 신호</strong> · ${w ? `이틀 쉰 오전엔 스내치 ${snBest}kg 신기록 · 순간 근력 아주 좋음` : `6개월간 로잉 1000m · 턱걸이 5회 · 스내치 ${snBest}kg 동반 성장`}</div>
+              <div class="row-item"><strong style="color:var(--amber)">부상 예방법</strong> · 07:40 수업 전 10분 몸풀기 · 연속 출석 날 무게 10% 낮추기</div>
+              <div class="row-item"><strong style="color:var(--accent)">1월 전망</strong> · 로잉 1020m · 턱걸이 7~8개 · 파워클린 50kg 도달 유력</div>
+            </div>
 
-              <div class="pt-2" style="border-top:1px solid var(--line)">
-                <div class="font-bold mb-1.5" style="color:var(--amber)">2) 행크님 맞춤 부상 예방법 (꼭 기억할 3가지)</div>
-                <ul class="m-0 space-y-2" style="padding-left:16px;color:var(--fg2)">
-                  <li><strong style="color:var(--fg)">오전 07:40 수업 전 10분 몸 데우기:</strong> 사람은 저녁보다 아침에 체온이 낮고 근육·신경이 덜 깨어 있어(한국인 성인 연구 기준 힘이 3~7% 덜 나옴), 덜 풀린 채 머리 위로 바벨을 들면 어깨나 허리를 삐끗하기 쉽습니다. 수업 전 로잉·자전거로 살짝 땀을 낸 뒤 등 위쪽 펴기와 어깨 뒤로 돌리기 스트레칭을 꼭 해주세요.</li>
-                  <li><strong style="color:var(--fg)">화요일(하이록스) → 수요일(크로스핏) 연속 출석 날:</strong> 전날 허벅지와 심폐를 강하게 쓴 다음 날(10/23 허벅지 통증, 9/16 후반 방전 기록처럼)은 허리와 무릎 피로가 남아 있습니다. 연속 출석 날엔 숨차는 본 운동 바벨 무게를 평소보다 10%(약 2.5~5kg) 가볍게 잡는 게 부상을 막는 지름길입니다.</li>
-                  <li><strong style="color:var(--fg)">4~5일 쉬고 다시 나간 첫날:</strong> 며칠 쉬고 나가면 "오랜만이니까 열심히!" 하고 초반에 세게 들어가기 쉬운데, 이때 근육보다 힘줄과 관절에 무리가 먼저 옵니다. 공백 후 첫날은 초반 2세트를 "10점 만점에 7점, 2~3개는 더 할 수 있는 여유"로 시작하세요.</li>
-                </ul>
-              </div>
-
-              <div class="pt-2" style="border-top:1px solid var(--line)">
-                <div class="font-bold mb-1.5" style="color:var(--accent)">3) 앞으로 1~3개월 뒤 예상 모습</div>
-                <ul class="m-0 space-y-2" style="padding-left:16px;color:var(--fg2)">
-                  <li><strong style="color:var(--fg)">1개월 뒤 (1월 둘째 주 재측정):</strong> 쉬는 날 3일을 넘기지 않고 2주마다 2.5kg씩만 천천히 올리면, 4분 로잉 <strong>1020m 이상</strong>, 맨몸 턱걸이 <strong>7~8개</strong>, 파워클린 <strong>47.5~50kg</strong> 달성이 매우 유력합니다.</li>
-                  <li><strong style="color:var(--fg)">2~3개월 뒤 (봄 시즌):</strong> 주 1회 "5분 동안 매분 버피 6개" 연습과 초반 힘 아끼기가 몸에 배면, 후반 체력 유지율이 70%를 넘기면서 대부분의 수업에서 초급(BG)을 졸업하고 중급(SC) 무게를 편하게 소화하게 됩니다.</li>
-                </ul>
-              </div>
+            <div>
+              <button class="disclosure-btn" onclick="UI.repSportsOpen=!UI.repSportsOpen;render()">
+                <span class="flex items-center gap-2">${ic('book', 15)} 자세한 설명 ${UI.repSportsOpen ? '접기' : '펼쳐보기'}</span>
+                ${ic(UI.repSportsOpen ? 'chevronUp' : 'chevronDown', 16)}
+              </button>
+              ${UI.repSportsOpen ? `<div class="text-sm space-y-3 mt-3" style="line-height:1.7;color:var(--fg2)">
+                <p class="m-0" style="color:var(--fg)">
+                  ${w
+                    ? `<strong>1) 지금 몸 상태 신호:</strong> 11월 30일 오전은 5일 공백 직후라 로잉 후반에 힘이 60%까지 빠졌지만, 이틀 쉬고 나간 12월 2일 오전엔 스내치 3개 연속 <strong>${snBest}kg 신기록</strong>을 세웠습니다. 아침은 유산소엔 다소 불리해도, 이틀 쉬면 근력은 충분히 잘 나옵니다.`
+                    : `<strong>1) 6개월 변화:</strong> 6월 말 대비 4분 로잉 <strong>932m → 1000m</strong>, 맨몸 턱걸이 <strong>0개 → 5개</strong>, 바벨 스내치 <strong>20kg → ${snBest}kg</strong>으로 크게 늘었습니다. 숨찰 때 버피 유지력만 키우면 전체 실력이 한 단계 확 뜁니다.`}
+                </p>
+                <div class="pt-2" style="border-top:1px solid var(--line)">
+                  <div class="font-bold mb-1.5" style="color:var(--amber)">2) 행크님 맞춤 부상 예방 3가지</div>
+                  <ul class="m-0 space-y-2" style="padding-left:18px">
+                    <li><strong style="color:var(--fg)">오전 07:40 전 10분 몸 데우기:</strong> 아침엔 체온이 낮아 힘이 3~7% 덜 나옵니다. 로잉 5분 + 어깨 스트레칭 5분으로 어깨·허리를 꼭 풀어주세요.</li>
+                    <li><strong style="color:var(--fg)">화(하이록스)→수(크로스핏) 연속 날:</strong> 하체 피로가 남아 있어 본 운동 무게를 평소보다 10%(2.5~5kg) 가볍게 잡는 게 안전합니다.</li>
+                    <li><strong style="color:var(--fg)">4~5일 공백 후 첫날:</strong> 초반 2세트는 10점 만점에 7점 강도(2~3개 여유)로 천천히 시작하세요.</li>
+                  </ul>
+                </div>
+                <div class="pt-2" style="border-top:1px solid var(--line)">
+                  <div class="font-bold mb-1.5" style="color:var(--accent)">3) 앞으로 1~3개월 뒤 예상 모습</div>
+                  <ul class="m-0 space-y-2" style="padding-left:18px">
+                    <li><strong style="color:var(--fg)">1개월 뒤 (1월 재측정):</strong> 2주 +2.5kg 페이스로 로잉 1020m, 턱걸이 7~8개, 클린 50kg 달성이 유력합니다.</li>
+                    <li><strong style="color:var(--fg)">2~3개월 뒤 (봄 시즌):</strong> 매분 버피 6개 연습이 쌓이면 후반 유지율 70% 돌파와 중급(SC) 무게 안착이 가능합니다.</li>
+                  </ul>
+                </div>
+              </div>` : ''}
             </div>
 
             <!-- Collapsible SCI Citations (Collapsed by default!) -->
             <div>
               <button class="disclosure-btn" onclick="UI.sciRefsOpen=!UI.sciRefsOpen;render()">
-                <span class="flex items-center gap-2">${ic('book', 14)} 적용된 체육학 SCI 논문 & 교과서 근거 (4건)</span>
-                ${ic(UI.sciRefsOpen ? 'chevronUp' : 'chevronDown', 15)}
+                <span class="flex items-center gap-2">${ic('book', 15)} 체육학 SCI 논문 & 교과서 근거 (4건)</span>
+                ${ic(UI.sciRefsOpen ? 'chevronUp' : 'chevronDown', 16)}
               </button>
-              ${UI.sciRefsOpen ? `<div class="hairline-list mt-2 text-xs" style="color:var(--fg2);line-height:1.55">
+              ${UI.sciRefsOpen ? `<div class="hairline-list mt-2 text-xs" style="color:var(--fg2);line-height:1.6">
                 <div class="row-item"><strong style="color:var(--fg)">Claudino et al. (2018), Sports Medicine (SCI)</strong><br/>크로스핏 부상은 종목 자체가 아니라 피곤할 때 자세가 무너지거나 운동량이 갑자기 뛸 때 주로 발생함 → 제한 시간 안에 끝나는 무게로 조절하는 근거.</div>
                 <div class="row-item"><strong style="color:var(--fg)">Gabbett (2016), British Journal of Sports Medicine (SCI)</strong><br/>최근 1주 운동량이 평소 4주 평균의 0.8~1.3배일 때 부상이 가장 적고 실력이 잘 오름 → 쉬는 날 3일 이내 규칙과 공백 후 점진 복귀 근거.</div>
                 <div class="row-item"><strong style="color:var(--fg)">Chtourou & Souissi (2012), JSCR (SCI) & 한국운동생리학 연구</strong><br/>오전 시간대는 저녁보다 체온과 근신경 반응이 낮아 충분한 사전 몸풀기와 초반 강도 조절이 필수.</div>
@@ -1876,45 +1915,42 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             </div>
           </div>
 
-          <!-- RIGHT: Easy-to-Understand Psychology Motivation + Calibration Rules -->
+          <!-- RIGHT: Scannable Psychology Coaching + Collapsible Deep Dive + Calibration Rules -->
           <div class="space-y-4">
-            <div class="card space-y-4">
+            <div class="card space-y-3">
               <div>
-                <h2 class="card-title" style="color:var(--amber)">${ic('spark', 16)} 출석 & 성장 동기부여 코칭</h2>
-                <p class="card-sub">꾸준히 즐겁게 운동하게 만드는 심리학 원리</p>
+                <h2 class="card-title" style="color:var(--amber)">${ic('spark', 18)} 출석 & 성장 동기부여</h2>
+                <p class="card-sub">꾸준히 즐겁게 운동하게 만드는 심리학 핵심</p>
               </div>
 
-              <div class="text-xs space-y-2.5" style="line-height:1.7;color:var(--fg)">
-                <p class="m-0">
-                  <strong>1) 행크님의 가장 큰 심리적 강점:</strong> 6개월간 48번이나 꾸준히 나오셨고, 박스에 못 간 날에도 혼자 5km를 뛰는 등 <strong>스스로 운동을 챙기는 힘</strong>이 이미 아주 높습니다. 특히 그래프로 숫자가 올라가는 걸 볼 때 큰 보람을 느끼는 타입이에요.
-                </p>
+              <div class="hairline-list text-sm" style="color:var(--fg2)">
+                <div class="row-item"><strong style="color:var(--fg)">강점</strong> · 6개월 48회 출석 · 스스로 챙기는 습관과 그래프 성취감이 높음</div>
+                <div class="row-item"><strong style="color:var(--accent)">꾸준함 비결</strong> · 힘든 날엔 "가볍게 땀만 빼고 와도 성공"으로 문턱 낮추기</div>
+                <div class="row-item"><strong style="color:var(--sky)">성장 비결</strong> · 시간 초과보다 무게 낮춰 깔끔하게 완주하는 성공감 쌓기</div>
+              </div>
 
-                <div class="pt-2" style="border-top:1px solid var(--line)">
-                  <div class="font-bold mb-1" style="color:var(--accent)">2) 가기 싫은 날에도 출석하게 만드는 비결</div>
-                  <p class="m-0" style="color:var(--fg2)">
-                    운동 심리학 연구에 따르면 "이번 주 무조건 3번 채워야 해!"라는 숙제 느낌보다, <strong>"오늘은 힘들면 무게 확 낮춰서 가볍게 땀만 빼고 와도 성공!"</strong>처럼 스스로 강도를 선택할 여유를 줄 때 장기 출석률이 2배 이상 올라갑니다. 4~5일 쉬었더라도 미안해하지 말고, 가벼운 무게로 출석 도장만 찍고 오세요.
-                  </p>
-                </div>
+              <div class="p-3 text-sm" style="background:var(--accent-soft);color:var(--accent);border-radius:12px;font-weight:700;line-height:1.5">
+                이번 주 미션: 수업 전 턱걸이 3세트 + 첫 라운드 한 박자 천천히 시작하기
+              </div>
 
-                <div class="pt-2" style="border-top:1px solid var(--line)">
-                  <div class="font-bold mb-1" style="color:var(--sky)">3) 지치지 않고 자연스럽게 성장하는 법</div>
-                  <p class="m-0" style="color:var(--fg2)">
-                    사람 뇌는 "죽을 뻔했지만 끝까지 버텼다"보다 <strong>"내 힘으로 페이스를 조절해서 시간 안에 깔끔하게 끝냈다"</strong>는 작은 성공을 겪을 때 다음 운동이 기다려집니다. 무리해서 시간 초과로 끝내기보다, 무게를 한 단계 낮춰 완주하는 경험과 2.5kg씩 올라가는 그래프를 즐겨보세요.
-                  </p>
-                </div>
-
-                <div class="p-3" style="background:var(--accent-soft);color:var(--accent);border-radius:12px;font-weight:700;line-height:1.55">
-                  이번 주 딱 한 가지 미션: 수업 시작 5분 전 맨몸 턱걸이 3세트만 체크하고, 본 운동 첫 라운드는 평소보다 한 박자 천천히 들어가 보기!
-                </div>
+              <div>
+                <button class="disclosure-btn" onclick="UI.repPsyOpen=!UI.repPsyOpen;render()">
+                  <span class="flex items-center gap-2">${ic('book', 15)} 자세한 설명 ${UI.repPsyOpen ? '접기' : '펼쳐보기'}</span>
+                  ${ic(UI.repPsyOpen ? 'chevronUp' : 'chevronDown', 16)}
+                </button>
+                ${UI.repPsyOpen ? `<div class="text-sm space-y-3 mt-3" style="line-height:1.7;color:var(--fg2)">
+                  <p class="m-0"><strong style="color:var(--fg)">1) 가기 싫은 날 출석하는 비결:</strong> "무조건 3번 채워야 해!"라는 의무감보다 "오늘은 무게 낮춰 가볍게 땀만 빼고 와도 성공!"처럼 스스로 강도를 선택할 때 장기 출석률이 2배 높아집니다.</p>
+                  <p class="m-0"><strong style="color:var(--fg)">2) 지치지 않고 성장하는 법:</strong> 우리 뇌는 탈진보다 "내 힘으로 페이스를 조절해 시간 안에 깔끔하게 끝냈다"는 작은 성공을 겪을 때 다음 운동이 기다려집니다.</p>
+                </div>` : ''}
               </div>
 
               <!-- Collapsible Psychology SCI Citations (Collapsed by default!) -->
               <div>
                 <button class="disclosure-btn" onclick="UI.psyRefsOpen=!UI.psyRefsOpen;render()">
-                  <span class="flex items-center gap-2">${ic('book', 14)} 적용된 심리학 SCI 논문 & 교과서 근거 (4건)</span>
-                  ${ic(UI.psyRefsOpen ? 'chevronUp' : 'chevronDown', 15)}
+                  <span class="flex items-center gap-2">${ic('book', 15)} 심리학 SCI 논문 & 교과서 근거 (4건)</span>
+                  ${ic(UI.psyRefsOpen ? 'chevronUp' : 'chevronDown', 16)}
                 </button>
-                ${UI.psyRefsOpen ? `<div class="hairline-list mt-2 text-xs" style="color:var(--fg2);line-height:1.55">
+                ${UI.psyRefsOpen ? `<div class="hairline-list mt-2 text-xs" style="color:var(--fg2);line-height:1.6">
                   <div class="row-item"><strong style="color:var(--fg)">Teixeira et al. (2012), IJBNPA (SCI) — 자기결정이론 체계적 고찰</strong><br/>강요나 죄책감보다 스스로 난이도를 고르는 '자율성'과 그래프에서 성장을 확인하는 '유능감'이 운동을 오래 지속하게 만듦.</div>
                   <div class="row-item"><strong style="color:var(--fg)">Bandura (1997), 자기효능감 교과서</strong><br/>작은 성공(시간 내 완주, +2.5kg 성공)을 직접 겪을수록 "나도 할 수 있다"는 믿음과 도전 의욕이 가장 크게 상승함.</div>
                   <div class="row-item"><strong style="color:var(--fg)">Locke & Latham (2002), American Psychologist (SCI)</strong><br/>"열심히 하자"보다 "턱걸이 8개, 유지율 70%"처럼 숫자로 딱 정해진 가까운 목표가 실제 성과를 크게 높임.</div>
@@ -1927,14 +1963,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">${ic('spark', 15)} 코치가 학습한 보정 메모</h2>
-                  <p class="card-sub">예상과 실제 기록 차이를 분석해 다음 추천에 자동 반영</p>
+                  <h2 class="card-title">${ic('spark', 18)} 코치가 학습한 보정 메모</h2>
+                  <p class="card-sub">예상과 실제 차이를 분석해 다음 추천에 자동 반영</p>
                 </div>
               </div>
-              <div class="hairline-list text-xs">
+              <div class="hairline-list text-sm">
                 ${[...STATE.profile.calibrations].reverse().slice(0,5).map(c => `
-                  <div class="row-item" style="line-height:1.55">
-                    <div class="mono font-bold mb-0.5" style="color:var(--sky)">${esc(c.date)}</div>
+                  <div class="row-item">
+                    <div class="num text-xs font-bold mb-0.5" style="color:var(--sky)">${esc(c.date)}</div>
                     <div style="color:var(--fg2)">${esc(c.insight)}</div>
                   </div>`).join('')}
               </div>
@@ -2088,6 +2124,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div class="flex gap-1.5">
                 <button class="btn btn-sm ${s.theme==='dark'?'btn-primary':''}" onclick="setTheme('dark')">${ic('moon', 13)} 다크</button>
                 <button class="btn btn-sm ${s.theme==='light'?'btn-primary':''}" onclick="setTheme('light')">${ic('sun', 13)} 라이트</button>
+              </div>
+            </div>
+
+            <div class="row-item flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold">글자 크기</div>
+                <div class="text-xs" style="color:var(--muted)">제목과 본문을 더 시원하게 확대</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button class="btn btn-sm ${(s.fontScale||'normal')==='normal'?'btn-primary':''}" onclick="setFontScale('normal')">보통</button>
+                <button class="btn btn-sm ${s.fontScale==='large'?'btn-primary':''}" onclick="setFontScale('large')">크게</button>
               </div>
             </div>
 
@@ -2269,6 +2316,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // =========================================================================
     function render() {
       document.documentElement.setAttribute('data-mode', STATE.settings.theme || 'dark');
+      document.documentElement.setAttribute('data-font', STATE.settings.fontScale || 'normal');
       const r = computeReadiness();
       const bodyHtml =
         UI.tab === 'archive' ? renderArchive() :
@@ -2332,6 +2380,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.openInfo = k => { UI.infoKey = k; render(); };
     window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
+    window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
     window.toggleHomeMetric = key => {
