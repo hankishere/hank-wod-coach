@@ -11,13 +11,19 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>WOD COACH · 행크 크로스핏·하이록스 AI 코치</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     /* =====================================================================
-       WOD COACH v2 DESIGN SYSTEM
-       Grounded in Lavie & Tractinsky (2004), Tuch et al. (2012),
-       Gestalt Principles (Wagemans et al., 2012), Tufte Small Multiples,
-       Cleveland & McGill (1984), and Wilkinson Nice Scale Ticks.
+       WOD COACH v2.1 DESIGN & TYPOGRAPHY SYSTEM
+       Grounded in Reimer & Dobres (2014, 2016, 2018 Ergonomics/AppErgo),
+       Pelli et al. (2007 JoV), Legge & Bigelow (2011 JoV),
+       Piepenbrock et al. (2013/2014 Ergonomics/HF), Rello et al. (2016 CHI),
+       Dyson (2004 IJHCS), Cleveland & McGill (1984), Wilkinson Nice Ticks.
        ===================================================================== */
+    :root {
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    }
     [data-mode="dark"] {
       --bg: #090c10;
       --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(16, 217, 144, 0.075), transparent 68%);
@@ -25,12 +31,12 @@
       --s2: #171d27;
       --s3: #1f2735;
       --glass: rgba(13, 17, 24, 0.86);
-      --line: rgba(255, 255, 255, 0.07);
-      --line-strong: rgba(255, 255, 255, 0.13);
+      --line: rgba(255, 255, 255, 0.075);
+      --line-strong: rgba(255, 255, 255, 0.14);
       --inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-      --fg: #f1f5f9;
-      --fg2: #94a3b8;
-      --muted: #64748b;
+      --fg: #edf2f7;
+      --fg2: #a0aec0;
+      --muted: #7c8aa0;
       --accent: #10d990;
       --accent-soft: rgba(16, 217, 144, 0.12);
       --accent-fg: #032217;
@@ -76,17 +82,25 @@
       margin: 0; padding: 0; min-height: 100%; max-width: 100%; overflow-x: clip;
       background-color: var(--bg); background-image: var(--bg-glow); background-attachment: fixed;
       color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+      font-family: var(--font-sans);
+      font-size: 14.5px; line-height: 1.58; letter-spacing: -0.012em;
+      word-break: keep-all; overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
     }
+    button, input, textarea, select, svg text { font-family: var(--font-sans); }
     /* Slim dark/light scrollbar */
     * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
 
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-    .num { font-variant-numeric: tabular-nums; }
+    /* Clean Proportional Tabular Numerals (No blocky coding monospace!) */
+    .mono, .num {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "ss01" 1;
+      letter-spacing: -0.01em;
+    }
     .nowrap { white-space: nowrap; }
 
     /* App Shell & Fold 8 Dual-Screen Layout (>= 700px unfolded, < 700px cover screen strictly 1-col) */
@@ -108,8 +122,8 @@
       padding: 18px; box-shadow: var(--inset); min-width: 0; max-width: 100%; overflow: hidden;
     }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
-    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .card-title { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.3; display: flex; align-items: center; gap: 7px; }
+    .card-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; letter-spacing: -0.005em; }
     .hairline-list > * + * { border-top: 1px solid var(--line); }
     .row-item { padding: 12px 0; }
     .row-item:first-child { padding-top: 2px; }
@@ -186,15 +200,24 @@
 
     /* Home Selectable Metric Tiles */
     .metric-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
     }
     .metric-tile {
-      background: var(--s2); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 10px; text-align: left; cursor: pointer; transition: all .16s;
+      position: relative; background: var(--s2); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 12px 11px; text-align: left; cursor: pointer; transition: all .16s;
       display: flex; flex-direction: column; gap: 4px; min-width: 0;
     }
     .metric-tile.active { border-color: var(--accent); background: var(--s1); box-shadow: 0 0 0 1px var(--accent-soft); }
-    .metric-tile .val { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .metric-tile .val { font-size: 21px; font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
+
+    /* Subtle Circle-i Info Trigger */
+    .info-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 999px; border: 0; padding: 0;
+      background: transparent; color: var(--muted); cursor: pointer; flex-shrink: 0;
+      transition: color .15s, background .15s;
+    }
+    .info-btn:hover, .info-btn:active { color: var(--accent); background: var(--accent-soft); }
 
     /* Bullet Gauge Bar (Few / Cleveland-McGill) */
     .gauge-track {
@@ -207,13 +230,13 @@
     .cal-cell {
       aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: transparent;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 12.5px; font-weight: 600; color: var(--fg); cursor: pointer; transition: background .12s;
-      padding: 0; min-width: 0;
+      font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; transition: background .12s;
+      padding: 0; min-width: 0; font-variant-numeric: tabular-nums;
     }
     .cal-cell:hover { background: var(--s2); }
     .cal-cell.other-month { color: var(--muted); opacity: 0.48; }
-    .cal-cell.today { border-color: var(--line-strong); background: var(--s2); }
-    .cal-cell.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); opacity: 1; }
+    .cal-cell.today { border-color: var(--line-strong); background: var(--s2); font-weight: 600; }
+    .cal-cell.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); opacity: 1; font-weight: 700; }
 
     /* Bottom Glass Dock (5 Tabs: Archive · Growth · Home · Coach · Report) */
     .dock-wrap {
@@ -229,20 +252,20 @@
     .nav-btn {
       border: 0; background: transparent; color: var(--muted); height: 50px; border-radius: 15px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative; transition: color .15s, background .15s;
+      font-size: 11px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; position: relative; transition: color .15s, background .15s;
     }
-    .nav-btn.active { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
     .nav-btn.home-btn { color: var(--fg2); }
     .nav-btn.home-btn.active {
-      color: var(--accent-fg); background: var(--accent);
+      color: var(--accent-fg); background: var(--accent); font-weight: 700;
       box-shadow: 0 4px 14px rgba(16, 217, 144, 0.25);
     }
 
     /* Collapsible Disclosure */
     .disclosure-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line);
-      color: var(--fg2); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s;
+      padding: 11px 13px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line);
+      color: var(--fg2); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
     }
     .disclosure-btn:hover { background: var(--s3); color: var(--fg); }
 
@@ -251,16 +274,20 @@
     .fade-in { animation: fadeUp .18s ease; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Utility shorthands (100% self-contained fallback) */
+    /* Utility shorthands (SCI Type Scale: 12.5 / 14 / 16 / 19 / 22, 4-step weights 400-700) */
     .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; }
     .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
     .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
     .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; } .space-y-3 > * + * { margin-top: 12px; } .space-y-4 > * + * { margin-top: 16px; }
     .w-full { width: 100%; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .text-xs { font-size: 12px; } .text-sm { font-size: 13.5px; } .text-base { font-size: 15.5px; } .text-lg { font-size: 18px; } .text-xl { font-size: 21px; }
+    .text-xs { font-size: 12.5px; line-height: 1.5; letter-spacing: -0.004em; }
+    .text-sm { font-size: 14px; line-height: 1.55; letter-spacing: -0.01em; }
+    .text-base { font-size: 16px; line-height: 1.4; letter-spacing: -0.018em; }
+    .text-lg { font-size: 19px; line-height: 1.25; letter-spacing: -0.022em; }
+    .text-xl { font-size: 22px; line-height: 1.25; letter-spacing: -0.026em; }
     .text-center { text-align: center; } .text-left { text-align: left; }
-    .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
+    .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 700; letter-spacing: -0.025em; }
     .m-0 { margin: 0; } .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
     .mb-0\.5 { margin-bottom: 2px; } .mb-1 { margin-bottom: 4px; } .mb-1\.5 { margin-bottom: 6px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
     .p-3 { padding: 12px; } .p-4 { padding: 16px; } .pt-2 { padding-top: 8px; } .pt-2\.5 { padding-top: 10px; } .pt-3 { padding-top: 12px; }
@@ -298,7 +325,8 @@
         trash: '<path d="M4 6h16M9 6V4h6v2M7 6l1 14h8l1-14"/>',
         download: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
         copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-        pulse: '<path d="M2 12h4l2.5-6 4 12 3-7 2 1h4.5"/>'
+        pulse: '<path d="M2 12h4l2.5-6 4 12 3-7 2 1h4.5"/>',
+        info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5"/><circle cx="12" cy="7.8" r="0.95" fill="currentColor" stroke="none"/>'
       };
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;display:inline-block">${p[name] || ''}</svg>`;
     }
@@ -492,6 +520,7 @@
       archiveSearch: '',
       archiveSelectedId: STATE.workouts[0]?.id || 'w_054',
       settingsOpen: false,
+      infoKey: null,
       showRawCode: false,
       loadingAI: false,
       toast: null
@@ -644,39 +673,187 @@
         .map(([ym, set]) => ({ date: ym + '-01', value: set.size, note: `${ym} 총 ${set.size}회 출석` }));
     }
 
-    // All fine-grained metric definitions (used for BOTH Home selectable summary & Growth Small Multiples!)
+    // All fine-grained metric definitions with plain-Korean descriptions & unit explanations
     function getMetricCatalog() {
       return [
-        { key:'snatch', label:'바벨 스내치', short:'스내치', group:'바벨', unit:'kg', color:'#10d990', target:37.5, stages:[20, 30, 40], pts: collectPts('snatch','barbell') },
-        { key:'clean', label:'바벨 클린 & 저크', short:'클린', group:'바벨', unit:'kg', color:'#10d990', target:50, stages:[25, 40, 50], pts: collectPts('clean','barbell') },
-        { key:'rowing', label:'4분 로잉 거리', short:'로잉', group:'엔진', unit:'m', color:'#38bdf8', target:1020, stages:[900, 960, 1020], pts: collectPts('rowing','dist_4min') },
-        { key:'deadlift', label:'데드리프트 · RDL', short:'데드리프트', group:'바벨', unit:'kg', color:'#10d990', target:60, stages:[35, 50, 65], pts: [...collectPts('deadlift','deadlift'), ...collectPts('deadlift','rdl')].sort((a,b)=>a.date.localeCompare(b.date)) },
-        { key:'running', label:'5km 러닝', short:'러닝', group:'엔진', unit:'분', color:'#f59e0b', target:28, lower:true, stages:[32, 30, 28], pts: collectPts('running','run_5k') },
-        { key:'pullup', label:'맨몸 턱걸이 (풀업)', short:'풀업', group:'체조', unit:'회', color:'#10d990', target:8, stages:[1, 5, 8], pts: collectPts('gymnastics','strict_pullup') },
-        { key:'press', label:'바벨 프레스 (스트릭트·푸시)', short:'프레스', group:'바벨', unit:'kg', color:'#38bdf8', target:32.5, stages:[25, 30, 35], pts: [...collectPts('press','strict_press'), ...collectPts('press','push_press')].sort((a,b)=>a.date.localeCompare(b.date)) },
-        { key:'burpee_ret', label:'버피 후반 체력 유지율', short:'버피 유지율', group:'유지력', unit:'%', color:'#fb7185', target:70, stages:[30, 55, 70], pts: collectPts('gymnastics','retention_burpee') },
+        {
+          key:'snatch', label:'바벨 스내치', short:'스내치', group:'바벨', unit:'kg', color:'#10d990', target:37.5, stages:[20, 30, 40],
+          unitDesc:'최고 무게 (kg)',
+          desc:'바닥에 있는 바벨을 머리 위까지 한 번에 들어 올린 개인 최고 무게예요. 전신 폭발력과 어깨 유연성을 함께 보여줍니다.',
+          pts: collectPts('snatch','barbell')
+        },
+        {
+          key:'clean', label:'바벨 클린 & 저크', short:'클린', group:'바벨', unit:'kg', color:'#10d990', target:50, stages:[25, 40, 50],
+          unitDesc:'최고 무게 (kg)',
+          desc:'바벨을 바닥에서 어깨까지 끌어올린 뒤 머리 위로 밀어 올린 최고 무게예요. 크로스핏 기본 전신 근력을 대표합니다.',
+          pts: collectPts('clean','barbell')
+        },
+        {
+          key:'rowing', label:'4분 로잉 거리', short:'4분 로잉', group:'엔진', unit:'m', color:'#38bdf8', target:1020, stages:[900, 960, 1020],
+          unitDesc:'4분간 이동 거리 (m)',
+          desc:'노 젓기(로잉) 머신을 4분 동안 전력으로 당겨서 이동한 거리(미터)예요. 예를 들어 1000m는 4분 동안 1km를 탔다는 뜻으로, 숫자가 클수록 심폐 체력이 좋아요.',
+          pts: collectPts('rowing','dist_4min')
+        },
+        {
+          key:'deadlift', label:'데드리프트 · RDL', short:'데드리프트', group:'바벨', unit:'kg', color:'#10d990', target:60, stages:[35, 50, 65],
+          unitDesc:'최고 무게 (kg)',
+          desc:'바닥의 바벨을 엉덩이·허벅지·허리 힘으로 들어 올린 최고 무게예요. 몸 뒤쪽 근력의 기준이 됩니다.',
+          pts: [...collectPts('deadlift','deadlift'), ...collectPts('deadlift','rdl')].sort((a,b)=>a.date.localeCompare(b.date))
+        },
+        {
+          key:'running', label:'5km 러닝', short:'5km 러닝', group:'엔진', unit:'분', color:'#f59e0b', target:28, lower:true, stages:[32, 30, 28],
+          unitDesc:'5km 완주 시간 (분:초)',
+          desc:'5km를 달리는 데 걸린 시간이에요. 시간이 짧아질수록(마이너스 표시) 달리기 페이스가 빨라졌다는 뜻입니다.',
+          pts: collectPts('running','run_5k')
+        },
+        {
+          key:'pullup', label:'맨몸 턱걸이 (풀업)', short:'풀업', group:'체조', unit:'회', color:'#10d990', target:8, stages:[1, 5, 8],
+          unitDesc:'연속 최대 횟수 (회)',
+          desc:'반동이나 밴드 도움 없이 순수 등·팔 힘만으로 연속 성공한 맨몸 턱걸이 최대 횟수예요.',
+          pts: collectPts('gymnastics','strict_pullup')
+        },
+        {
+          key:'press', label:'바벨 프레스 (스트릭트·푸시)', short:'프레스', group:'바벨', unit:'kg', color:'#38bdf8', target:32.5, stages:[25, 30, 35],
+          unitDesc:'최고 무게 (kg)',
+          desc:'어깨 위에 올린 바벨을 머리 위로 밀어 올린 최고 무게예요. 상체 미는 힘과 어깨 안정성을 나타냅니다.',
+          pts: [...collectPts('press','strict_press'), ...collectPts('press','push_press')].sort((a,b)=>a.date.localeCompare(b.date))
+        },
+        {
+          key:'burpee_ret', label:'버피 후반 체력 유지율', short:'버피 유지율', group:'유지력', unit:'%', color:'#fb7185', target:70, stages:[30, 55, 70],
+          unitDesc:'첫 세트 대비 마지막 세트 비율 (%)',
+          desc:'첫 라운드 버피 개수와 비교해 마지막 라운드에서 몇 %나 버텼는지 보여줘요. 100%에 가까울수록 끝까지 안 지치고 페이스 조절을 잘한 거예요.',
+          pts: collectPts('gymnastics','retention_burpee')
+        },
         // Additional fine-grained Small Multiples cards for Growth Tab
-        { key:'snatch_dbkb', label:'덤벨 · 케틀벨 스내치', short:'DB/KB 스내치', group:'보조', unit:'kg', color:'#38bdf8', pts: [...collectPts('snatch','dumbbell'), ...collectPts('snatch','kettlebell')].sort((a,b)=>a.date.localeCompare(b.date)) },
-        { key:'clean_db', label:'덤벨 클린', short:'DB 클린', group:'보조', unit:'kg', color:'#38bdf8', pts: collectPts('clean','dumbbell') },
-        { key:'thruster', label:'쓰러스터 (바벨 · 덤벨)', short:'쓰러스터', group:'바벨', unit:'kg', color:'#f59e0b', pts: [...collectPts('press','thruster_bb'), ...collectPts('press','thruster_db')].sort((a,b)=>a.date.localeCompare(b.date)) },
-        { key:'row_split', label:'로잉 500m 평균 속도', short:'500m 속도', group:'엔진', unit:'초', color:'#38bdf8', target:118, lower:true, pts: collectPts('rowing','split_500m') },
-        { key:'row_cal', label:'로잉 분당 칼로리', short:'로잉 칼로리', group:'엔진', unit:'cal/m', color:'#f59e0b', target:15, pts: collectPts('rowing','cal_per_min') },
-        { key:'wallball', label:'월볼샷 무게', short:'월볼 무게', group:'보조', unit:'lb', color:'#10d990', target:14, stages:[10, 14, 16], pts: collectPts('wallball','weight_lb') },
-        { key:'machine_ret', label:'머신 후반 체력 유지율', short:'머신 유지율', group:'유지력', unit:'%', color:'#10d990', target:90, stages:[65, 80, 90], pts: collectPts('gymnastics','retention_machine') },
-        { key:'attendance', label:'월간 출석 횟수', short:'월간 출석', group:'습관', unit:'회', color:'#10d990', target:12, stages:[6, 10, 12], pts: monthlyAttendancePts() }
+        {
+          key:'snatch_dbkb', label:'덤벨 · 케틀벨 스내치', short:'DB/KB 스내치', group:'보조', unit:'kg', color:'#38bdf8',
+          unitDesc:'한 손 최고 무게 (kg)',
+          desc:'바벨 대신 한 손으로 덤벨이나 케틀벨을 바닥에서 머리 위로 들어 올린 최고 무게예요. 좌우 균형을 맞추는 데 좋아요.',
+          pts: [...collectPts('snatch','dumbbell'), ...collectPts('snatch','kettlebell')].sort((a,b)=>a.date.localeCompare(b.date))
+        },
+        {
+          key:'clean_db', label:'덤벨 클린', short:'DB 클린', group:'보조', unit:'kg', color:'#38bdf8',
+          unitDesc:'한 손 최고 무게 (kg)',
+          desc:'덤벨을 어깨까지 끌어올린 최고 무게예요. 양손 바벨과 달리 한쪽씩 힘을 써서 약한 쪽 보강에 효과적이에요.',
+          pts: collectPts('clean','dumbbell')
+        },
+        {
+          key:'thruster', label:'쓰러스터 (바벨 · 덤벨)', short:'쓰러스터', group:'바벨', unit:'kg', color:'#f59e0b',
+          unitDesc:'최고 무게 (kg)',
+          desc:'앉았다 일어나며(스쿼트) 그 탄력으로 바벨·덤벨을 머리 위로 밀어 올리는 전신 동작의 최고 무게예요.',
+          pts: [...collectPts('press','thruster_bb'), ...collectPts('press','thruster_db')].sort((a,b)=>a.date.localeCompare(b.date))
+        },
+        {
+          key:'row_split', label:'로잉 500m 평균 속도', short:'500m 속도', group:'엔진', unit:'초', color:'#38bdf8', target:118, lower:true,
+          unitDesc:'500m당 걸린 시간 (분:초)',
+          desc:'로잉 머신으로 500m를 가는 데 걸리는 평균 시간이에요. 숫자가 작을수록(시간이 줄어들수록) 더 빠르게 노를 저었다는 뜻입니다.',
+          pts: collectPts('rowing','split_500m')
+        },
+        {
+          key:'row_cal', label:'로잉 분당 칼로리', short:'로잉 칼로리', group:'엔진', unit:'cal/m', color:'#f59e0b', target:15,
+          unitDesc:'1분당 소모 칼로리 (cal/분)',
+          desc:'로잉 머신에서 1분마다 몇 칼로리를 뽑아냈는지 보여줘요. 수치가 높을수록 한 번 당길 때의 힘이 강합니다.',
+          pts: collectPts('rowing','cal_per_min')
+        },
+        {
+          key:'wallball', label:'월볼샷 무게', short:'월볼 무게', group:'보조', unit:'lb', color:'#10d990', target:14, stages:[10, 14, 16],
+          unitDesc:'공 무게 (파운드, lb)',
+          desc:'스쿼트 후 벽의 목표 지점으로 던지는 메디신볼 무게예요. 14lb는 약 6.4kg, 20lb는 약 9kg입니다.',
+          pts: collectPts('wallball','weight_lb')
+        },
+        {
+          key:'machine_ret', label:'머신 후반 체력 유지율', short:'머신 유지율', group:'유지력', unit:'%', color:'#10d990', target:90, stages:[65, 80, 90],
+          unitDesc:'첫 세트 대비 마지막 세트 비율 (%)',
+          desc:'로잉·바이크 같은 유산소 머신에서 첫 라운드 대비 마지막 라운드 기록을 얼마나 유지했는지 백분율(%)로 보여줘요.',
+          pts: collectPts('gymnastics','retention_machine')
+        },
+        {
+          key:'attendance', label:'월간 출석 횟수', short:'월간 출석', group:'습관', unit:'회', color:'#10d990', target:12, stages:[6, 10, 12],
+          unitDesc:'한 달 운동 횟수 (회)',
+          desc:'한 달 동안 크로스핏·하이록스 수업에 실제로 출석한 날의 수예요. 주 3회 기준 한 달 12회가 목표입니다.',
+          pts: monthlyAttendancePts()
+        }
       ];
+    }
+
+    function fmtDelta(diff, unit) {
+      if (diff === 0) return `0${unit === '분' ? '분' : unit === '초' ? '초' : unit}`;
+      const sign = diff > 0 ? '+' : '-';
+      const abs = Math.abs(diff);
+      const num = Number.isInteger(abs) ? String(abs) : abs.toFixed(1);
+      return `${sign}${num}${unit}`;
+    }
+
+    function fmtElapsedPeriod(fromDate, toDate) {
+      const days = Math.max(0, Math.round((new Date(toDate + 'T00:00:00') - new Date(fromDate + 'T00:00:00')) / 86400000));
+      if (days >= 45) return `${Math.round(days / 30)}개월 전`;
+      if (days >= 21) return `${Math.round(days / 7)}주 전`;
+      if (days >= 1) return `${days}일 전`;
+      return '첫 기록';
+    }
+
+    function getMetricStats(m) {
+      const pts = m.pts || [];
+      if (!pts.length) return { count: 0, first: null, basePt: null, best: null, latest: null, diff: 0, improved: false, periodLabel: '첫 기록', isRolling3m: false };
+      const firstPt = pts[0];
+      const latestPt = pts[pts.length - 1];
+      let overallBestPt = pts[0];
+      pts.forEach(p => {
+        if (m.lower ? p.value < overallBestPt.value : p.value > overallBestPt.value) overallBestPt = p;
+      });
+
+      const todayMs = new Date(getKstToday() + 'T00:00:00').getTime();
+      const latestMs = new Date(latestPt.date + 'T00:00:00').getTime();
+      const refMs = Math.max(todayMs, latestMs);
+      const firstMs = new Date(firstPt.date + 'T00:00:00').getTime();
+      const totalSpanDays = Math.max(0, Math.round((refMs - firstMs) / 86400000));
+
+      let basePt = firstPt;
+      let bestPt = overallBestPt;
+      let isRolling3m = false;
+      let periodLabel = '첫 기록';
+
+      // Once 6 months (180+ days) have elapsed, automatically roll baseline to ~3 months (90 days) ago!
+      if (pts.length > 1 && totalSpanDays >= 180) {
+        const cutoffMs = refMs - 90 * 86400000;
+        const olderPts = pts.filter(p => new Date(p.date + 'T00:00:00').getTime() <= cutoffMs);
+        const recentPts = pts.filter(p => new Date(p.date + 'T00:00:00').getTime() >= cutoffMs);
+        if (olderPts.length && recentPts.length) {
+          basePt = olderPts[olderPts.length - 1];
+          bestPt = recentPts[0];
+          recentPts.forEach(p => {
+            if (m.lower ? p.value < bestPt.value : p.value > bestPt.value) bestPt = p;
+          });
+          isRolling3m = true;
+          periodLabel = '3개월 전';
+        } else {
+          const refEndDate = overallBestPt.date !== firstPt.date ? overallBestPt.date : latestPt.date;
+          periodLabel = fmtElapsedPeriod(firstPt.date, refEndDate);
+        }
+      } else if (pts.length > 1) {
+        const refEndDate = overallBestPt.date !== firstPt.date ? overallBestPt.date : latestPt.date;
+        periodLabel = fmtElapsedPeriod(firstPt.date, refEndDate);
+      }
+
+      const diff = +(bestPt.value - basePt.value).toFixed(2);
+      const improved = m.lower ? diff < 0 : diff > 0;
+      return {
+        count: pts.length, firstPt, basePt, bestPt, latestPt,
+        first: basePt.value, best: bestPt.value, latest: latestPt.value,
+        diff, improved, periodLabel, isRolling3m
+      };
     }
 
     function renderCleanChart(metric, chartId, compact = false) {
       const pts = metric.pts || [];
       if (!pts.length) {
-        return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12px">아직 기록이 없습니다</div>`;
+        return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12.5px">아직 기록이 없습니다</div>`;
       }
       const vals = pts.map(p => p.value);
       const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : vals;
       const scale = niceScale(Math.min(...scaleVals), Math.max(...scaleVals), 4);
       const W = 540, H = compact ? 186 : 206;
-      const pL = 18, pR = 54, pT = 32, pB = 28;
+      const pL = 18, pR = 56, pT = 32, pB = 28;
       const plotW = W - pL - pR, plotH = H - pT - pB;
 
       // Time-proportional X-axis (actual date gaps!)
@@ -704,13 +881,13 @@
       if (coords.length <= 7) coords.forEach((_, i) => labelIndices.add(i));
 
       return `<div data-no-swipe="true" style="position:relative;width:100%">
-        <div class="flex items-center justify-between gap-2 mb-1.5" style="min-height:24px">
-          <div class="flex items-center gap-2 text-xs" style="color:var(--fg2)">
-            <span class="mono">${active.date.slice(2).replace(/-/g,'.')}</span>
-            <strong class="mono text-sm" style="color:${metric.color}">${esc(fmtVal(active.value, metric.unit))}</strong>
-            ${active.note ? `<span class="truncate" style="max-width:170px;color:var(--muted)">${esc(active.note)}</span>` : ''}
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5" style="min-height:24px">
+          <div class="flex flex-wrap items-center gap-2 text-xs" style="color:var(--fg2)">
+            <span class="num" style="color:var(--muted)">${active.date.slice(2).replace(/-/g,'.')}</span>
+            <strong class="num text-sm" style="color:${metric.color}">${esc(fmtVal(active.value, metric.unit))}</strong>
+            ${active.note ? `<span style="color:var(--muted)">${esc(active.note)}</span>` : ''}
           </div>
-          ${typeof metric.target === 'number' ? `<span class="pill amber mono">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
+          ${typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
         </div>
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
           <defs>
@@ -768,7 +945,10 @@
       return `<div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">${ic('target', 16)} 5대 운동 능력 밸런스</h2>
+            <div class="flex items-center gap-1.5">
+              <h2 class="card-title">${ic('target', 16)} 5대 운동 능력 밸런스</h2>
+              <button class="info-btn" onclick="openInfo('radar')" aria-label="5대 운동 능력 설명">${ic('info', 15)}</button>
+            </div>
             <p class="card-sub">내 강점(로잉·스내치)과 키워야 할 영역(버피 후반 유지력)을 한눈에</p>
           </div>
         </div>
@@ -1158,14 +1338,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">${ic('chart', 16)} 핵심 운동 지표 요약</h2>
+              <div class="flex items-center gap-1.5">
+                <h2 class="card-title">${ic('chart', 16)} 핵심 운동 지표 요약</h2>
+                <button type="button" class="info-btn" onclick="openInfo('home_summary')" aria-label="핵심 운동 지표 전체 설명">${ic('info', 15)}</button>
+              </div>
               <p class="card-sub">종목을 누르면 아래 그래프가 바로 바뀝니다</p>
             </div>
             <button class="btn btn-sm btn-ghost" onclick="UI.homePickerOpen=!UI.homePickerOpen;render()">${ic('sliders', 14)} 표시항목</button>
           </div>
 
           ${UI.homePickerOpen ? `<div class="mb-3 p-3" style="background:var(--s2);border-radius:12px;border:1px solid var(--line)">
-            <div class="text-xs font-bold mb-2" style="color:var(--fg2)">홈에 띄울 종목을 골라주세요 (1~5개 추천)</div>
+            <div class="text-xs font-semibold mb-2" style="color:var(--fg2)">홈에 띄울 종목을 골라주세요 (1~5개 추천)</div>
             <div class="flex flex-wrap gap-1.5">
               ${selectablePool.map(m => {
                 const on = homeKeys.includes(m.key);
@@ -1174,19 +1357,30 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             </div>
           </div>` : ''}
 
-          <div class="metric-strip mb-4" data-no-swipe="true">
+          <div class="metric-strip mb-3" data-no-swipe="true">
             ${selectedMetrics.map(m => {
-              const pts = m.pts || [];
-              const best = pts.length ? (m.lower ? Math.min(...pts.map(p=>p.value)) : Math.max(...pts.map(p=>p.value))) : null;
-              const diff = pts.length > 1 ? pts[pts.length-1].value - pts[0].value : 0;
+              const st = getMetricStats(m);
               const isAct = m.key === activeMetric.key;
-              return `<button class="metric-tile ${isAct?'active':''}" onclick="UI.homeMetricKey='${m.key}';render()">
-                <span class="text-xs font-semibold truncate" style="color:var(--muted)">${esc(m.short)}</span>
-                <span class="val mono" style="color:${isAct ? m.color : 'var(--fg)'}">${best !== null ? esc(fmtVal(best, m.unit)) : '-'}</span>
-                <span class="text-xs mono" style="color:${diff===0?'var(--muted)':(m.lower?diff<0:diff>0)?'var(--accent)':'var(--amber)'}">${pts.length<=1?'첫 기록':`${diff>0?'+':''}${Number.isInteger(diff)?diff:diff.toFixed(1)}${m.unit}`}</span>
+              const deltaNum = fmtDelta(st.diff, m.unit);
+              const deltaPrefix = st.count <= 1 ? '' : (st.periodLabel === '첫 기록' ? '첫 기록 대비 ' : `${st.periodLabel}보다 `);
+              const deltaCol = st.count <= 1 || st.diff === 0 ? 'var(--muted)' : st.improved ? 'var(--accent)' : 'var(--amber)';
+              return `<button type="button" class="metric-tile ${isAct?'active':''}" onclick="UI.homeMetricKey='${m.key}';render()">
+                <span class="text-xs font-medium" style="color:var(--muted)">${esc(m.short)}</span>
+                <span class="val num" style="color:${isAct ? m.color : 'var(--fg)'}">${st.best !== null ? esc(fmtVal(st.best, m.unit)) : '-'}</span>
+                <span style="font-size:11.5px;font-weight:500;letter-spacing:-0.01em;line-height:1.35;color:${deltaCol}">${st.count<=1?'첫 기록':`${esc(deltaPrefix)}<span class="num font-semibold">${esc(deltaNum)}</span>`}</span>
               </button>`;
             }).join('')}
           </div>
+
+          ${(() => {
+            const st = getMetricStats(activeMetric);
+            if (!st.count) return '';
+            const spanTxt = st.count > 1 && st.periodLabel !== '첫 기록' ? `${st.periodLabel} ` : '';
+            return `<div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 text-xs" style="padding:0 2px;color:var(--fg2)">
+              <span><strong style="color:var(--fg)">${esc(activeMetric.label)}</strong> · ${esc(activeMetric.unitDesc)}</span>
+              <span style="color:var(--muted)">${spanTxt}<span class="num">${esc(fmtVal(st.first, activeMetric.unit))}</span> → 최고 <span class="num font-semibold" style="color:var(--fg)">${esc(fmtVal(st.best, activeMetric.unit))}</span></span>
+            </div>`;
+          })()}
 
           ${renderCleanChart(activeMetric, 'home_' + activeMetric.key, true)}
         </div>
@@ -1197,7 +1391,10 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">${ic('pulse', 16)} 이번 주 출석 리듬</h2>
+                  <div class="flex items-center gap-1.5">
+                    <h2 class="card-title">${ic('pulse', 16)} 이번 주 출석 리듬</h2>
+                    <button class="info-btn" onclick="openInfo('rhythm')" aria-label="출석 리듬 설명">${ic('info', 15)}</button>
+                  </div>
                   <p class="card-sub">${r.weekRange} · 주 3회 (크로스핏 2 + 하이록스 1)</p>
                 </div>
                 <span class="pill ${restWarn?'amber':'accent'}">${restWarn?'복귀 추천':'리듬 안정'}</span>
@@ -1222,6 +1419,22 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div class="pt-2" style="border-top:1px solid var(--line);font-size:12.5px;color:var(--fg2)">
                 <strong style="color:var(--fg)">직전(${r.lastDate.slice(5)}):</strong> ${esc(r.lastSummary)}
               </div>
+              ${(() => {
+                const goodLine =
+                  r.weekTotal >= 3 ? `이번 주 목표 3회를 모두 채웠어요! 최근 4주 평균(${r.chronic}회)보다도 훌륭한 페이스예요.` :
+                  r.weekTotal === 2 ? `벌써 이번 주 2회 출석 완료! 스내치 신기록(35kg)까지 내며 주 3회 리듬을 아주 잘 지키고 있어요.` :
+                  r.weekTotal === 1 ? `이번 주 첫 운동을 잘 끊었어요! 6월부터 쌓아온 누적 ${r.totalSessions}회 출석 습관이 탄탄해요.` :
+                  `누적 ${r.totalSessions}회 출석으로 기초 체력이 탄탄해요. 이번 주 첫 수업만 나가면 리듬이 바로 살아나요.`;
+                const improveLine =
+                  restWarn ? `운동 간격이 ${r.daysSince}일 벌어졌어요. 이번엔 무게 욕심 내려놓고 가볍게 땀만 빼는 복귀 수업으로 이어가세요.` :
+                  r.weekTotal < 3 && r.weekHX === 0 ? `남은 ${3 - r.weekTotal}회 중 1회는 하이록스·유산소로 채우고, 본 운동 첫 라운드만 살짝 힘 아껴 시작해 보세요.` :
+                  r.weekTotal < 3 ? `주 3회 완성까지 ${3 - r.weekTotal}회 남았어요. 오전 수업 전 10분 어깨·허리 풀기만 꼭 챙겨 주세요.` :
+                  `목표를 다 채웠으니 주말엔 충분한 휴식과 스트레칭으로 다음 주 바벨 증량 컨디션을 지켜 주세요.`;
+                return `<div class="hairline-list mt-2.5 pt-1 text-xs" style="border-top:1px solid var(--line);line-height:1.55;color:var(--fg2)">
+                  <div class="row-item" style="padding:7px 0"><strong style="color:var(--accent)">잘하고 있는 점:</strong> ${esc(goodLine)}</div>
+                  <div class="row-item" style="padding:7px 0 0"><strong style="color:var(--amber)">보완하면 좋은 점:</strong> ${esc(improveLine)}</div>
+                </div>`;
+              })()}
             </div>
 
             <!-- Concise Injury Prevention & Growth Forecast Summary Card -->
@@ -1263,7 +1476,10 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">${ic('target', 16)} 1월 둘째 주 재측정 목표</h2>
+                  <div class="flex items-center gap-1.5">
+                    <h2 class="card-title">${ic('target', 16)} 1월 둘째 주 재측정 목표</h2>
+                    <button class="info-btn" onclick="openInfo('retest')" aria-label="재측정 목표 설명">${ic('info', 15)}</button>
+                  </div>
                   <p class="card-sub">${STATE.profile.plan.title}</p>
                 </div>
               </div>
@@ -1335,11 +1551,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         <!-- Scrollable Small Multiples Grid (All fine-grained metrics visible as you scroll!) -->
         <div class="fold-grid">
           ${catalog.filter(m => m.pts.length > 0).map(m => {
-            const vals = m.pts.map(p => p.value);
-            const best = m.lower ? Math.min(...vals) : Math.max(...vals);
-            const first = m.pts[0].value, last = m.pts[m.pts.length - 1].value;
-            const diff = last - first;
-            const improved = m.lower ? diff < 0 : diff > 0;
+            const st = getMetricStats(m);
+            const best = st.best;
 
             // Bullet stage gauge if stages provided
             let stageHtml = '';
@@ -1359,16 +1572,25 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>`;
             }
 
+            const deltaLabel = st.count <= 1
+              ? '첫 기록'
+              : (st.periodLabel === '첫 기록'
+                ? `첫 기록(${fmtVal(st.first, m.unit)}) 대비 ${fmtDelta(st.diff, m.unit)}`
+                : `${st.periodLabel}(${fmtVal(st.first, m.unit)})보다 ${fmtDelta(st.diff, m.unit)}`);
+
             return `<div class="card">
               <div class="flex items-start justify-between gap-2 mb-2">
-                <div>
-                  <div class="text-xs font-semibold" style="color:var(--muted)">${esc(m.group)}</div>
-                  <h3 class="text-base font-bold m-0">${esc(m.label)}</h3>
+                <div style="min-width:0">
+                  <div class="text-xs font-semibold" style="color:var(--muted)">${esc(m.group)} · ${esc(m.unitDesc)}</div>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <h3 class="text-base font-bold m-0">${esc(m.label)}</h3>
+                    <button type="button" class="info-btn" onclick="openInfo('${m.key}')" aria-label="${esc(m.label)} 설명">${ic('info', 15)}</button>
+                  </div>
                 </div>
-                <div style="text-align:right">
+                <div style="text-align:right;flex-shrink:0">
                   <div class="mono font-extrabold text-lg" style="color:${m.color};line-height:1.1">${esc(fmtVal(best, m.unit))}</div>
-                  <div class="text-xs mono" style="color:${diff===0?'var(--muted)':improved?'var(--accent)':'var(--amber)'}">
-                    ${m.pts.length<=1?'첫 기록':`${diff>0?'+':''}${Number.isInteger(diff)?diff:diff.toFixed(1)}${m.unit}`}
+                  <div class="mono" style="font-size:11px;margin-top:2px;color:${st.count<=1||st.diff===0?'var(--muted)':st.improved?'var(--accent)':'var(--amber)'}">
+                    ${esc(deltaLabel)}
                   </div>
                 </div>
               </div>
@@ -1911,6 +2133,137 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       </div>`;
     }
 
+    function renderInfoModal() {
+      if (!UI.infoKey) return '';
+
+      if (UI.infoKey === 'home_summary') {
+        const catalog = getMetricCatalog();
+        const homeKeys = (STATE.settings.homeMetrics || ['snatch','clean','rowing','deadlift','running']).filter(k => catalog.some(m => m.key === k));
+        const items = homeKeys.map(k => catalog.find(m => m.key === k)).filter(Boolean);
+        return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px" onclick="closeInfo()">
+          <div class="card w-full space-y-3" style="max-width:460px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
+            <div class="card-header" style="margin-bottom:2px">
+              <div class="flex items-center gap-2">
+                <span style="color:var(--accent)">${ic('info', 17)}</span>
+                <h2 class="card-title text-base">핵심 운동 지표 안내</h2>
+              </div>
+              <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
+            </div>
+            <div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
+              <strong style="color:var(--fg)">증감 수치 계산 기준:</strong> 처음 기록한 날부터 6개월 미만이면 <strong>첫 기록과 최고 기록의 차이</strong>를, 6개월 이상 쌓이면 자동으로 <strong>3개월 전 기록 대비 최근 변화</strong>를 보여줍니다.
+            </div>
+            <div class="hairline-list">
+              ${items.map(m => {
+                const st = getMetricStats(m);
+                const summaryNums = st.count
+                  ? `${st.periodLabel !== '첫 기록' ? st.periodLabel + ' ' : ''}${fmtVal(st.first, m.unit)} → 최고 ${fmtVal(st.best, m.unit)} (최근 ${fmtVal(st.latest, m.unit)})`
+                  : '아직 기록 없음';
+                return `<div class="row-item space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <strong class="text-sm" style="color:${m.color}">${esc(m.label)}</strong>
+                    <span class="pill sky">${esc(m.unitDesc)}</span>
+                  </div>
+                  <p class="text-xs m-0" style="color:var(--fg2);line-height:1.6">${esc(m.desc)}</p>
+                  <div class="text-xs num" style="color:var(--muted)">${esc(summaryNums)}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
+          </div>
+        </div>`;
+      }
+
+      const staticInfos = {
+        radar: {
+          title: '5대 운동 능력 밸런스',
+          badge: '목표 대비 달성도 (%)',
+          desc: '크로스핏에서 가장 중요한 5가지 능력(스내치 · 클린 · 4분 로잉 · 후반 체력 유지력 · 맨몸 턱걸이)을 1월 목표치 기준 100%로 환산해 오각형으로 보여줍니다.',
+          tip: '오각형이 넓고 고르게 펴질수록 약점이 없는 탄탄한 몸 상태예요. 안쪽으로 들어간 항목을 우선 보강하면 전체 기록이 가장 빠르게 오릅니다.'
+        },
+        rhythm: {
+          title: '이번 주 출석 리듬',
+          badge: '월~일 주간 기준 (KST)',
+          desc: '이번 주 월요일부터 일요일까지 출석한 횟수(목표 주 3회: 크로스핏 2 + 하이록스 1)와 마지막으로 운동한 날로부터 며칠 지났는지 한국 시간 기준으로 계산합니다.',
+          tip: '운동 간격이 4일 이상 벌어지면 "복귀 추천"이 뜹니다. 무리하지 말고 가볍게 땀만 빼고 오는 복귀 세션으로 리듬을 다시 이어보세요.'
+        },
+        retest: {
+          title: '1월 둘째 주 재측정 목표',
+          badge: '6주 주기화 목표',
+          desc: '현재 행크님의 기록을 바탕으로 6주 뒤 1월 둘째 주에 도달할 수 있는 현실적인 목표 4가지입니다. 새 기록을 입력하면 게이지가 자동으로 올라갑니다.',
+          tip: '바벨은 2주마다 2.5kg씩 천천히, 턱걸이와 버피는 수업 전후 5분 보조 연습으로 쌓아 올리는 전략입니다.'
+        }
+      };
+
+      const stInfo = staticInfos[UI.infoKey];
+      if (stInfo) {
+        return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px" onclick="closeInfo()">
+          <div class="card w-full space-y-3" style="max-width:420px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
+            <div class="card-header" style="margin-bottom:2px">
+              <div class="flex items-center gap-2">
+                <span style="color:var(--accent)">${ic('info', 17)}</span>
+                <h2 class="card-title text-base">${esc(stInfo.title)}</h2>
+              </div>
+              <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
+            </div>
+            <div><span class="pill sky">${esc(stInfo.badge)}</span></div>
+            <p class="text-sm m-0" style="color:var(--fg);line-height:1.65">${esc(stInfo.desc)}</p>
+            <div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
+              <strong style="color:var(--accent)">활용 팁:</strong> ${esc(stInfo.tip)}
+            </div>
+            <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
+          </div>
+        </div>`;
+      }
+
+      const m = getMetricCatalog().find(x => x.key === UI.infoKey);
+      if (!m) return '';
+      const st = getMetricStats(m);
+      const baseTitle = st.isRolling3m ? '3개월 전 기준' : '첫 기록';
+      const deltaSentence = st.count <= 1
+        ? '아직 첫 기록 1건만 있어서 다음 기록이 쌓이면 변화량이 계산됩니다.'
+        : `표시된 <strong class="num">${esc(fmtDelta(st.diff, m.unit))}</strong>는 <strong>${st.periodLabel !== '첫 기록' ? st.periodLabel + ' ' : ''}기준 기록(${esc(fmtVal(st.first, m.unit))}, ${st.basePt.date.slice(2).replace(/-/g,'.')})</strong>보다 <strong>최고 기록(${esc(fmtVal(st.best, m.unit))}, ${st.bestPt.date.slice(2).replace(/-/g,'.')})</strong>이 얼마나 ${m.lower ? (st.diff <= 0 ? '단축되었는지' : '변했는지') : (st.diff >= 0 ? '늘었는지' : '변했는지')} 보여줍니다. (6개월 이상 쌓이면 자동으로 3개월 전 대비로 전환됩니다.)`;
+
+      return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px" onclick="closeInfo()">
+        <div class="card w-full space-y-3" style="max-width:420px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
+          <div class="card-header" style="margin-bottom:2px">
+            <div class="flex items-center gap-2">
+              <span style="color:${m.color}">${ic('info', 17)}</span>
+              <h2 class="card-title text-base">${esc(m.label)}</h2>
+            </div>
+            <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="pill sky">단위: ${esc(m.unitDesc)}</span>
+            ${typeof m.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(m.target, m.unit))}</span>` : ''}
+          </div>
+          <p class="text-sm m-0" style="color:var(--fg);line-height:1.65">${esc(m.desc)}</p>
+          ${st.count ? `
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:var(--s2);border-radius:12px;border:1px solid var(--line)">
+              <div>
+                <div style="font-size:11.5px;color:var(--muted)">${baseTitle}</div>
+                <div class="num font-bold text-sm mt-0.5">${esc(fmtVal(st.first, m.unit))}</div>
+                <div class="num" style="font-size:11px;color:var(--muted)">${st.basePt.date.slice(2).replace(/-/g,'.')}</div>
+              </div>
+              <div>
+                <div style="font-size:11.5px;color:var(--muted)">최고 기록</div>
+                <div class="num font-bold text-sm mt-0.5" style="color:${m.color}">${esc(fmtVal(st.best, m.unit))}</div>
+                <div class="num" style="font-size:11px;color:var(--muted)">${st.bestPt.date.slice(2).replace(/-/g,'.')}</div>
+              </div>
+              <div>
+                <div style="font-size:11.5px;color:var(--muted)">최근 기록</div>
+                <div class="num font-bold text-sm mt-0.5">${esc(fmtVal(st.latest, m.unit))}</div>
+                <div class="num" style="font-size:11px;color:var(--muted)">${st.latestPt.date.slice(2).replace(/-/g,'.')}</div>
+              </div>
+            </div>
+            <div class="text-xs" style="color:var(--fg2);line-height:1.6">
+              <strong style="color:var(--fg)">증감 수치 읽는 법:</strong> ${deltaSentence}
+            </div>
+          ` : ''}
+          <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
+        </div>
+      </div>`;
+    }
+
     // =========================================================================
     // 8. MAIN RENDER, GLOBAL HANDLERS & IMPROVED MOBILE SWIPE
     // =========================================================================
@@ -1969,12 +2322,15 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         </nav>
 
         ${renderSettingsModal()}
+        ${renderInfoModal()}
         ${UI.toast ? `<div style="position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:90;background:var(--s2);border:1px solid var(--accent);padding:9px 16px;border-radius:12px;font-size:12.5px;font-weight:700;max-width:92vw;box-shadow:var(--shadow)">${esc(UI.toast)}</div>` : ''}
       `;
     }
 
     // Actions
-    window.setTab = t => { UI.tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.setTab = t => { UI.tab = t; UI.infoKey = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.openInfo = k => { UI.infoKey = k; render(); };
+    window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
@@ -2056,6 +2412,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>WOD COACH · 행크 크로스핏·하이록스 AI 코치</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>${myStyle}</style>
 </head>
 <body>
@@ -2091,7 +2449,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     let sw = null;
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) return;
-      if (UI.settingsOpen) return;
+      if (UI.settingsOpen || UI.infoKey) return;
       const t = e.touches[0];
       // Avoid fighting Samsung One UI back-gesture at extreme 18px screen edges
       if (t.clientX < 18 || t.clientX > window.innerWidth - 18) return;
