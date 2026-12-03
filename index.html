@@ -542,6 +542,7 @@
       archiveSelectedId: STATE.workouts[0]?.id || 'w_054',
       settingsOpen: false,
       infoKey: null,
+      aiTestState: null,
       showRawCode: false,
       loadingAI: false,
       toast: null
@@ -1033,23 +1034,109 @@
     // =========================================================================
     // 5. AI COACHING & PLAIN-KOREAN ANALYSIS ENGINE
     // =========================================================================
-    async function callGeminiIfConfigured(prompt, imgs) {
+    function maskApiKey(k) {
+      const s = String(k || '').trim();
+      if (!s) return '';
+      if (s.length <= 8) return '••••' + s.slice(-2);
+      return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+    }
+
+    async function callConfiguredLlm(prompt, imgs, expectJson = true) {
+      const provider = STATE.settings.aiProvider;
+      const apiKey = (STATE.settings.apiKey || '').trim();
+      if (provider === 'local' || !apiKey) return null;
+
+      if (provider === 'gemini') {
+        const model = (STATE.settings.aiModel || 'gemini-3.8-flash').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const parts = [{ text: prompt }];
+        (imgs || []).forEach(src => {
+          const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+        });
+        const body = { contents: [{ role: 'user', parts }], generationConfig: expectJson ? { temperature: 0.4, responseMimeType: 'application/json' } : { maxOutputTokens: 20 } };
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) {
+          let detail = '';
+          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
+          throw new Error(`Gemini HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
+        }
+        const json = await res.json();
+        const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+      }
+
+      if (provider === 'claude') {
+        const model = (STATE.settings.aiModel || 'claude-sonnet-4-5').trim();
+        const content = [];
+        (imgs || []).forEach(src => {
+          const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (m) content.push({ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } });
+        });
+        content.push({ type: 'text', text: prompt });
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({ model, max_tokens: expectJson ? 1024 : 20, messages: [{ role: 'user', content }] })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
+          throw new Error(`Claude HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
+        }
+        const json = await res.json();
+        const txt = json?.content?.map(c => c.text).join('') || '';
+        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+      }
+
+      if (provider === 'openai') {
+        const model = (STATE.settings.aiModel || 'gpt-5-mini').trim();
+        const content = [{ type: 'text', text: prompt }];
+        (imgs || []).forEach(src => {
+          if (src.startsWith('data:image/')) content.push({ type: 'image_url', image_url: { url: src } });
+        });
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content }], ...(expectJson ? { response_format: { type: 'json_object' } } : { max_tokens: 20 }) })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { const err = await res.json(); detail = err?.error?.message || ''; } catch {}
+          throw new Error(`OpenAI HTTP ${res.status}${detail ? ': ' + detail.slice(0, 80) : ''}`);
+        }
+        const json = await res.json();
+        const txt = json?.choices?.[0]?.message?.content || '';
+        return expectJson ? JSON.parse(txt.replace(/^```json|```$/g, '').trim()) : txt;
+      }
+
+      return null;
+    }
+
+    async function testAiConnection() {
       const { aiProvider, aiModel, apiKey } = STATE.settings;
-      if (aiProvider !== 'gemini' || !apiKey) return null;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiModel || 'gemini-3.8-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const parts = [{ text: prompt }];
-      (imgs || []).forEach(src => {
-        const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-        if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
-      });
-      const res = await fetch(url, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } })
-      });
-      if (!res.ok) throw new Error('Gemini API 오류: ' + res.status);
-      const json = await res.json();
-      const txt = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
-      return JSON.parse(txt.replace(/^```json|```$/g, '').trim());
+      if (aiProvider === 'local') {
+        UI.aiTestState = { ok: true, msg: '로컬 스마트 코치는 API 키 없이 바로 동작합니다.' };
+        render(); return;
+      }
+      if (!(apiKey || '').trim()) {
+        UI.aiTestState = { ok: false, msg: '먼저 API 키를 붙여넣어 주세요.' };
+        render(); return;
+      }
+      UI.aiTestState = { testing: true, msg: `${aiProvider.toUpperCase()} (${aiModel}) 연결 확인 중...` };
+      render();
+      try {
+        await callConfiguredLlm('Reply with OK only.', [], false);
+        UI.aiTestState = { ok: true, msg: `연결 성공! (${aiModel} 응답 정상)` };
+      } catch (e) {
+        UI.aiTestState = { ok: false, msg: `연결 실패 · ${e.message || '키 또는 모델명을 확인해 주세요'}` };
+      }
+      render();
     }
 
     function extractMetrics(text) {
@@ -1100,15 +1187,21 @@
       UI.loadingAI = true; render();
       const r = computeReadiness(UI.coachDate);
       const isMorning = UI.coachTime.includes('오전');
-      let prediction = null, providerUsed = '로컬 스마트 코치';
+      let prediction = null, providerUsed = '로컬 스마트 코치', apiFallbackMsg = '';
 
       try {
-        const llm = await callGeminiIfConfigured(
+        const llm = await callConfiguredLlm(
           `당신은 크로스핏터 행크의 AI 코치입니다. 반드시 중학교 3학년도 바로 이해할 수 있는 쉬운 일상 한국어로 답하고, 전문 용어(메트콘, RPE, ACWR 등)는 쓰지 말고 쉽게 풀어서 쓰세요. 날짜 ${UI.coachDate}, 시간대 ${UI.coachTime}, 마지막 운동 ${r.lastDate}(${r.daysSince}일 전). 첨부 이미지와 텍스트(${UI.coachRx})를 분석해 JSON {"parsedPrescription","predictedWeight","predictedResult","pacingPlan","historicalBasis","injuryNote"} 로 답하세요.`,
-          UI.coachImgs
+          UI.coachImgs,
+          true
         );
-        if (llm && llm.predictedWeight) { prediction = llm; providerUsed = `Gemini (${STATE.settings.aiModel})`; }
-      } catch (e) {}
+        if (llm && llm.predictedWeight) {
+          prediction = llm;
+          providerUsed = `${STATE.settings.aiProvider.toUpperCase()} (${STATE.settings.aiModel})`;
+        }
+      } catch (e) {
+        apiFallbackMsg = e.message || 'API 호출 실패';
+      }
 
       if (!prediction) {
         const t = UI.coachRx;
@@ -1150,7 +1243,7 @@
       UI.activePendingId = pending.id;
       UI.coachRx = pending.prescription;
       UI.loadingAI = false;
-      showToast('운동 전 전략 & 예상 완료! 기록을 잊으면 20시에 체크인해 드려요.');
+      showToast(apiFallbackMsg ? `${apiFallbackMsg} → 로컬 코치로 분석했어요.` : `${providerUsed} 분석 완료! 기록을 잊으면 20시에 체크인해 드려요.`);
     }
 
     async function runPostWod() {
@@ -1274,6 +1367,8 @@ ${STATE.profile.weaknesses.map(w => '- 약점: ' + w).join('\n')}
 
 ■ 코칭 규칙
 ${STATE.profile.coachingRules.join('\n')}
+- 못 간 날은 불참으로 따로 기록하지 않고 삭제 처리
+- 성장 지표 변화량은 첫 기록 기준, 6개월 이상 경과 시 자동으로 3개월 전 대비 비교
 
 ■ 예상 vs 실제 보정 학습
 ${STATE.profile.calibrations.map(c => `- (${c.date}) ${c.insight}`).join('\n')}
@@ -2138,14 +2233,22 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>
             </div>
 
-            <div class="row-item space-y-2">
-              <div class="text-sm font-bold">AI 코치 엔진 (언제든 모델 교체)</div>
+            <div class="row-item space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-bold">AI 코치 엔진 (언제든 모델 교체)</div>
+                ${s.aiProvider !== 'local' && (s.apiKey||'').trim() ? `<span class="pill accent num">키 저장됨 · ${esc(maskApiKey(s.apiKey))}</span>` : ''}
+              </div>
               <div class="flex flex-wrap gap-1.5">
-                ${[['local','로컬 스마트 코치'],['gemini','Gemini API'],['claude','Claude API'],['openai','OpenAI API']].map(([k,l])=>`<button class="chip ${s.aiProvider===k?'active':''}" onclick="STATE.settings.aiProvider='${k}';saveState();render()">${l}</button>`).join('')}
+                ${[['local','로컬 스마트 코치'],['gemini','Gemini API'],['claude','Claude API'],['openai','OpenAI API']].map(([k,l])=>`<button class="chip ${s.aiProvider===k?'active':''}" onclick="selectAiProvider('${k}')">${l}</button>`).join('')}
               </div>
               ${s.aiProvider !== 'local' ? `
-                <input class="inp mono" value="${esc(s.aiModel)}" placeholder="모델명 (예: gemini-3.8-flash)" onchange="STATE.settings.aiModel=this.value;saveState()" />
-                <input type="password" class="inp mono" value="${esc(s.apiKey)}" placeholder="API 키 입력 (이 기기에만 저장)" onchange="STATE.settings.apiKey=this.value;saveState();showToast('API 키 저장 완료!')" />
+                <input class="inp num" value="${esc(s.aiModel)}" placeholder="모델명 (예: gemini-3.8-flash)" oninput="STATE.settings.aiModel=this.value.trim();saveState()" />
+                <input type="password" class="inp num" value="${esc(s.apiKey)}" placeholder="API 키 붙여넣기 (즉시 이 기기에만 저장)" oninput="STATE.settings.apiKey=this.value.trim();saveState();UI.aiTestState=null" onblur="render()" />
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="testAiConnection()" ${UI.aiTestState?.testing?'disabled':''}>${ic('pulse', 13)} ${UI.aiTestState?.testing?'확인 중...':'연결 테스트'}</button>
+                  ${(s.apiKey||'').trim() ? `<button type="button" class="btn btn-sm btn-ghost" style="color:var(--muted)" onclick="STATE.settings.apiKey='';UI.aiTestState=null;saveState();render();showToast('API 키를 지웠습니다.')">키 삭제</button>` : `<span class="text-xs" style="color:var(--muted)">붙여넣으면 자동 저장됩니다</span>`}
+                </div>
+                ${UI.aiTestState ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.aiTestState.ok?'var(--accent-soft)':UI.aiTestState.testing?'var(--s2)':'var(--coral-soft)'};color:${UI.aiTestState.ok?'var(--accent)':UI.aiTestState.testing?'var(--fg2)':'var(--coral)'};font-weight:600">${esc(UI.aiTestState.msg)}</div>` : ''}
               ` : `<div class="text-xs" style="color:var(--muted)">API 키 없이도 50여 개 실기록 기반 로컬 코치가 바로 동작합니다.</div>`}
             </div>
 
@@ -2381,6 +2484,18 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
+    window.selectAiProvider = p => {
+      STATE.settings.aiProvider = p;
+      const defaults = { gemini: 'gemini-3.8-flash', claude: 'claude-sonnet-4-5', openai: 'gpt-5-mini' };
+      if (defaults[p]) {
+        const cur = (STATE.settings.aiModel || '').toLowerCase();
+        const matches = (p === 'gemini' && cur.includes('gemini')) || (p === 'claude' && cur.includes('claude')) || (p === 'openai' && (cur.includes('gpt') || cur.startsWith('o')));
+        if (!cur || !matches) STATE.settings.aiModel = defaults[p];
+      }
+      UI.aiTestState = null;
+      saveState(); render();
+    };
+    window.testAiConnection = testAiConnection;
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
     window.toggleHomeMetric = key => {
