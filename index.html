@@ -415,6 +415,14 @@
     function getKstToday() {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
     }
+    function getKstTimeHHMM() {
+      return new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    function addDaysDate(dStr, delta) {
+      const d = new Date(dStr + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
     function dowKr(dStr) {
       const d = new Date(dStr + 'T00:00:00');
       return isNaN(d.getTime()) ? '' : DAYS_KR[d.getDay()];
@@ -542,6 +550,7 @@
       archiveSelectedId: STATE.workouts[0]?.id || 'w_054',
       settingsOpen: false,
       infoKey: null,
+      expandedPendingId: null,
       aiTestState: null,
       showRawCode: false,
       loadingAI: false,
@@ -1235,7 +1244,7 @@
         id: 'pend_' + Date.now(), date: UI.coachDate, dayOfWeek: dowKr(UI.coachDate),
         classTime: UI.coachTime, category: UI.coachCat,
         prescription: prediction.parsedPrescription || UI.coachRx || '링코 와드',
-        screenshots: UI.coachImgs.slice(0, 2), aiPrediction: prediction, createdAt: new Date().toISOString()
+        screenshots: UI.coachImgs.slice(0, 2), aiPrediction: prediction, providerUsed, createdAt: new Date().toISOString()
       };
       STATE.pendingCheckins = [pending, ...STATE.pendingCheckins.filter(p => p.date !== pending.date)];
       saveState();
@@ -1446,21 +1455,50 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       }
       const activeMetric = selectedMetrics.find(m => m.key === UI.homeMetricKey) || catalog[0];
 
+      const kstToday = getKstToday();
+      const kstTomorrow = addDaysDate(kstToday, 1);
+      const kstHHMM = getKstTimeHHMM();
+      const pushTime = STATE.settings.pushTime || '20:00';
+
       const pendingHtml = STATE.pendingCheckins.length > 0
-        ? STATE.pendingCheckins.map(p => `
-          <div class="card" style="border-left:3px solid var(--amber)">
-            <div class="card-header" style="margin-bottom:8px">
-              <h2 class="card-title">${ic('bell', 16)} 오늘 운동 다녀오셨나요? (${esc(p.date)} ${esc(p.dayOfWeek)})</h2>
-              <span class="pill amber mono">${esc(STATE.settings.pushTime)} 알림</span>
-            </div>
-            <p class="text-xs m-0 mb-3" style="color:var(--fg2)">
-              올려두신 <strong>${esc(p.category)}</strong> 운동 결과가 아직 비어 있어요. 다녀오셨으면 결과를 남기고, 못 가셨으면 깔끔하게 지워둘게요.
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <button class="btn btn-primary btn-sm" onclick="openPendingToPost('${p.id}')">${ic('check', 14)} 운동 완료 · 결과 입력</button>
-              <button class="btn btn-sm" style="color:var(--coral)" onclick="discardPending('${p.id}')">${ic('trash', 14)} 안 갔어요 (삭제)</button>
-            </div>
-          </div>`).join('')
+        ? [...STATE.pendingCheckins].sort((a, b) => a.date.localeCompare(b.date)).map(p => {
+            const isFuture = p.date > kstToday;
+            const isToday = p.date === kstToday;
+            const isCheckinDue = p.date < kstToday || (isToday && kstHHMM >= pushTime);
+            const isOpen = UI.expandedPendingId === p.id;
+            const dayTag = p.date === kstTomorrow ? '내일' : isToday ? '오늘' : p.date.slice(5);
+            const borderCol = isCheckinDue ? 'var(--amber)' : isFuture ? 'var(--sky)' : 'var(--accent)';
+            const pred = p.aiPrediction || {};
+
+            return `<div class="card" style="border-left:3px solid ${borderCol}">
+              <div class="card-header" style="margin-bottom:8px">
+                <div>
+                  <h2 class="card-title">${ic(isCheckinDue ? 'bell' : 'spark', 17)} ${
+                    isCheckinDue
+                      ? `${dayTag} 운동 다녀오셨나요? (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
+                      : `${isFuture ? `예정된 ${dayTag} 운동 전략` : '오늘 운동 전략'} (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
+                  }</h2>
+                  <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}${pred.predictedWeight ? ` · ${esc(pred.predictedWeight)}` : ''}</p>
+                </div>
+                <span class="pill ${isCheckinDue ? 'amber' : isFuture ? 'sky' : 'accent'} num">${
+                  isCheckinDue ? `${esc(pushTime)} 체크인` : isFuture ? '예정됨' : '오늘 예정'
+                }</span>
+              </div>
+
+              ${isOpen ? `<div class="hairline-list text-sm mb-3" style="color:var(--fg2)">
+                ${pred.predictedWeight ? `<div class="row-item"><strong style="color:var(--accent)">추천 무게</strong> · <span style="color:var(--fg)">${esc(pred.predictedWeight)}</span></div>` : ''}
+                ${pred.predictedResult ? `<div class="row-item"><strong style="color:var(--sky)">예상 결과</strong> · ${esc(pred.predictedResult)}</div>` : ''}
+                ${pred.pacingPlan ? `<div class="row-item"><strong style="color:var(--fg)">페이스 전략</strong> · ${esc(pred.pacingPlan)}</div>` : ''}
+                ${pred.injuryNote ? `<div class="row-item"><strong style="color:var(--amber)">부상 주의</strong> · ${esc(pred.injuryNote)}</div>` : ''}
+              </div>` : ''}
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm" onclick="UI.expandedPendingId=UI.expandedPendingId==='${p.id}'?null:'${p.id}';render()">${ic(isOpen ? 'chevronUp' : 'chevronDown', 14)} ${isOpen ? '전략 접기' : '추천 전략 보기'}</button>
+                ${!isFuture ? `<button type="button" class="btn btn-primary btn-sm" onclick="openPendingToPost('${p.id}')">${ic('check', 14)} 운동 완료 · 결과 입력</button>` : ''}
+                <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
+              </div>
+            </div>`;
+          }).join('')
         : '';
 
       const selectablePool = catalog.slice(0, 8);
@@ -1759,13 +1797,19 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     }
 
     function renderCoach() {
+      const kstToday = getKstToday();
+      const kstTomorrow = addDaysDate(kstToday, 1);
+      const shownPre = UI.lastPreResult || (STATE.pendingCheckins[0]
+        ? { providerUsed: STATE.pendingCheckins[0].providerUsed || '저장된 운동 전 전략', pending: STATE.pendingCheckins[0] }
+        : null);
+
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">AI 코칭 & 기록</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">운동 전 링코 스샷으로 무게·예상 받고, 운동 후 편하게 한 줄 남겨보세요</p>
+            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘·내일 링코 스샷으로 무게·예상 받고, 운동 후 편하게 한 줄 남겨보세요</p>
           </div>
-          <span class="pill muted mono">${STATE.settings.aiProvider==='local'?'로컬 스마트 코치':STATE.settings.aiProvider.toUpperCase()}</span>
+          <span class="pill muted num">${STATE.settings.aiProvider==='local'?'로컬 스마트 코치':STATE.settings.aiProvider.toUpperCase()}</span>
         </div>
 
         <div class="fold-grid">
@@ -1784,15 +1828,22 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
             ${UI.coachImgs.length ? `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${UI.coachImgs.map((s,i)=>`<div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:9/14;background:var(--s3)"><img src="${s}" style="width:100%;height:100%;object-fit:cover"/><button onclick="UI.coachImgs.splice(${i},1);render()" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:99px;border:0;background:rgba(0,0,0,.78);color:#fff;display:grid;place-items:center;cursor:pointer">${ic('x', 12)}</button></div>`).join('')}</div>` : ''}
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="space-y-2.5">
               <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">운동 날짜</div>
-                <input type="date" class="inp mono" value="${esc(UI.coachDate)}" onchange="UI.coachDate=this.value" />
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="text-xs font-semibold" style="color:var(--fg2)">운동 날짜</div>
+                  <div class="flex gap-1.5">
+                    <button type="button" class="chip ${UI.coachDate===kstToday?'active':''}" style="padding:4px 10px;font-size:12px" onclick="UI.coachDate='${kstToday}';render()">오늘 (${kstToday.slice(5)})</button>
+                    <button type="button" class="chip ${UI.coachDate===kstTomorrow?'active':''}" style="padding:4px 10px;font-size:12px" onclick="UI.coachDate='${kstTomorrow}';render()">내일 (${kstTomorrow.slice(5)})</button>
+                  </div>
+                </div>
+                <input type="date" class="inp num" value="${esc(UI.coachDate)}" onchange="UI.coachDate=this.value;render()" />
               </div>
+
               <div>
                 <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">수업 시간대</div>
-                <div class="flex flex-wrap gap-1">
-                  ${['오전 07:40','저녁 19:40','미지정'].map(t=>`<button class="chip ${UI.coachTime===t?'active':''}" style="padding:5px 8px;font-size:11.5px" onclick="UI.coachTime='${t}';render()">${t}</button>`).join('')}
+                <div class="flex flex-wrap gap-1.5">
+                  ${['오전 07:40','저녁 19:40','미지정'].map(t=>`<button type="button" class="chip ${UI.coachTime===t?'active':''}" onclick="UI.coachTime='${t}';render()">${t}</button>`).join('')}
                 </div>
               </div>
             </div>
@@ -1800,16 +1851,16 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div>
               <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">수업 구분</div>
               <div class="flex flex-wrap gap-1.5">
-                ${['크로스핏','하이록스','개인 러닝','측정'].map(c=>`<button class="chip ${UI.coachCat===c?'active':''}" onclick="UI.coachCat='${c}';render()">${c}</button>`).join('')}
+                ${['크로스핏','하이록스','개인 러닝','측정'].map(c=>`<button type="button" class="chip ${UI.coachCat===c?'active':''}" onclick="UI.coachCat='${c}';render()">${c}</button>`).join('')}
               </div>
             </div>
 
             ${UI.coachMode === 'pre' ? `
               <div>
-                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">오늘 운동 내용 / 궁금한 점</div>
-                <textarea class="inp" rows="3" placeholder="스샷만 올려도 되고, 무게나 페이스 궁금한 점을 적어도 됩니다." oninput="UI.coachRx=this.value">${esc(UI.coachRx)}</textarea>
+                <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">운동 내용 / 궁금한 점</div>
+                <textarea class="inp" rows="3" placeholder="스샷만 올려도 되고, 무게나 페이스 궁금한 점을 편하게 적어보세요." oninput="UI.coachRx=this.value">${esc(UI.coachRx)}</textarea>
               </div>
-              <button class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPreWod()">${ic('spark', 15)} ${UI.loadingAI?'분석 중...':'무게 추천 & AI 예상 받기'}</button>
+              <button type="button" class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPreWod()">${ic('spark', 15)} ${UI.loadingAI?'분석 중...':'무게 추천 & AI 예상 받기'}</button>
             ` : `
               <div>
                 <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">운동 처방 (선택)</div>
@@ -1819,64 +1870,67 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 <div class="text-xs font-semibold mb-1.5" style="color:var(--fg2)">어떻게 운동했나요?</div>
                 <textarea class="inp" rows="3" placeholder="예: a는 30 35 35 35 35로 했고 b는 싱글언더 400개 스내치 30kg 15개 함. 후반에 숨이 엄청 찼어" oninput="UI.coachNote=this.value">${esc(UI.coachNote)}</textarea>
                 <div class="flex flex-wrap gap-1.5 mt-2">
-                  ${['불확실','제한시간 종료','초반 너무 빠름','숨 엄청 찼음'].map(tag=>`<button class="chip" onclick="UI.coachNote=(UI.coachNote?UI.coachNote+' · ':'')+'${tag}';render()">+ ${tag}</button>`).join('')}
+                  ${['불확실','제한시간 종료','초반 너무 빠름','숨 엄청 찼음'].map(tag=>`<button type="button" class="chip" onclick="UI.coachNote=(UI.coachNote?UI.coachNote+' · ':'')+'${tag}';render()">+ ${tag}</button>`).join('')}
                 </div>
               </div>
-              <button class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPostWod()">${ic('check', 15)} ${UI.loadingAI?'저장 중...':'기록 저장 & 예상 비교 분석'}</button>
+              <button type="button" class="btn btn-primary w-full" ${UI.loadingAI?'disabled':''} onclick="runPostWod()">${ic('check', 15)} ${UI.loadingAI?'저장 중...':'기록 저장 & 예상 비교 분석'}</button>
             `}
           </div>
 
           <div class="space-y-4">
-            ${UI.lastPreResult ? `
+            ${shownPre ? `
               <div class="card">
                 <div class="card-header">
                   <div>
-                    <h2 class="card-title">${ic('spark', 16)} 운동 전 전략 & AI 예상</h2>
-                    <p class="card-sub">${esc(UI.lastPreResult.pending.date)} · ${esc(UI.lastPreResult.providerUsed)}</p>
+                    <h2 class="card-title">${ic('spark', 18)} ${shownPre.pending.date > kstToday ? '예정된 내일 운동 전략' : '운동 전 전략 & AI 예상'}</h2>
+                    <p class="card-sub">${esc(shownPre.pending.date)} (${esc(shownPre.pending.dayOfWeek || dowKr(shownPre.pending.date))}) · ${esc(shownPre.providerUsed)}</p>
                   </div>
-                  <span class="pill amber">20시 체크인 예약</span>
+                  <span class="pill ${shownPre.pending.date > kstToday ? 'sky' : 'amber'}">${shownPre.pending.date > kstToday ? '예정됨' : `${esc(STATE.settings.pushTime||'20:00')} 체크인`}</span>
                 </div>
-                <div class="hairline-list text-xs" style="line-height:1.6">
+                <div class="hairline-list text-sm" style="line-height:1.6">
                   <div class="row-item">
-                    <div class="font-bold mb-1" style="color:var(--accent)">추천 무게 · 난이도</div>
-                    <div class="text-sm font-bold">${esc(UI.lastPreResult.pending.aiPrediction.predictedWeight)}</div>
-                    <div class="mt-1" style="color:var(--muted)">${esc(UI.lastPreResult.pending.aiPrediction.historicalBasis)}</div>
+                    <div class="text-xs font-bold mb-1" style="color:var(--accent)">추천 무게 · 난이도</div>
+                    <div class="font-bold">${esc(shownPre.pending.aiPrediction.predictedWeight)}</div>
+                    <div class="text-xs mt-1" style="color:var(--muted)">${esc(shownPre.pending.aiPrediction.historicalBasis)}</div>
                   </div>
                   <div class="row-item">
-                    <div class="font-bold mb-1" style="color:var(--sky)">AI의 오늘 예상 결과</div>
-                    <div>${esc(UI.lastPreResult.pending.aiPrediction.predictedResult)}</div>
+                    <div class="text-xs font-bold mb-1" style="color:var(--sky)">AI 예상 결과</div>
+                    <div>${esc(shownPre.pending.aiPrediction.predictedResult)}</div>
                   </div>
                   <div class="row-item">
-                    <div class="font-bold mb-1" style="color:var(--fg2)">페이스 전략</div>
-                    <div style="color:var(--fg2)">${esc(UI.lastPreResult.pending.aiPrediction.pacingPlan)}</div>
+                    <div class="text-xs font-bold mb-1" style="color:var(--fg2)">페이스 전략</div>
+                    <div style="color:var(--fg2)">${esc(shownPre.pending.aiPrediction.pacingPlan)}</div>
                   </div>
                   <div class="row-item" style="color:var(--amber)">
-                    <strong>부상 주의:</strong> ${esc(UI.lastPreResult.pending.aiPrediction.injuryNote)}
+                    <strong>부상 주의:</strong> ${esc(shownPre.pending.aiPrediction.injuryNote)}
                   </div>
                 </div>
-                <button class="btn btn-sm mt-3" onclick="UI.coachMode='post';render()">운동 끝났어요 → 결과 적기</button>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openPendingToPost('${shownPre.pending.id}')">운동 끝났어요 → 결과 적기</button>
+                  <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="UI.lastPreResult=null;discardPending('${shownPre.pending.id}')">삭제</button>
+                </div>
               </div>` : ''}
 
             ${UI.lastPostResult ? `
               <div class="card">
                 <div class="card-header">
-                  <h2 class="card-title">${ic('check', 16)} 운동 후 분석 & 보정 완료</h2>
+                  <h2 class="card-title">${ic('check', 18)} 운동 후 분석 & 보정 완료</h2>
                   <span class="pill accent">${UI.lastPostResult.count}건 저장</span>
                 </div>
-                <div class="hairline-list text-xs" style="line-height:1.65">
+                <div class="hairline-list text-sm" style="line-height:1.65">
                   <div class="row-item"><strong style="color:var(--accent)">핵심 요약:</strong> ${esc(UI.lastPostResult.review.summary)}</div>
                   <div class="row-item"><strong style="color:var(--amber)">예상 vs 실제 원인:</strong> <span style="color:var(--fg2)">${esc(UI.lastPostResult.review.gapAnalysis)}</span></div>
                   <div class="row-item"><strong style="color:var(--sky)">다음 운동 팁:</strong> ${esc(UI.lastPostResult.review.nextTip)}</div>
                 </div>
               </div>` : ''}
 
-            ${!UI.lastPreResult && !UI.lastPostResult ? `
+            ${!shownPre && !UI.lastPostResult ? `
               <div class="card">
-                <h2 class="card-title mb-2">${ic('book', 16)} 빠른 기록 가이드</h2>
-                <div class="hairline-list text-xs" style="color:var(--fg2);line-height:1.65">
-                  <div class="row-item"><strong style="color:var(--fg)">1. 운동 전:</strong> 링코 스샷을 올리면 기존 기록과 오전/휴식 컨디션에 맞춰 무게와 예상 결과를 먼저 알려줍니다.</div>
-                  <div class="row-item"><strong style="color:var(--fg)">2. 운동 후:</strong> 끝난 뒤 짧게 한 줄 적으면 성장 그래프와 클로드 시트 메모리에 자동 저장되고, 예상과 달랐던 이유를 학습합니다.</div>
-                  <div class="row-item"><strong style="color:var(--fg)">3. 못 간 날:</strong> 홈 체크인에서 [안 갔어요]를 누르면 불참 기록을 남기지 않고 깔끔하게 지워집니다.</div>
+                <h2 class="card-title mb-2">${ic('book', 18)} 빠른 기록 가이드</h2>
+                <div class="hairline-list text-sm" style="color:var(--fg2);line-height:1.65">
+                  <div class="row-item"><strong style="color:var(--fg)">1. 오늘·내일 미리 올리기:</strong> 날짜에서 [오늘] 또는 [내일]을 누르고 링코 스샷·질문을 올리면 추천 무게와 페이스 전략이 홈과 여기에 자동 저장됩니다.</div>
+                  <div class="row-item"><strong style="color:var(--fg)">2. 운동 후 기록:</strong> 당일 20시 이후 홈에 체크인 카드가 뜨며, 한 줄만 적으면 그래프와 아카이브에 자동 반영됩니다.</div>
+                  <div class="row-item"><strong style="color:var(--fg)">3. 못 간 날:</strong> [안 갔어요]를 누르면 불참 기록 없이 깔끔하게 삭제됩니다.</div>
                 </div>
               </div>` : ''}
           </div>
@@ -2650,14 +2704,19 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       else if (dx > 0 && idx > 0) setTab(TAB_ORDER[idx - 1]);
     }, { passive: true });
 
-    // Fold 8 fold/unfold resize clamp so cover screen never stays stuck in 2-col layout
+    // Fold 8 fold/unfold resize clamp (horizontal width change ONLY — never interrupts mobile soft keyboard!)
     let resizeTid = null;
+    let lastViewportW = window.innerWidth;
     const onViewportChange = () => {
+      const w = window.innerWidth;
+      if (Math.abs(w - lastViewportW) < 40) return;
+      lastViewportW = w;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
       clearTimeout(resizeTid);
       resizeTid = setTimeout(() => { window.scrollTo(0, window.scrollY); render(); }, 180);
     };
     window.addEventListener('resize', onViewportChange);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportChange);
 
     // Service Worker registration on HTTPS + Android Share Target image receiver
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
