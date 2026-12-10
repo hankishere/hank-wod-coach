@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>WOD COACH · 행크 크로스핏·하이록스 AI 코치</title>
+  <title>WOD COACH · 크로스핏 기록 코치</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -386,51 +386,65 @@
       }));
     }
 
+    // Profile (name, goals, plan) lives in the user's own Google Sheet ("프로필" tab: 항목 / 값). Nothing personal is kept in this file.
+    function emptyProfile() {
+      return {
+        name: '', intro: '', body: '', startDate: '', boxSchedule: '',
+        weeklyGoal: { total: 3, note: '' },
+        strengths: [], weaknesses: [], coachingRules: [],
+        plan: { title: '', goalTitle: '', habits: [], retestGoals: [], aux: [] },
+        calibrations: [], radar: null
+      };
+    }
+    function normalizeProfile(p) {
+      p = p && typeof p === 'object' ? p : {};
+      const arr = v => Array.isArray(v) ? v : [];
+      const str = v => (v == null ? '' : String(v));
+      const plan = p.plan && typeof p.plan === 'object' ? p.plan : {};
+      const wg = p.weeklyGoal && typeof p.weeklyGoal === 'object' ? p.weeklyGoal : {};
+      const rd = p.radar && typeof p.radar === 'object' ? p.radar : null;
+      return {
+        name: str(p.name), intro: str(p.intro), body: str(p.body), startDate: str(p.startDate), boxSchedule: str(p.boxSchedule),
+        weeklyGoal: { total: Number(wg.total) > 0 ? Math.round(Number(wg.total)) : 3, note: str(wg.note) },
+        strengths: arr(p.strengths), weaknesses: arr(p.weaknesses), coachingRules: arr(p.coachingRules),
+        plan: {
+          title: str(plan.title), goalTitle: str(plan.goalTitle), habits: arr(plan.habits),
+          retestGoals: arr(plan.retestGoals).filter(g => g && g.label), aux: arr(plan.aux).map(str).filter(Boolean)
+        },
+        calibrations: arr(p.calibrations).filter(c => c && c.insight),
+        radar: rd && rd.snatch > 0 && rd.clean > 0 && rd.rowing > 0 && rd.pullup > 0 ? rd : null
+      };
+    }
+    function profileFromRows(rows) {
+      const kv = {};
+      rows.forEach(r => { const k = String(r['항목'] || '').replace(/\s+/g, ''); if (k) kv[k] = r['값'] || ''; });
+      const lines = k => String(kv[k] || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const cells = l => l.split('|').map(x => x.trim());
+      const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+      // 목표: 이름 | 종목(group/series) | 시작 | 목표 | 단위 | 현재 | 메모
+      const goals = lines('목표').map((l, i) => {
+        const c = cells(l);
+        return { id: 's' + i, label: c[0] || '', metric: c[1] || '', baseline: num(c[2]), target: num(c[3]), unit: c[4] || '', current: num(c[5] ? c[5] : c[2]), note: c[6] || '' };
+      });
+      // 밸런스목표: 스내치 | 40 (스내치, 클린, 로잉, 로잉시작, 턱걸이)
+      const rk = { '스내치': 'snatch', '클린': 'clean', '로잉': 'rowing', '로잉시작': 'rowingBase', '턱걸이': 'pullup' };
+      const radar = {};
+      lines('밸런스목표').forEach(l => { const c = cells(l); const k = rk[(c[0] || '').replace(/\s+/g, '')]; if (k) radar[k] = num(c[1]); });
+      return normalizeProfile({
+        name: kv['이름'], intro: kv['소개'], body: kv['신체'], startDate: kv['시작일'], boxSchedule: kv['박스일정'],
+        weeklyGoal: { total: num(kv['주간목표']), note: kv['주간목표설명'] },
+        strengths: lines('강점'), weaknesses: lines('약점'), coachingRules: lines('코칭규칙'),
+        plan: { title: kv['플랜제목'], goalTitle: kv['목표제목'], habits: lines('습관'), retestGoals: goals, aux: lines('보조훈련') },
+        calibrations: lines('보정').map((l, i) => { const c = cells(l); return c.length > 1 ? { id: 'c' + i, date: c[0], insight: c.slice(1).join(' | ') } : { id: 'c' + i, date: '', insight: c[0] }; }),
+        radar
+      });
+    }
+    const startTag = () => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(STATE.profile.startDate || ''); return m ? `${+m[1]}/${+m[2]} 시작` : ''; };
+    const exportStart = () => STATE.profile.startDate || (STATE.workouts.map(w => w.date).sort()[0]) || getKstToday();
+
     function createInitialState() {
       return {
-        profile: {
-          name: '행크', birthYear: 1994, gender: '남성', heightCm: 184, weightKg: 78,
-          startDate: '2026-06-29', boxSchedule: '월·수·금 크로스핏 / 화·목 하이록스',
-          weeklyGoal: { total: 3, crossfit: 2, hyrox: 1, maxRestDays: 3 },
-          strengths: [
-            '로잉 지구력이 꾸준히 상승 중 (4분 932m → 957m → 1000m)',
-            '머신 운동에서는 마지막 세트까지 초반 힘의 83~93%를 유지'
-          ],
-          weaknesses: [
-            '버피 같은 맨몸 고반복 운동에서 첫 세트 이후 체력이 빠르게 떨어짐',
-            '초반에 너무 세게 시작해 3세트 부근에서 숨이 급격히 차는 패턴',
-            '연속 이틀 출석·4일 이상 공백·오전 07:40 수업 때 후반 출력 저하'
-          ],
-          coachingRules: [
-            '1. 기존 누적 기록을 먼저 확인하고 이어서 코칭',
-            '2. 직전 운동·휴식 일수·오전/저녁 시간대를 반드시 반영',
-            '3. 무게 추천은 반드시 근거 날짜·기록과 함께 제시',
-            '4. 오전(07:40) 수업은 숨차는 본 운동 -5kg(근력 파트 -2.5kg), 로잉 1~2cal 낮춰 시작',
-            '5. 제한 시간(타임캡)이 있으면 시간 안에 끝내는 무게로 우선 조절',
-            '6. 전문 용어는 중학교 3학년도 바로 이해할 쉬운 한국어로 풀어서 설명'
-          ],
-          plan: {
-            title: '12/1 ~ 1/11 6주 성장 플랜',
-            habits: [
-              '주 3회 출석 (크로스핏 2 + 하이록스 1), 쉬는 날 3일 넘기지 않기',
-              '바벨 2주마다 +2.5kg씩 천천히 증량 (클린 35→40 / 스내치 25→30+ / 프레스 30→32.5)',
-              '크로스핏 수업 전 맨몸 턱걸이 최대 × 3세트',
-              '주 1회 수업 후 5분간 1분마다 버피 6개 (호흡 유지 연습)',
-              '첫 라운드를 마지막 라운드 속도로 천천히 시작하기'
-            ],
-            retestGoals: [
-              { id: 'g1', label: '4분 로잉', current: 1000, target: 1020, baseline: 932, unit: 'm', note: '11/10 이미 1000m 달성 · 1020m 안정화 목표' },
-              { id: 'g2', label: '맨몸 턱걸이 (풀업)', current: 5, target: 8, baseline: 0, unit: '회', note: '9/26 3개 → 11/10 5개 → 1월 목표 8개' },
-              { id: 'g3', label: '파워클린 최고 무게', current: 45, target: 50, baseline: 35, unit: 'kg', note: '8/12 45kg 성공 → 1월 목표 50kg' },
-              { id: 'g4', label: '버피 후반 체력 유지율', current: 58, target: 70, baseline: 0, unit: '%', note: '9/16 0% → 11/19 58% → 목표 70% 이상' }
-            ]
-          },
-          calibrations: [
-            { id: 'c1', date: '2026-11-24', insight: '로잉 머신은 끝까지 93% 힘을 유지하지만 직후 버피는 52%로 떨어짐 → 첫 세트 로잉을 약간 아껴 타기.' },
-            { id: 'c2', date: '2026-11-30', insight: '오전 07:40 수업 + 5일 쉰 뒤에는 로잉이 10→6cal로 급감 → 오전 첫 세트는 8cal로 낮춰 시작.' },
-            { id: 'c3', date: '2026-12-02', insight: '오전 수업이라도 횟수가 적은 근력 운동(3개 스내치)은 35kg 신기록 달성 → 근력 파트는 -2.5kg만 보정.' }
-          ]
-        },
+        profile: emptyProfile(),
         settings: {
           theme: 'dark',
           fontScale: 'normal',
@@ -492,6 +506,7 @@
           parsed.nudgedPending = Array.isArray(parsed.nudgedPending) ? parsed.nudgedPending : [];
           parsed.lastSyncAt = parsed.lastSyncAt || '';
           parsed.reports = parsed.reports && typeof parsed.reports === 'object' ? parsed.reports : {};
+          parsed.profile = normalizeProfile(parsed.profile);
           return parsed;
         }
       } catch (e) {}
@@ -563,11 +578,10 @@
         const v = done.flatMap(w => (w.metrics||[]).filter(m => m.group === g && m.series === s).map(m => m.value));
         return v.length ? Math.max(...v) : fb;
       };
+      const legacy = { g1: 'rowing/dist_4min', g2: 'gymnastics/strict_pullup', g3: 'clean/barbell', g4: 'gymnastics/retention_burpee' };
       STATE.profile.plan.retestGoals.forEach(g => {
-        if (g.id === 'g1') g.current = maxM('rowing', 'dist_4min', g.current);
-        if (g.id === 'g2') g.current = maxM('gymnastics', 'strict_pullup', g.current);
-        if (g.id === 'g3') g.current = maxM('clean', 'barbell', g.current);
-        if (g.id === 'g4') g.current = maxM('gymnastics', 'retention_burpee', g.current);
+        const [grp, ser] = String(g.metric || legacy[g.id] || '').split('/').map(x => x.trim());
+        if (grp && ser) g.current = maxM(grp, ser, g.current);
       });
     }
 
@@ -818,7 +832,7 @@
         {
           key:'attendance', label:'월간 출석 횟수', short:'월간 출석', group:'습관', unit:'회', color:'#10d990', target:12, stages:[6, 10, 12],
           unitDesc:'한 달 운동 횟수 (회)',
-          desc:'한 달 동안 크로스핏·하이록스 수업에 실제로 출석한 날의 수예요. 주 3회 기준 한 달 12회가 목표입니다.',
+          desc:'한 달 동안 크로스핏·하이록스 수업에 실제로 출석한 날의 수예요. 주 3회라면 한 달 12회가 기준입니다.',
           pts: monthlyAttendancePts()
         }
       ];
@@ -977,14 +991,17 @@
 
     // 5-Axis CrossFit Balance Radar Chart (Snatch, Clean, Pull-up/Press, Rowing Engine, Endurance Retention)
     function renderRadarChart() {
+      const T = STATE.profile.radar;
+      if (!T) return '';
+      const rowBase = T.rowingBase > 0 && T.rowingBase < T.rowing ? T.rowingBase : 0;
       const cat = getMetricCatalog();
       const getLatest = k => { const m = cat.find(x=>x.key===k); return m?.pts.length ? Math.max(...m.pts.map(p=>p.value)) : 0; };
       const axes = [
-        { label: '스내치', score: Math.min(100, Math.round((getLatest('snatch') / 40) * 100)), sub: `${getLatest('snatch')}kg` },
-        { label: '클린', score: Math.min(100, Math.round((getLatest('clean') / 50) * 100)), sub: `${getLatest('clean')}kg` },
-        { label: '로잉 엔진', score: Math.min(100, Math.round(((getLatest('rowing') - 800) / 220) * 100)), sub: `${getLatest('rowing')}m` },
+        { label: '스내치', score: Math.min(100, Math.round((getLatest('snatch') / T.snatch) * 100)), sub: `${getLatest('snatch')}kg` },
+        { label: '클린', score: Math.min(100, Math.round((getLatest('clean') / T.clean) * 100)), sub: `${getLatest('clean')}kg` },
+        { label: '로잉 엔진', score: Math.min(100, Math.max(0, Math.round(((getLatest('rowing') - rowBase) / (T.rowing - rowBase)) * 100))), sub: `${getLatest('rowing')}m` },
         { label: '후반 유지력', score: Math.min(100, Math.max(20, getLatest('burpee_ret'))), sub: `${getLatest('burpee_ret')}%` },
-        { label: '상체·턱걸이', score: Math.min(100, Math.round((getLatest('pullup') / 8) * 100)), sub: `${getLatest('pullup')}회` }
+        { label: '상체·턱걸이', score: Math.min(100, Math.round((getLatest('pullup') / T.pullup) * 100)), sub: `${getLatest('pullup')}회` }
       ];
       const cx = 135, cy = 112, R = 74;
       const pt = (idx, ratio) => {
@@ -1000,7 +1017,7 @@
               <h2 class="card-title">${ic('target', 16)} 5대 운동 능력 밸런스</h2>
               <button class="info-btn" onclick="openInfo('radar')" aria-label="5대 운동 능력 설명">${ic('info', 15)}</button>
             </div>
-            <p class="card-sub">내 강점(로잉·스내치)과 키워야 할 영역(버피 후반 유지력)을 한눈에</p>
+            <p class="card-sub">내 강점과 키워야 할 영역을 한눈에</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -1097,19 +1114,21 @@
       syncBusy = true; lastSyncTry = Date.now();
       if (manual) { UI.syncState = { busy: true, msg: '시트에서 불러오는 중...' }; render(); }
       try {
-        const [recs, plans, reps] = await Promise.all([fetchSheetTab(id, '기록', '운동내용'), fetchSheetTab(id, '예정', '운동요약'), fetchSheetTab(id, '리포트', '한줄진단', true).catch(() => null)]);
+        const [recs, plans, reps, prof] = await Promise.all([fetchSheetTab(id, '기록', '운동내용'), fetchSheetTab(id, '예정', '운동요약'), fetchSheetTab(id, '리포트', '한줄진단', true).catch(() => null), fetchSheetTab(id, '프로필', '값', true).catch(() => null)]);
         if (reps) {
           const out = {};
           reps.forEach(r => { if (['주간', '월간', '3개월'].includes(r.id)) out[r.id] = { period: r['기간'] || '', writtenAt: r['작성시각'] || '', headline: r['한줄진단'] || '', numbers: r['숫자요약'] || '', good: r['잘한점'] || '', improve: r['보완점'] || '', goals: r['다음목표'] || '', injury: r['부상예방'] || '', mind: r['마음관리'] || '', refs: r['근거'] || '' }; });
           STATE.reports = out;
         }
-        if (!recs.length) throw new Error('시트의 "기록" 탭이 비어 있어요. 기존 화면을 그대로 둘게요.');
+        if (prof && prof.some(r => r['항목'])) STATE.profile = profileFromRows(prof);
+        if (!recs.length) { syncGoals(); saveState(); throw new Error('시트의 "기록" 탭이 비어 있어요. 첫 기록을 남기면 여기에 보여요.'); }
         STATE.workouts = recs.map(rowToWorkout).sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
         const all = plans.map(rowToPending);
         const ids = new Set(all.map(x => x.id));
         STATE.dismissedPending = (STATE.dismissedPending || []).filter(x => ids.has(x));
         STATE.nudgedPending = (STATE.nudgedPending || []).filter(x => ids.has(x));
         STATE.pendingCheckins = all.filter(x => !STATE.dismissedPending.includes(x.id) && pendingPhase(x) !== 'expired');
+        syncGoals();
         STATE.lastSyncAt = `${getKstToday()} ${getKstTimeHHMM()}`;
         if (!STATE.workouts.some(w => w.id === UI.archiveSelectedId)) UI.archiveSelectedId = STATE.workouts[STATE.workouts.length - 1].id;
         saveState();
@@ -1144,21 +1163,21 @@
             pr = best('press','strict_press'), rdl = best('deadlift','rdl'),
             r5 = best('running','run_5k',true), br = best('gymnastics','retention_burpee');
 
-      return `${STATE.profile.name} 운동 소개 · 기록 방식 · 코칭 방식
-(${latest} 기준, 세션별 상세 기록은 운동기록_2026-06-29_${latest}.xls 참고)
+      return `${STATE.profile.name || '내'} 운동 소개 · 기록 방식 · 코칭 방식
+(${latest} 기준, 세션별 상세 기록은 운동기록_${exportStart()}_${latest}.xls 참고)
 
 ■ 기본 정보
-- 1994년생 남성, 184cm, 78kg
-- 2026-06-29 크로스핏 첫 출석. ${latest}까지 박스 출석 ${box}회 + 개인 러닝 ${run}회 (총 ${byDate.size}회)
+- ${STATE.profile.body || '(신체 정보 없음)'}
+- ${exportStart()} 첫 출석. ${latest}까지 박스 출석 ${box}회 + 개인 러닝 ${run}회 (총 ${byDate.size}회)
 - 다니는 박스: ${STATE.profile.boxSchedule}
 - 최근 출석 리듬: 최근 7일 ${r.acute7}회 / 최근 4주 주평균 ${r.chronic}회
 
 ■ 기준 기록 (최신 자동 갱신)
-- 맨몸 턱걸이(풀업): 최고 ${pu ? `${pu.v}개 (${pu.d})` : '5개'}
-- 로잉 4분 최고: ${r4 ? `${r4.v}m (${r4.d})` : '1000m'}
-- 바벨: 파워클린 ${cl?`${cl.v}kg(${cl.d})`:'45kg'}, 파워스내치 ${sn?`${sn.v}kg(${sn.d})`:'35kg'}, 스트릭트 프레스 ${pr?`${pr.v}kg(${pr.d})`:'30kg'}, RDL ${rdl?`${rdl.v}kg(${rdl.d})`:'43kg'}
-- 러닝 5km 최고: ${r5 ? `${fmtVal(r5.v,'분')} (${r5.d})` : '29:00'}
-- 버피 후반 체력 유지율: 최고 ${br ? `${br.v}% (${br.d})` : '58%'}
+- 맨몸 턱걸이(풀업): 최고 ${pu ? `${pu.v}개 (${pu.d})` : '기록 없음'}
+- 로잉 4분 최고: ${r4 ? `${r4.v}m (${r4.d})` : '기록 없음'}
+- 바벨: 파워클린 ${cl?`${cl.v}kg(${cl.d})`:'기록 없음'}, 파워스내치 ${sn?`${sn.v}kg(${sn.d})`:'기록 없음'}, 스트릭트 프레스 ${pr?`${pr.v}kg(${pr.d})`:'기록 없음'}, RDL ${rdl?`${rdl.v}kg(${rdl.d})`:'기록 없음'}
+- 러닝 5km 최고: ${r5 ? `${fmtVal(r5.v,'분')} (${r5.d})` : '기록 없음'}
+- 버피 후반 체력 유지율: 최고 ${br ? `${br.v}% (${br.d})` : '기록 없음'}
 
 ■ 강점 / 약점
 ${STATE.profile.strengths.map(s => '- 강점: ' + s).join('\n')}
@@ -1174,7 +1193,7 @@ ${STATE.profile.calibrations.map(c => `- (${c.date}) ${c.insight}`).join('\n')}
 
 ■ 현재 계획 (${STATE.profile.plan.title})
 ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
-- 1월 재측정 목표: ${STATE.profile.plan.retestGoals.map(g => `${g.label} ${g.current}/${g.target}${g.unit}`).join(' · ')}`;
+- ${STATE.profile.plan.goalTitle || '목표'}: ${STATE.profile.plan.retestGoals.map(g => `${g.label} ${g.current}/${g.target}${g.unit}`).join(' · ')}`;
     }
 
     function downloadBlob(content, filename) {
@@ -1197,10 +1216,10 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       ];
       const sumRows = [
         ['항목','내용','비고'],
-        ['이름 / 신체','행크 (1994년생 남성, 184cm, 78kg)','시작일 2026-06-29'],
+        ['이름 / 신체', `${STATE.profile.name}${STATE.profile.body ? ` (${STATE.profile.body})` : ''}`, `시작일 ${exportStart()}`],
         ['업데이트 기준일', latest, `총 ${sorted.length}건`],
         ['','',''],
-        ['[1월 재측정 목표]','현재 / 목표','메모'],
+        [`[${STATE.profile.plan.goalTitle || '목표'}]`,'현재 / 목표','메모'],
         ...STATE.profile.plan.retestGoals.map(g => [g.label, `${g.current}${g.unit} / ${g.target}${g.unit}`, g.note]),
         ['','',''],
         ['[예상 vs 실제 학습 보정]','날짜','내용'],
@@ -1212,8 +1231,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
   <Worksheet ss:Name="운동기록"><Table>${mainRows.map(rowXml).join('')}</Table></Worksheet>
   <Worksheet ss:Name="기준기록·보정"><Table>${sumRows.map(rowXml).join('')}</Table></Worksheet>
 </Workbook>`;
-      downloadBlob(xml, `운동기록_2026-06-29_${latest}.xls`);
-      showToast(`운동기록_2026-06-29_${latest}.xls 생성 완료!`);
+      downloadBlob(xml, `운동기록_${exportStart()}_${latest}.xls`);
+      showToast(`운동기록_${exportStart()}_${latest}.xls 생성 완료!`);
     }
 
     function exportCSV() {
@@ -1222,14 +1241,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
       const head = ['날짜','요일','수업 시간','구분','파트','와드 형식·처방','수행 (스케일·무게)','결과','메모','첫 세트','마지막 세트','유지율(%)'];
       const lines = [head.map(q).join(','), ...sorted.map(w => [w.date,w.dayOfWeek,w.classTime,w.category,w.part,w.prescription,w.execution,w.result,w.memo,w.firstSet,w.lastSet,w.retentionPct??''].map(q).join(','))];
-      downloadBlob('\uFEFF' + lines.join('\r\n'), `운동기록_2026-06-29_${latest}.csv`);
+      downloadBlob('\uFEFF' + lines.join('\r\n'), `운동기록_${exportStart()}_${latest}.csv`);
       showToast('CSV 파일 저장 완료!');
     }
 
     async function copyClaudeDoc() {
       const txt = buildClaudeDocText();
       try { await navigator.clipboard.writeText(txt); showToast('클로드용 최신 소개·규칙 문서를 복사했어요!'); }
-      catch { downloadBlob(txt, '행크_운동소개_코칭방식.txt'); showToast('소개 문서를 저장했어요!'); }
+      catch { downloadBlob(txt, `${STATE.profile.name || 'WOD'}_운동소개_코칭방식.txt`); showToast('소개 문서를 저장했어요!'); }
     }
 
     // =========================================================================
@@ -1307,7 +1326,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">행크님의 오늘 컨디션</h1>
+            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">${STATE.profile.name ? esc(STATE.profile.name) + '님의 ' : ''}오늘 컨디션</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘 ${r.todayStr} (${dowKr(r.todayStr)}) · 누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.daysSinceLabel}</p>
           </div>
           <button class="btn btn-sm" onclick="syncFromSheet(true)">${ic('download', 15)} 새로 불러오기</button>
@@ -1376,14 +1395,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                     <h2 class="card-title">${ic('pulse', 18)} 이번 주 출석 리듬</h2>
                     <button class="info-btn" onclick="openInfo('rhythm')" aria-label="출석 리듬 설명">${ic('info', 15)}</button>
                   </div>
-                  <p class="card-sub">${r.weekRange} · 주 3회 (크로스핏 2 + 하이록스 1)</p>
+                  <p class="card-sub">${r.weekRange} · 주 ${STATE.profile.weeklyGoal.total}회${STATE.profile.weeklyGoal.note ? ` (${esc(STATE.profile.weeklyGoal.note)})` : ''}</p>
                 </div>
                 <span class="pill ${restWarn?'amber':'accent'}">${restWarn?'복귀 추천':'리듬 안정'}</span>
               </div>
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px" class="mb-3">
                 <div>
                   <div class="text-xs" style="color:var(--muted)">이번 주</div>
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.weekTotal}<span class="text-sm" style="color:var(--muted)">/3</span></div>
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.weekTotal}<span class="text-sm" style="color:var(--muted)">/${STATE.profile.weeklyGoal.total}</span></div>
                   <div class="text-xs" style="color:var(--fg2)">CF ${r.weekCF} · HX ${r.weekHX}</div>
                 </div>
                 <div>
@@ -1394,7 +1413,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 <div>
                   <div class="text-xs" style="color:var(--muted)">누적 출석</div>
                   <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.totalSessions}회</div>
-                  <div class="text-xs" style="color:var(--fg2)">6/29 시작</div>
+                  <div class="text-xs" style="color:var(--fg2)">${startTag()}</div>
                 </div>
               </div>
               <button type="button" class="w-full flex items-center justify-between gap-2 pt-2.5 text-left text-sm" style="background:transparent;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--fg2)" onclick="${r.lastId ? `jumpToArchive('${r.lastId}','${r.lastDate}')` : `setTab('archive')`}">
@@ -1402,17 +1421,18 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 <span style="color:var(--muted);flex-shrink:0">${ic('chevronRight', 15)}</span>
               </button>
               ${(() => {
-                const remain = Math.max(0, 3 - r.weekTotal);
+                const wt = STATE.profile.weeklyGoal.total, wantHX = /하이록스/.test(STATE.profile.weeklyGoal.note);
+                const remain = Math.max(0, wt - r.weekTotal);
                 const goodLine =
-                  r.weekTotal >= 3 ? `이번 주 목표 3회 완료 · 최근 4주 평균(${r.chronic}회) 초과 달성` :
-                  r.weekTotal === 2 ? `주 2회 완료 + 스내치 신기록(35kg) · 리듬 아주 좋음` :
+                  r.weekTotal >= wt ? `이번 주 목표 ${wt}회 완료 · 최근 4주 평균 ${r.chronic}회` :
+                  r.weekTotal >= 2 ? `주 ${r.weekTotal}회 완료 · 리듬 아주 좋음` :
                   r.weekTotal === 1 ? `이번 주 첫 출석 완료 · 누적 ${r.totalSessions}회 습관 탄탄` :
                   `누적 ${r.totalSessions}회 기초 탄탄 · 첫 수업만 나가면 리듬 회복`;
                 const improveLine =
                   restWarn ? `${r.daysSince}일 공백 · 무게 낮춰 가볍게 땀만 빼며 복귀 추천` :
-                  remain === 1 && r.weekHX === 0 ? `남은 1회는 하이록스·유산소 추천 · 초반 페이스 여유 있게` :
-                  remain > 1 && r.weekHX === 0 ? `남은 ${remain}회 중 1회는 하이록스 추천 · 초반 힘 아끼기` :
-                  remain > 0 ? `목표까지 ${remain}회 남음 · 오전 수업 전 10분 워밍업 필수` :
+                  wantHX && remain === 1 && r.weekHX === 0 ? `남은 1회는 하이록스·유산소 추천 · 초반 페이스 여유 있게` :
+                  wantHX && remain > 1 && r.weekHX === 0 ? `남은 ${remain}회 중 1회는 하이록스 추천 · 초반 힘 아끼기` :
+                  remain > 0 ? `목표까지 ${remain}회 남음 · 수업 전 10분 워밍업 잊지 않기` :
                   `주간 목표 달성 · 주말 충분한 휴식과 스트레칭 추천`;
                 return `<div class="hairline-list mt-2.5 pt-1 text-sm" style="border-top:1px solid var(--line);color:var(--fg2)">
                   <div class="row-item" style="padding:8px 0"><strong style="color:var(--accent)">잘함</strong> · ${esc(goodLine)}</div>
@@ -1442,45 +1462,42 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
           <!-- RIGHT: Retest Goals + Aux Checklist -->
           <div class="space-y-4">
-            <!-- 1월 재측정 목표 -->
+            <!-- Goals from the profile -->
             <div class="card">
               <div class="card-header">
                 <div>
                   <div class="flex items-center gap-1.5">
-                    <h2 class="card-title">${ic('target', 18)} 1월 둘째 주 재측정 목표</h2>
+                    <h2 class="card-title">${ic('target', 18)} ${esc(STATE.profile.plan.goalTitle || '나의 목표')}</h2>
                     <button class="info-btn" onclick="openInfo('retest')" aria-label="재측정 목표 설명">${ic('info', 15)}</button>
                   </div>
                   <p class="card-sub">${STATE.profile.plan.title}</p>
                 </div>
               </div>
               <div class="space-y-3">
+                ${!STATE.profile.plan.retestGoals.length ? `<p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">아직 정한 목표가 없어요. 기록이 조금 쌓이면 클로드에게 "목표 정해 줘"라고 말해 보세요.</p>` : ''}
                 ${STATE.profile.plan.retestGoals.map(g => {
                   const pct = Math.max(8, Math.min(100, Math.round(((g.current - g.baseline) / Math.max(g.target - g.baseline, 1)) * 100)));
                   const col = pct >= 90 ? 'var(--accent)' : pct >= 60 ? 'var(--sky)' : 'var(--amber)';
                   return `<div>
                     <div class="flex justify-between text-sm mb-1.5">
                       <span class="font-semibold">${esc(g.label)}</span>
-                      <span class="num"><strong style="color:var(--accent)">${g.current}${g.unit}</strong> <span style="color:var(--muted)">/ ${g.target}${g.unit}</span></span>
+                      <span class="num"><strong style="color:var(--accent)">${g.current}${esc(g.unit)}</strong> <span style="color:var(--muted)">/ ${g.target}${esc(g.unit)}</span></span>
                     </div>
                     <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%;background:${col}"></div></div>
                   </div>`;
                 }).join('')}
               </div>
 
-              <div class="mt-3 pt-3" style="border-top:1px solid var(--line)">
+              ${STATE.profile.plan.aux.length ? `<div class="mt-3 pt-3" style="border-top:1px solid var(--line)">
                 <div class="text-xs font-semibold mb-2" style="color:var(--muted)">이번 주 보조 훈련 체크</div>
                 <div class="hairline-list">
-                  ${[
-                    ['p1', '크로스핏 1회차 전 · 턱걸이 최대 × 3세트', STATE.settings.aux.p1],
-                    ['p2', '크로스핏 2회차 전 · 턱걸이 최대 × 3세트', STATE.settings.aux.p2],
-                    ['burpee', '주 1회 수업 후 · 5분간 매분 버피 6개', STATE.settings.aux.burpee]
-                  ].map(([k, txt, on]) => `
+                  ${STATE.profile.plan.aux.map((txt, i) => { const k = ['p1', 'p2', 'burpee'][i] || 'x' + i; const on = !!STATE.settings.aux[k]; return `
                     <button class="row-item w-full flex items-center justify-between gap-2 text-sm text-left" style="background:transparent;border:0;cursor:pointer;color:${on?'var(--fg)':'var(--fg2)'}" onclick="toggleAux('${k}')">
-                      <span>${txt}</span>
+                      <span>${esc(txt)}</span>
                       <span class="pill ${on?'accent':'muted'}">${on?'완료':'예정'}</span>
-                    </button>`).join('')}
+                    </button>`; }).join('')}
                 </div>
-              </div>
+              </div>` : ''}
             </div>
           </div>
         </div>
@@ -1928,7 +1945,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div class="flex flex-wrap gap-1.5">
                 <button class="btn btn-primary btn-sm" onclick="exportExcelWorkbook()">${ic('download', 13)} 최신 엑셀(.xls)</button>
                 <button class="btn btn-sm" onclick="copyClaudeDoc()">${ic('copy', 13)} 소개·규칙 복사</button>
-                <button class="btn btn-sm" onclick="downloadBlob(buildClaudeDocText(),'행크_운동소개_코칭방식.txt');showToast('소개 문서 저장!')">소개문서(.txt)</button>
+                <button class="btn btn-sm" onclick="downloadBlob(buildClaudeDocText(),(STATE.profile.name||'WOD')+'_운동소개_코칭방식.txt');showToast('소개 문서 저장!')">소개문서(.txt)</button>
                 <button class="btn btn-sm" onclick="exportCSV()">CSV</button>
               </div>
             </div>
@@ -1987,20 +2004,20 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         radar: {
           title: '5대 운동 능력 밸런스',
           badge: '목표 대비 달성도 (%)',
-          desc: '크로스핏에서 가장 중요한 5가지 능력(스내치 · 클린 · 4분 로잉 · 후반 체력 유지력 · 맨몸 턱걸이)을 1월 목표치 기준 100%로 환산해 오각형으로 보여줍니다.',
+          desc: '크로스핏에서 가장 중요한 5가지 능력(스내치 · 클린 · 4분 로잉 · 후반 체력 유지력 · 맨몸 턱걸이)을 내 목표치 기준 100%로 환산해 오각형으로 보여줍니다.',
           tip: '오각형이 넓고 고르게 펴질수록 약점이 없는 탄탄한 몸 상태예요. 안쪽으로 들어간 항목을 우선 보강하면 전체 기록이 가장 빠르게 오릅니다.'
         },
         rhythm: {
           title: '이번 주 출석 리듬',
           badge: '월~일 주간 기준 (KST)',
-          desc: '이번 주 월요일부터 일요일까지 출석한 횟수(목표 주 3회: 크로스핏 2 + 하이록스 1)와 마지막으로 운동한 날로부터 며칠 지났는지 한국 시간 기준으로 계산합니다.',
+          desc: `이번 주 월요일부터 일요일까지 출석한 횟수(목표 주 ${STATE.profile.weeklyGoal.total}회)와 마지막으로 운동한 날로부터 며칠 지났는지 한국 시간 기준으로 계산합니다.`,
           tip: '운동 간격이 4일 이상 벌어지면 "복귀 추천"이 뜹니다. 무리하지 말고 가볍게 땀만 빼고 오는 복귀 세션으로 리듬을 다시 이어보세요.'
         },
         retest: {
-          title: '1월 둘째 주 재측정 목표',
-          badge: '6주 주기화 목표',
-          desc: '현재 행크님의 기록을 바탕으로 6주 뒤 1월 둘째 주에 도달할 수 있는 현실적인 목표 4가지입니다. 새 기록을 입력하면 게이지가 자동으로 올라갑니다.',
-          tip: '바벨은 2주마다 2.5kg씩 천천히, 턱걸이와 버피는 수업 전후 5분 보조 연습으로 쌓아 올리는 전략입니다.'
+          title: STATE.profile.plan.goalTitle || '나의 목표',
+          badge: STATE.profile.plan.title || '목표',
+          desc: '지금 기록을 바탕으로 정한 현실적인 목표입니다. 새 기록이 들어오면 게이지가 자동으로 올라갑니다.',
+          tip: '목표는 클로드가 시트의 프로필 탭에 적어 둔 내용이에요. 바꾸고 싶으면 클로드에게 말해 주세요.'
         }
       };
 
@@ -2104,7 +2121,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div class="brand-logo">${ic('pulse', 16)}</div>
               <div>
                 <div class="text-sm font-extrabold" style="letter-spacing:-0.02em;line-height:1.1">WOD COACH</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:1px">행크 · 크로스핏 & 하이록스</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:1px">${esc([STATE.profile.name, STATE.profile.intro].filter(Boolean).join(' · ') || '크로스핏 기록')}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -2207,7 +2224,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>WOD COACH · 행크 크로스핏·하이록스 AI 코치</title>
+  <title>WOD COACH · 크로스핏 기록 코치</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>${myStyle}</style>

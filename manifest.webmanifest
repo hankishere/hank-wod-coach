@@ -1,6 +1,6 @@
 {
   "id": "/hank-wod-coach/",
-  "name": "WOD COACH · 행크 크로스핏 AI 코치",
+  "name": "WOD COACH · 크로스핏 기록 코치",
   "short_name": "WOD COACH",
   "start_url": "/hank-wod-coach/?source=pwa",
   "scope": "/hank-wod-coach/",
