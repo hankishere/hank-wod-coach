@@ -310,6 +310,9 @@
       .gr-graph:nth-child(2) { border-top: 0; }
     }
     .gr-note { font-size: 12.5px; line-height: 1.6; color: var(--fg2); }
+    .gr-tip { position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: 200px; padding: 5px 9px; border-radius: 9px; background: var(--s3); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 11.5px; line-height: 1.45; color: var(--fg2); }
+    .gr-tip b { display: block; color: var(--fg); font-size: 12px; }
+    .gr-tip span:empty { display: none; }
     .gr-noest { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--muted); background: var(--s2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
     .gr-info { background: var(--s2); border: 1px solid var(--accent); border-radius: 14px; padding: 4px 14px 6px; margin: 12px 0; }
     .gr-info-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -1100,6 +1103,12 @@
 
     // Compact chart: three grid lines, every record a dot, best + latest labelled. Tap a dot to read that day's record.
     const CHARTS = {};
+    // The small bubble next to the touched point: above it when there is room, otherwise below; pulled inward near the edges
+    function tipStyle(x, y) {
+      const tx = x < 100 ? '-12%' : x > 230 ? '-88%' : '-50%';
+      const below = y < 52;
+      return `left:${(x / 348 * 100).toFixed(2)}%;top:${(y / 124 * 100).toFixed(2)}%;transform:translate(${tx}, ${below ? '14px' : 'calc(-100% - 12px)'})`;
+    }
     window.chartTouch = (e, id) => {
       const c = CHARTS[id], svg = e.currentTarget;
       if (!c || (e.type === 'pointermove' && e.pointerType === 'mouse' && e.buttons === 0)) return;
@@ -1109,11 +1118,12 @@
       c.xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(c.xs[idx] - x)) idx = i; });
       if (UI.chartSelected[id] === idx) return;
       UI.chartSelected[id] = idx;
-      const guide = svg.querySelector('.gr-guide'), ring = svg.querySelector('.gr-ring'), cap = svg.parentNode.querySelector('.gr-cap');
+      const guide = svg.querySelector('.gr-guide'), ring = svg.querySelector('.gr-ring'), cap = svg.parentNode.parentNode.querySelector('.gr-cap'), tip = svg.parentNode.querySelector('.gr-tip');
       const fx = c.xs[idx].toFixed(1), fy = c.ys[idx].toFixed(1);
       if (guide) { guide.setAttribute('x1', fx); guide.setAttribute('x2', fx); guide.setAttribute('visibility', 'visible'); }
       if (ring) { ring.setAttribute('cx', fx); ring.setAttribute('cy', fy); ring.setAttribute('visibility', 'visible'); }
       if (cap) cap.textContent = c.caps[idx];
+      if (tip) { tip.style.cssText = tipStyle(c.xs[idx], c.ys[idx]); tip.firstChild.textContent = c.heads[idx]; tip.lastChild.textContent = c.notes[idx]; }
     };
     function renderMiniChart(g, chartId) {
       const pts = g.pts, unit = g.unit;
@@ -1143,9 +1153,12 @@
       const shownIdx = sel ? selIdx : pts.length - 1;
       const caption = capOf(pts[shownIdx], shownIdx);
       // Kept for the touch handler: touching anywhere on the chart picks the nearest day without redrawing the page
-      CHARTS[chartId] = { xs: pts.map(p => X(p.date)), ys: pts.map(p => Y(p.value)), caps: pts.map(capOf) };
+      CHARTS[chartId] = { xs: pts.map(p => X(p.date)), ys: pts.map(p => Y(p.value)), caps: pts.map(capOf), heads: pts.map(p => `${mmdd(p.date)} · ${fmtG(p.value, unit)}`), notes: pts.map(p => (p.note || '') + (p.light ? ' (흐름 계산에서 뺀 날)' : '')) };
+      const tip = sel ? tipStyle(X(sel.date), Y(sel.value)) : 'display:none';
       const sx = f(X(pts[shownIdx].date)), sy = f(Y(pts[shownIdx].value));
       return `<div data-no-swipe="true">
+        <div style="position:relative">
+        <div class="gr-tip" style="${tip}"><b class="num">${sel ? esc(CHARTS[chartId].heads[selIdx]) : ''}</b><span>${sel ? esc(CHARTS[chartId].notes[selIdx]) : ''}</span></div>
         <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:pointer" onpointerdown="chartTouch(event,'${chartId}')" onpointermove="chartTouch(event,'${chartId}')">
           <rect x="0" y="0" width="${W}" height="124" fill="transparent"/>
           ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(unit === '초' || unit === '분' ? v : Math.round(v), unit))}</text>`; }).join('')}
@@ -1162,6 +1175,7 @@
           <text x="4" y="120" font-size="11" fill="var(--muted)" class="num">${mmdd(pts[0].date)}</text>
           ${pts.length > 1 ? `<text x="300" y="120" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${mmdd(lastP.date)}</text>` : ''}
         </svg>
+        </div>
         <div class="gr-note gr-cap">${esc(caption)}</div>
         ${g.kinds ? `<div class="gr-note">${esc(g.kinds)}</div>` : ''}
       </div>`;
