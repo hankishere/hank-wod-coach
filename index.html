@@ -902,7 +902,7 @@
 
     const I_REAL = ['실제', '그날 실제로 든 가장 무거운 무게예요. 몇 개를 들었는지는 따지지 않아요.'];
     const I_EST = ['예상', '그날 든 무게와 이어서 든 개수로, 딱 한 번만 든다면 몇 kg까지 들 수 있을지 계산한 값이에요. 개수가 다른 날끼리 같은 잣대로 비교하려고 써요.'];
-    const I_DOT = ['점과 선', '점 하나가 하루 기록이에요. 예상에서 선은 최근 여섯 달의 흐름이고, 기록이 3번 이상 쌓이면 생겨요. 연한 점은 가볍게 든 날이라 흐름 계산에서 뺐어요. 점을 누르면 그날 기록이 아래에 보여요.'];
+    const I_DOT = ['점과 선', '점 하나가 하루 기록이에요. 예상에서 선은 최근 여섯 달의 흐름이고, 기록이 3번 이상 쌓이면 생겨요. 연한 점은 가볍게 든 날이라 흐름 계산에서 뺐어요. 그래프를 누르거나 손가락으로 끌면 가장 가까운 날의 기록이 아래에 보여요.'];
     const I_WORD = ['늘고 있어요 · 숨 고르는 중 · 잠시 주춤해요', '최근 석 달의 흐름이에요. 눈에 띄게 올랐으면 초록색 "늘고 있어요", 거의 그대로면 노란색 "숨 고르는 중", 내려갔으면 빨간색 "잠시 주춤해요"예요. 기록이 3번이 안 되면 "기록 2번"처럼 횟수만 적어요.'];
     const I_KIND = ['파워 · 행 · 스쿼트 방식', '방식이 달라도 큰 그래프에는 한 종목으로 같이 그려요. 한 방식의 기록이 5번 넘게 쌓이면 그 방식만 보는 그래프가 종목 안에 따로 생겨요.'];
     const I_DB = ['덤벨', '한 손에 든 덤벨 무게 그대로예요. 덤벨은 예상 무게로 바꾸지 않아요.'];
@@ -1099,6 +1099,22 @@
     }
 
     // Compact chart: three grid lines, every record a dot, best + latest labelled. Tap a dot to read that day's record.
+    const CHARTS = {};
+    window.chartTouch = (e, id) => {
+      const c = CHARTS[id], svg = e.currentTarget;
+      if (!c || (e.type === 'pointermove' && e.pointerType === 'mouse' && e.buttons === 0)) return;
+      const r = svg.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 348;
+      let idx = 0;
+      c.xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(c.xs[idx] - x)) idx = i; });
+      if (UI.chartSelected[id] === idx) return;
+      UI.chartSelected[id] = idx;
+      const guide = svg.querySelector('.gr-guide'), ring = svg.querySelector('.gr-ring'), cap = svg.parentNode.querySelector('.gr-cap');
+      const fx = c.xs[idx].toFixed(1), fy = c.ys[idx].toFixed(1);
+      if (guide) { guide.setAttribute('x1', fx); guide.setAttribute('x2', fx); guide.setAttribute('visibility', 'visible'); }
+      if (ring) { ring.setAttribute('cx', fx); ring.setAttribute('cy', fy); ring.setAttribute('visibility', 'visible'); }
+      if (cap) cap.textContent = c.caps[idx];
+    };
     function renderMiniChart(g, chartId) {
       const pts = g.pts, unit = g.unit;
       const W = 348, BASE = 100, PLOT = 78, X0 = 8, XW = 288;
@@ -1123,27 +1139,30 @@
       const mk = p => ({ x: Math.min(Math.max(X(p.date), 18), 286), y: Math.max(Y(p.value) - 9, 11), text: fmtAxis(p.value, unit) });
       const a = mk(best), b = best === lastP ? null : mk(lastP);
       if (b && Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 14) b.y = Math.min(b.y + 24, BASE - 4);
-      const shown = sel || lastP;
-      const caption = `${sel ? '' : '최근 '}${mmdd(shown.date)} · ${fmtG(shown.value, unit)}${shown.note ? ' · ' + shown.note : ''}${shown.light ? ' (조건이 달라서 흐름 계산에서 뺐어요)' : ''}`;
+      const capOf = (p, i) => `${i === pts.length - 1 ? '최근 ' : ''}${mmdd(p.date)} · ${fmtG(p.value, unit)}${p.note ? ' · ' + p.note : ''}${p.light ? ' (조건이 달라서 흐름 계산에서 뺐어요)' : ''}`;
+      const shownIdx = sel ? selIdx : pts.length - 1;
+      const caption = capOf(pts[shownIdx], shownIdx);
+      // Kept for the touch handler: touching anywhere on the chart picks the nearest day without redrawing the page
+      CHARTS[chartId] = { xs: pts.map(p => X(p.date)), ys: pts.map(p => Y(p.value)), caps: pts.map(capOf) };
+      const sx = f(X(pts[shownIdx].date)), sy = f(Y(pts[shownIdx].value));
       return `<div data-no-swipe="true">
-        <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible">
+        <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:pointer" onpointerdown="chartTouch(event,'${chartId}')" onpointermove="chartTouch(event,'${chartId}')">
+          <rect x="0" y="0" width="${W}" height="124" fill="transparent"/>
           ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(unit === '초' || unit === '분' ? v : Math.round(v), unit))}</text>`; }).join('')}
           ${areaD ? `<path d="${areaD}" fill="var(--accent)" opacity="0.10"/>` : ''}
           ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-          ${pts.map((p, i) => {
-            const cx = f(X(p.date)), cy = f(Y(p.value)), on = i === selIdx;
-            return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${on ? -1 : i})">
-              ${on ? `<circle cx="${cx}" cy="${cy}" r="9" fill="var(--accent)" opacity="0.22"/>` : ''}
-              ${p.light ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--accent)" opacity="${on ? 0.8 : 0.4}"/>` : `<circle cx="${cx}" cy="${cy}" r="${on ? 5 : 4.2}" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.4"/>`}
-              <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
-            </g>`;
+          <line class="gr-guide" x1="${sx}" x2="${sx}" y1="6" y2="${BASE}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
+          <circle class="gr-ring" cx="${sx}" cy="${sy}" r="9" fill="var(--accent)" opacity="0.25" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
+          ${pts.map(p => {
+            const cx = f(X(p.date)), cy = f(Y(p.value));
+            return p.light ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--accent)" opacity="0.4" style="pointer-events:none"/>` : `<circle cx="${cx}" cy="${cy}" r="4.2" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.4" style="pointer-events:none"/>`;
           }).join('')}
           <text x="${f(a.x)}" y="${f(a.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(a.text)}</text>
           ${b ? `<text x="${f(b.x)}" y="${f(b.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(b.text)}</text>` : ''}
           <text x="4" y="120" font-size="11" fill="var(--muted)" class="num">${mmdd(pts[0].date)}</text>
           ${pts.length > 1 ? `<text x="300" y="120" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${mmdd(lastP.date)}</text>` : ''}
         </svg>
-        <div class="gr-note">${esc(caption)}</div>
+        <div class="gr-note gr-cap">${esc(caption)}</div>
         ${g.kinds ? `<div class="gr-note">${esc(g.kinds)}</div>` : ''}
       </div>`;
     }
