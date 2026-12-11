@@ -560,8 +560,8 @@
 
     let UI = {
       tab: 'home',
-      growthOpen: 'snatch',
-      growthInfo: false,
+      growthOpen: ['snatch'],
+      growthInfo: '',
       radarInfo: false,
       pendingFullId: null,
       coachMode: 'pre',
@@ -1686,7 +1686,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     function renderGrowth() {
       const mvs = getMovements();
       const top = mvs.filter(m => m.maxPts >= 3), few = mvs.filter(m => m.maxPts > 0 && m.maxPts < 3);
-      if (UI.growthOpen && !top.some(m => m.key === UI.growthOpen)) UI.growthOpen = '';
       const nm = m => m.short || m.name;
       const names = st => top.filter(m => m.status.state === st).map(nm);
       const ups = names('up'), flats = names('flat'), downs = names('down');
@@ -1697,7 +1696,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const summary = parts.length ? `최근 석 달 동안 ${parts.join(', ')}${/요$/.test(parts[parts.length - 1]) ? '.' : ''}` : '기록이 3번 넘게 쌓인 종목부터 흐름이 보여요.';
 
       const rowHtml = mv => {
-        const open = UI.growthOpen === mv.key, mode = mv.hasEst ? growthMode(mv.key) : 'real';
+        const open = UI.growthOpen.includes(mv.key), info = UI.growthInfo === mv.key, mode = mv.hasEst ? growthMode(mv.key) : 'real';
         const st = mv.status, [word, tone] = statusChip(st);
         const pv = st.view ? viewOut(st.view, mode) : null;
         const graphs = open ? mv.views.map((v, i) => {
@@ -1719,7 +1718,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         return `<div class="gr-item ${open ? 'open' : ''}" id="gr_${mv.key}">
           <div class="gr-head">
             <button type="button" class="gr-name" onclick="pickGrowth('${mv.key}')" aria-expanded="${open}">${esc(mv.name)}</button>
-            ${open ? `<button type="button" class="gr-i ${UI.growthInfo ? 'on' : ''}" onclick="UI.growthInfo=!UI.growthInfo;render()" aria-expanded="${!!UI.growthInfo}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>` : ''}
+            ${open ? `<button type="button" class="gr-i ${info ? 'on' : ''}" onclick="UI.growthInfo=${info ? "''" : `'${mv.key}'`};render()" aria-expanded="${info}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>` : ''}
             <button type="button" class="gr-right" onclick="pickGrowth('${mv.key}')" tabindex="-1" aria-hidden="true">
               ${pv && pv.valTxt ? `<span class="gr-tag">${esc(pv.tag || '')}</span><span class="gr-val num">${esc(pv.valTxt)}</span>` : ''}
               <span class="gr-word" style="color:${tone}">${esc(word)}</span>
@@ -1731,7 +1730,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <button type="button" class="${mode === 'real' ? 'active' : ''}" aria-pressed="${mode === 'real'}" onclick="setGrowthMode('${mv.key}','real')">실제</button>
               <button type="button" class="${mode === 'est' ? 'active' : ''}" aria-pressed="${mode === 'est'}" onclick="setGrowthMode('${mv.key}','est')">예상</button>
             </div>` : ''}
-            ${UI.growthInfo ? renderInfoCard(`${mv.name}, 이렇게 읽어요`, mv.info, 'UI.growthInfo=false;render()') : ''}
+            ${info ? renderInfoCard(`${mv.name}, 이렇게 읽어요`, mv.info, "UI.growthInfo='';render()") : ''}
             <div class="gr-graphs">${graphs}</div>
           </div></div>` : ''}
         </div>`;
@@ -2143,16 +2142,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { if (idx < 0) delete UI.chartSelected[chartId]; else UI.chartSelected[chartId] = idx; render(); };
     window.setGrowthMode = (key, mode) => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), [key]: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
-    // Open one movement: the body unfolds once, and the row is brought back into view if closing another one moved it off screen
+    // Opened movements stay open until tapped again; only the one just opened unfolds
     window.pickGrowth = key => {
-      UI.growthOpen = UI.growthOpen === key ? '' : key; UI.growthInfo = false;
-      UI.growthAnim = UI.growthOpen;
+      const was = UI.growthOpen.includes(key);
+      UI.growthOpen = was ? UI.growthOpen.filter(k => k !== key) : [...UI.growthOpen, key];
+      if (was && UI.growthInfo === key) UI.growthInfo = '';
+      UI.growthAnim = was ? '' : key;
       render();
       UI.growthAnim = '';
-      const el = UI.growthOpen && document.getElementById('gr_' + UI.growthOpen);
-      if (el) { const top = el.getBoundingClientRect().top; if (top < 64) window.scrollBy({ top: top - 72, behavior: 'smooth' }); }
+      rememberView();
     };
-    window.openGrowth = key => { UI.growthOpen = key; UI.growthInfo = false; setTab('growth'); };
+    window.openGrowth = key => { if (!UI.growthOpen.includes(key)) UI.growthOpen = [...UI.growthOpen, key]; setTab('growth'); setTimeout(() => { const el = document.getElementById('gr_' + key); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72 }); }, 0); };
     window.shiftMonth = d => {
       const [y, m] = UI.archiveMonth.split('-').map(Number);
       const nx = new Date(y, m - 1 + d, 1);
@@ -2243,7 +2243,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null');
         if (!v) return;
         if (TAB_ORDER.includes(v.tab)) UI.tab = v.tab;
-        if (typeof v.growthOpen === 'string') UI.growthOpen = v.growthOpen;
+        if (Array.isArray(v.growthOpen)) UI.growthOpen = v.growthOpen.filter(k => typeof k === 'string');
         if (v.reportPeriod) UI.reportPeriod = v.reportPeriod;
         if (v.archiveMonth) UI.archiveMonth = v.archiveMonth;
         if (typeof v.archiveDate === 'string') UI.archiveDate = v.archiveDate;
