@@ -2196,6 +2196,32 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.downloadBlob = downloadBlob;
     window.showToast = showToast;
 
+    // A reload (pull-to-refresh) comes back to the same tab, opened movement and scroll position.
+    // Kept per browser tab in sessionStorage, so opening the app fresh still starts on Home.
+    const VIEW_KEY = 'wod_coach_view';
+    let restoredScroll = 0;
+    function rememberView() {
+      try { sessionStorage.setItem(VIEW_KEY, JSON.stringify({ tab: UI.tab, growthOpen: UI.growthOpen, reportPeriod: UI.reportPeriod, archiveMonth: UI.archiveMonth, archiveDate: UI.archiveDate, archiveSelectedId: UI.archiveSelectedId, y: Math.round(window.scrollY) })); } catch (e) {}
+    }
+    function restoreView() {
+      try {
+        const v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null');
+        if (!v) return;
+        if (TAB_ORDER.includes(v.tab)) UI.tab = v.tab;
+        if (typeof v.growthOpen === 'string') UI.growthOpen = v.growthOpen;
+        if (v.reportPeriod) UI.reportPeriod = v.reportPeriod;
+        if (v.archiveMonth) UI.archiveMonth = v.archiveMonth;
+        if (typeof v.archiveDate === 'string') UI.archiveDate = v.archiveDate;
+        if (v.archiveSelectedId) UI.archiveSelectedId = v.archiveSelectedId;
+        restoredScroll = Number(v.y) > 0 ? Number(v.y) : 0;
+      } catch (e) {}
+    }
+    window.addEventListener('pagehide', rememberView);
+    window.addEventListener('beforeunload', rememberView);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') rememberView(); });
+    let viewTid = null;
+    window.addEventListener('scroll', () => { clearTimeout(viewTid); viewTid = setTimeout(rememberView, 250); }, { passive: true });
+
     // Responsive Smooth Mobile Touch Swipe (with live drag feedback & Fold 8 edge-gesture safety)
     let sw = null;
     document.addEventListener('touchstart', e => {
@@ -2288,11 +2314,13 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const t = params.get('tab');
       if (t === 'coach') UI.tab = 'home';
       else if (t && TAB_ORDER.includes(t)) UI.tab = t;
+      else restoreView();
     })();
 
     syncGoals();
     saveState();
     render();
+    if (restoredScroll > 0) { window.scrollTo(0, restoredScroll); setTimeout(() => window.scrollTo(0, restoredScroll), 60); }
     nudgeLastChance();
     syncFromSheet(false);
   </script>
