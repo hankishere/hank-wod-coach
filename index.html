@@ -310,6 +310,7 @@
       .gr-graph:nth-child(2) { border-top: 0; }
     }
     .gr-note { font-size: 12.5px; line-height: 1.6; color: var(--fg2); }
+    .gr-noest { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--muted); background: var(--s2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
     .gr-info { background: var(--s2); border: 1px solid var(--accent); border-radius: 14px; padding: 4px 14px 6px; margin: 12px 0; }
     .gr-info-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
     .gr-info-pill { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; }
@@ -1672,6 +1673,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <div class="flex flex-wrap" style="align-items:baseline;gap:2px 8px">
               <div class="font-bold" style="font-size:15px;line-height:1.4">${esc(g.label)}</div>
               <div style="font-size:12px;line-height:1.4;color:var(--fg2)">(${esc(g.cap)})</div>
+              ${mode === 'est' && !g.isEst ? `<div class="gr-noest">예상 없음 · 실제 그대로</div>` : ''}
             </div>
             ${g.pts.length ? `<div class="flex flex-wrap" style="align-items:baseline;gap:2px 10px">
               <div class="num font-bold" style="font-size:26px;color:var(--accent);line-height:1.15">${esc(g.big)}</div>
