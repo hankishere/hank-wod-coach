@@ -258,7 +258,7 @@
     .cal-cell.today { border-color: var(--line-strong); background: var(--s2); font-weight: 600; }
     .cal-cell.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); opacity: 1; font-weight: 700; }
 
-    /* Bottom Glass Dock (5 Tabs: Archive · Growth · Home · Coach · Report) */
+    /* Bottom Glass Dock (4 Tabs: Home · Growth · Records · Report) */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
@@ -267,19 +267,50 @@
       pointer-events: auto; max-width: 520px; margin: 0 auto; height: 64px;
       background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--line-strong); border-radius: 22px; box-shadow: var(--shadow);
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center; padding: 0 6px;
     }
     .nav-btn {
       border: 0; background: transparent; color: var(--muted); height: 50px; border-radius: 15px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       font-size: 11px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; position: relative; transition: color .15s, background .15s;
     }
-    .nav-btn.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-    .nav-btn.home-btn { color: var(--fg2); }
-    .nav-btn.home-btn.active {
+    .nav-btn.active {
       color: var(--accent-fg); background: var(--accent); font-weight: 700;
       box-shadow: 0 4px 14px rgba(16, 217, 144, 0.25);
     }
+
+    /* Growth tab: movement rows that open into their graphs */
+    .gr-wrap { max-width: 860px; margin: 0 auto; }
+    .gr-seg { width: 132px; flex-shrink: 0; }
+    .gr-seg button { min-height: 40px; font-size: 13.5px; }
+    .gr-list { display: flex; flex-direction: column; gap: 6px; }
+    .gr-headline { font-size: 12.5px; font-weight: 700; color: var(--fg2); padding: 14px 4px 2px; }
+    .gr-item { border-radius: 14px; border: 1px solid var(--line); background: var(--s1); overflow: hidden; }
+    .gr-item.open { border-color: var(--accent); }
+    .gr-head { display: flex; align-items: stretch; min-height: 56px; }
+    .gr-item.open .gr-head { background: var(--accent-soft); }
+    .gr-name { padding: 8px 0 8px 12px; border: 0; background: transparent; color: var(--fg); font-size: 15px; font-weight: 700; white-space: nowrap; text-align: left; cursor: pointer; }
+    .gr-right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 12px 8px 4px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+    .gr-tag { font-size: 11px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .gr-val { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .gr-word { width: 72px; flex-shrink: 0; text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .gr-i { flex-shrink: 0; width: 40px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
+    .gr-i.on { color: var(--accent); }
+    .gr-x { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
+    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); }
+    .gr-graphs { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .gr-graph { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 14px; min-width: 0; }
+    .gr-graph + .gr-graph { border-top: 1px solid var(--line); }
+    @media (min-width: 700px) {
+      .gr-graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+      .gr-graph:nth-child(2) { border-top: 0; }
+    }
+    .gr-note { font-size: 12.5px; line-height: 1.6; color: var(--fg2); }
+    .gr-info { background: var(--s2); border: 1px solid var(--accent); border-radius: 14px; padding: 4px 14px 6px; margin: 12px 0; }
+    .gr-info-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .gr-info-pill { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; }
+    .gr-few { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 13px 0; font-size: 14px; }
+    .gr-few + .gr-few { border-top: 1px solid var(--line); }
 
     /* Collapsible Disclosure */
     .disclosure-btn {
@@ -358,8 +389,8 @@
 
     const STORAGE_KEY = 'hank_wod_coach_state_v1';
     const DAYS_KR = ['일','월','화','수','목','금','토'];
-    // New Tab Order: Archive -> Growth -> Home (center) -> Coach -> Report
-    const TAB_ORDER = ['archive', 'growth', 'home', 'coach', 'report'];
+    // Tab order: Home -> Growth -> Records -> Report (the strategy lives on the Home tab)
+    const TAB_ORDER = ['home', 'growth', 'archive', 'report'];
 
     function getKstToday() {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' });
@@ -521,8 +552,10 @@
 
     let UI = {
       tab: 'home',
-      homeMetricKey: STATE.settings.homeMetrics[0] || 'snatch',
-      homePickerOpen: false,
+      growthOpen: 'snatch',
+      growthInfo: false,
+      radarInfo: false,
+      pendingFullId: null,
       coachMode: 'pre',
       coachDate: TODAY_KST,
       coachTime: '오전 07:40',
@@ -534,9 +567,6 @@
       lastPreResult: null,
       lastPostResult: null,
       chartSelected: {},
-      historyOpen: false,
-      historySearch: '',
-      historyFilter: '전체',
       reportPeriod: 'weekly',
       repSportsOpen: false,
       repPsyOpen: false,
@@ -660,85 +690,6 @@
     }
 
     // =========================================================================
-    // 4. STATISTICAL GRAPHICS ENGINE (WILKINSON NICE TICKS + MONOTONE SPLINE)
-    // =========================================================================
-    function niceScale(minRaw, maxRaw, tickCount = 4) {
-      let range = maxRaw - minRaw;
-      if (range <= 0) range = Math.max(Math.abs(maxRaw) * 0.25, 10);
-      const roughStep = range / Math.max(tickCount - 1, 1);
-      const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
-      const norm = roughStep / mag;
-      const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-      const step = niceNorm * mag;
-      const min = Math.max(0, Math.floor((minRaw - step * 0.4) / step) * step);
-      const max = Math.ceil((maxRaw + step * 0.4) / step) * step;
-      const ticks = [];
-      for (let v = min; v <= max + step * 0.01; v += step) {
-        ticks.push(Math.round(v * 100) / 100);
-      }
-      return { min, max: ticks[ticks.length - 1] || max, ticks };
-    }
-
-    // Fritsch-Carlson Monotone Cubic Hermite Spline (smooth with ZERO backwards S-loops!)
-    function smoothPath(pts) {
-      const n = pts.length;
-      if (n === 0) return '';
-      if (n === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      if (n === 2) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
-      const dx = [], dy = [], m = [];
-      for (let i = 0; i < n - 1; i++) {
-        dx.push(Math.max(pts[i + 1].x - pts[i].x, 0.5));
-        dy.push(pts[i + 1].y - pts[i].y);
-        m.push(dy[i] / dx[i]);
-      }
-      const tang = new Array(n);
-      tang[0] = m[0];
-      tang[n - 1] = m[n - 2];
-      for (let i = 1; i < n - 1; i++) {
-        if (m[i - 1] * m[i] <= 0) tang[i] = 0;
-        else {
-          const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1];
-          tang[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
-        }
-      }
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < n - 1; i++) {
-        const h = dx[i];
-        const cp1x = pts[i].x + h / 3;
-        const cp1y = pts[i].y + (tang[i] * h) / 3;
-        const cp2x = pts[i + 1].x - h / 3;
-        const cp2y = pts[i + 1].y - (tang[i + 1] * h) / 3;
-        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
-      }
-      return d;
-    }
-
-    function collectPts(group, series) {
-      const raw = STATE.workouts
-        .filter(w => w.status === 'completed')
-        .sort((a,b) => a.date.localeCompare(b.date))
-        .flatMap(w => (w.metrics||[]).filter(m => m.group === group && m.series === series).map(m => ({ date: w.date, value: m.value, note: m.note || w.result })));
-      // Merge same-date entries keeping best value for clean single-line clarity
-      const byDate = new Map();
-      raw.forEach(p => {
-        const prev = byDate.get(p.date);
-        if (!prev || p.value > prev.value) byDate.set(p.date, p);
-      });
-      return [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
-    }
-
-    function monthlyAttendancePts() {
-      const mMap = new Map();
-      STATE.workouts.filter(w => w.status === 'completed').forEach(w => {
-        const ym = w.date.slice(0, 7);
-        if (!mMap.has(ym)) mMap.set(ym, new Set());
-        mMap.get(ym).add(w.date);
-      });
-      return [...mMap.entries()].sort(([a],[b]) => a.localeCompare(b))
-        .map(([ym, set]) => ({ date: ym + '-01', value: set.size, note: `${ym} 총 ${set.size}회 출석` }));
-    }
-
-    // =========================================================================
     // ESTIMATE VIEW ("예상"): puts records done under different conditions on one yardstick.
     // Barbell -> estimated 1RM, rowing -> predicted 1000m time. A record that was not taken to the limit
     // is shown as a bound ("at least this much"), never as an estimate.
@@ -806,7 +757,7 @@
     function collectEstPts(cfg) {
       const byDate = new Map();
       STATE.workouts.filter(w => w.status === 'completed').forEach(w => (w.metrics || []).forEach(m => {
-        if (!cfg.pairs.some(([g, s]) => m.group === g && m.series === s)) return;
+        if (!cfg.pairs.some(([g, s]) => m.group === g && m.series === s) || (cfg.filter && !cfg.filter(m))) return;
         const e = cfg.kind === 'row' ? estimateRow1k(m) : estimate1RM(m, cfg.olympic(m));
         if (!e) return;
         const p = { date: w.date, value: e.value, raw: e.raw, kind: e.kind, conf: e.conf, note: [e.how, m.note || w.result].filter(Boolean).join(' · ') };
@@ -854,349 +805,405 @@
       const state = Math.abs(change) < cfg.noise(endV, sure) ? 'flat' : (change * dir > 0 ? 'up' : 'down');
       return { from: use[0].date, to: use[use.length - 1].date, startV: a, endV, perMonth: b * 30, state, n: use.length };
     }
-    const growthModeOf = m => (m.estCfg && (STATE.settings.growthMode || {})[m.key] === 'est' ? 'est' : 'real');
-    function estView(m) {
-      const c = m.estCfg;
-      const pts = collectEstPts(c);
-      return { ...m, label: c.title || m.label, unit: c.unit, unitDesc: c.unitDesc, lower: c.lower, target: undefined, stages: undefined, isEst: true, pts, trend: estTrend(c, pts) };
+    // =========================================================================
+    // 4b. GROWTH MODEL: movement -> graphs. "실제" shows each record as it was; "예상" puts records made under
+    // different conditions on one yardstick. Same movement, same unit in both modes.
+    // =========================================================================
+    function metricRows(test) {
+      const out = [];
+      STATE.workouts.filter(w => w.status === 'completed').forEach(w => (w.metrics || []).forEach(m => { if (test(m)) out.push({ date: w.date, w, m }); }));
+      return out.sort((a, b) => a.date.localeCompare(b.date));
     }
-
-    // All fine-grained metric definitions with plain-Korean descriptions & unit explanations
-    function getMetricCatalog() {
-      const list = [
-        {
-          key:'snatch', label:'바벨 스내치', short:'스내치', group:'바벨', unit:'kg', color:'#10d990', target:37.5, stages:[20, 30, 40],
-          unitDesc:'최고 무게 (kg)',
-          desc:'바닥에 있는 바벨을 머리 위까지 한 번에 들어 올린 개인 최고 무게예요. 전신 폭발력과 어깨 유연성을 함께 보여줍니다.',
-          pts: collectPts('snatch','barbell')
-        },
-        {
-          key:'clean', label:'바벨 클린 & 저크', short:'클린', group:'바벨', unit:'kg', color:'#10d990', target:50, stages:[25, 40, 50],
-          unitDesc:'최고 무게 (kg)',
-          desc:'바벨을 바닥에서 어깨까지 끌어올린 뒤 머리 위로 밀어 올린 최고 무게예요. 크로스핏 기본 전신 근력을 대표합니다.',
-          pts: collectPts('clean','barbell')
-        },
-        {
-          key:'rowing', label:'4분 로잉 거리', short:'4분 로잉', group:'엔진', unit:'m', color:'#38bdf8', target:1020, stages:[900, 960, 1020],
-          unitDesc:'4분간 이동 거리 (m)',
-          desc:'노 젓기(로잉) 머신을 4분 동안 전력으로 당겨서 이동한 거리(미터)예요. 예를 들어 1000m는 4분 동안 1km를 탔다는 뜻으로, 숫자가 클수록 심폐 체력이 좋아요.',
-          pts: collectPts('rowing','dist_4min')
-        },
-        {
-          key:'deadlift', label:'데드리프트 · RDL', short:'데드리프트', group:'바벨', unit:'kg', color:'#10d990', target:60, stages:[35, 50, 65],
-          unitDesc:'최고 무게 (kg)',
-          desc:'바닥의 바벨을 엉덩이·허벅지·허리 힘으로 들어 올린 최고 무게예요. 몸 뒤쪽 근력의 기준이 됩니다.',
-          pts: [...collectPts('deadlift','deadlift'), ...collectPts('deadlift','rdl')].sort((a,b)=>a.date.localeCompare(b.date))
-        },
-        {
-          key:'running', label:'5km 러닝', short:'5km 러닝', group:'엔진', unit:'분', color:'#f59e0b', target:28, lower:true, stages:[32, 30, 28],
-          unitDesc:'5km 완주 시간 (분:초)',
-          desc:'5km를 달리는 데 걸린 시간이에요. 시간이 짧아질수록(마이너스 표시) 달리기 페이스가 빨라졌다는 뜻입니다.',
-          pts: collectPts('running','run_5k')
-        },
-        {
-          key:'pullup', label:'맨몸 턱걸이 (풀업)', short:'풀업', group:'체조', unit:'회', color:'#10d990', target:8, stages:[1, 5, 8],
-          unitDesc:'연속 최대 횟수 (회)',
-          desc:'반동이나 밴드 도움 없이 순수 등·팔 힘만으로 연속 성공한 맨몸 턱걸이 최대 횟수예요.',
-          pts: collectPts('gymnastics','strict_pullup')
-        },
-        {
-          key:'press', label:'바벨 프레스 (스트릭트·푸시)', short:'프레스', group:'바벨', unit:'kg', color:'#38bdf8', target:32.5, stages:[25, 30, 35],
-          unitDesc:'최고 무게 (kg)',
-          desc:'어깨 위에 올린 바벨을 머리 위로 밀어 올린 최고 무게예요. 상체 미는 힘과 어깨 안정성을 나타냅니다.',
-          pts: [...collectPts('press','strict_press'), ...collectPts('press','push_press')].sort((a,b)=>a.date.localeCompare(b.date))
-        },
-        {
-          key:'burpee_ret', label:'버피 후반 체력 유지율', short:'버피 유지율', group:'유지력', unit:'%', color:'#fb7185', target:70, stages:[30, 55, 70],
-          unitDesc:'첫 세트 대비 마지막 세트 비율 (%)',
-          desc:'첫 라운드 버피 개수와 비교해 마지막 라운드에서 몇 %나 버텼는지 보여줘요. 100%에 가까울수록 끝까지 안 지치고 페이스 조절을 잘한 거예요.',
-          pts: collectPts('gymnastics','retention_burpee')
-        },
-        // Additional fine-grained Small Multiples cards for Growth Tab
-        {
-          key:'snatch_dbkb', label:'덤벨 · 케틀벨 스내치', short:'DB/KB 스내치', group:'보조', unit:'kg', color:'#38bdf8',
-          unitDesc:'한 손 최고 무게 (kg)',
-          desc:'바벨 대신 한 손으로 덤벨이나 케틀벨을 바닥에서 머리 위로 들어 올린 최고 무게예요. 좌우 균형을 맞추는 데 좋아요.',
-          pts: [...collectPts('snatch','dumbbell'), ...collectPts('snatch','kettlebell')].sort((a,b)=>a.date.localeCompare(b.date))
-        },
-        {
-          key:'clean_db', label:'덤벨 클린', short:'DB 클린', group:'보조', unit:'kg', color:'#38bdf8',
-          unitDesc:'한 손 최고 무게 (kg)',
-          desc:'덤벨을 어깨까지 끌어올린 최고 무게예요. 양손 바벨과 달리 한쪽씩 힘을 써서 약한 쪽 보강에 효과적이에요.',
-          pts: collectPts('clean','dumbbell')
-        },
-        {
-          key:'thruster', label:'쓰러스터 (바벨 · 덤벨)', short:'쓰러스터', group:'바벨', unit:'kg', color:'#f59e0b',
-          unitDesc:'최고 무게 (kg)',
-          desc:'앉았다 일어나며(스쿼트) 그 탄력으로 바벨·덤벨을 머리 위로 밀어 올리는 전신 동작의 최고 무게예요.',
-          pts: [...collectPts('press','thruster_bb'), ...collectPts('press','thruster_db')].sort((a,b)=>a.date.localeCompare(b.date))
-        },
-        {
-          key:'row_split', label:'로잉 500m 평균 속도', short:'500m 속도', group:'엔진', unit:'초', color:'#38bdf8', target:118, lower:true,
-          unitDesc:'500m당 걸린 시간 (분:초)',
-          desc:'로잉 머신으로 500m를 가는 데 걸리는 평균 시간이에요. 숫자가 작을수록(시간이 줄어들수록) 더 빠르게 노를 저었다는 뜻입니다.',
-          pts: collectPts('rowing','split_500m')
-        },
-        {
-          key:'row_cal', label:'로잉 분당 칼로리', short:'로잉 칼로리', group:'엔진', unit:'cal/m', color:'#f59e0b', target:15,
-          unitDesc:'1분당 소모 칼로리 (cal/분)',
-          desc:'로잉 머신에서 1분마다 몇 칼로리를 뽑아냈는지 보여줘요. 수치가 높을수록 한 번 당길 때의 힘이 강합니다.',
-          pts: collectPts('rowing','cal_per_min')
-        },
-        {
-          key:'wallball', label:'월볼샷 무게', short:'월볼 무게', group:'보조', unit:'lb', color:'#10d990', target:14, stages:[10, 14, 16],
-          unitDesc:'공 무게 (파운드, lb)',
-          desc:'스쿼트 후 벽의 목표 지점으로 던지는 메디신볼 무게예요. 14lb는 약 6.4kg, 20lb는 약 9kg입니다.',
-          pts: collectPts('wallball','weight_lb')
-        },
-        {
-          key:'machine_ret', label:'머신 후반 체력 유지율', short:'머신 유지율', group:'유지력', unit:'%', color:'#10d990', target:90, stages:[65, 80, 90],
-          unitDesc:'첫 세트 대비 마지막 세트 비율 (%)',
-          desc:'로잉·바이크 같은 유산소 머신에서 첫 라운드 대비 마지막 라운드 기록을 얼마나 유지했는지 백분율(%)로 보여줘요.',
-          pts: collectPts('gymnastics','retention_machine')
-        },
-        {
-          key:'attendance', label:'월간 출석 횟수', short:'월간 출석', group:'습관', unit:'회', color:'#10d990', target:12, stages:[6, 10, 12],
-          unitDesc:'한 달 운동 횟수 (회)',
-          desc:'한 달 동안 크로스핏·하이록스 수업에 실제로 출석한 날의 수예요. 주 3회라면 한 달 12회가 기준입니다.',
-          pts: monthlyAttendancePts()
-        }
-      ];
-      list.forEach(m => { if (EST_CFG[m.key]) m.estCfg = EST_CFG[m.key]; });
-      return list;
-    }
-
-    function fmtDelta(diff, unit) {
-      if (diff === 0) return `0${unit === '분' ? '분' : unit === '초' ? '초' : unit}`;
-      const sign = diff > 0 ? '+' : '-';
-      const abs = Math.abs(diff);
-      const num = Number.isInteger(abs) ? String(abs) : abs.toFixed(1);
-      return `${sign}${num}${unit}`;
-    }
-
-    function fmtElapsedPeriod(fromDate, toDate) {
-      const days = Math.max(0, Math.round((new Date(toDate + 'T00:00:00') - new Date(fromDate + 'T00:00:00')) / 86400000));
-      if (days >= 45) return `${Math.round(days / 30)}개월 전`;
-      if (days >= 21) return `${Math.round(days / 7)}주 전`;
-      if (days >= 1) return `${days}일 전`;
-      return '첫 기록';
-    }
-
-    function getMetricStats(m) {
-      const pts = m.pts || [];
-      if (!pts.length) return { count: 0, first: null, basePt: null, best: null, latest: null, diff: 0, improved: false, periodLabel: '첫 기록', isRolling3m: false };
-      const firstPt = pts[0];
-      const latestPt = pts[pts.length - 1];
-      let overallBestPt = pts[0];
-      pts.forEach(p => {
-        if (m.lower ? p.value < overallBestPt.value : p.value > overallBestPt.value) overallBestPt = p;
+    const isSeries = (g, ...ss) => m => m.group === g && ss.includes(m.series);
+    // One point per day: a full-effort record beats a "light" one, otherwise keep the better value
+    function dayPts(rows, valueOf, lower, extra) {
+      const by = new Map();
+      rows.forEach(r => {
+        const v = valueOf(r.m);
+        if (!isFinite(v)) return;
+        const p = { date: r.date, value: Math.round(v * 100) / 100, note: r.m.note || r.w.result || '', ...(extra ? extra(r.m) : {}) };
+        const prev = by.get(r.date);
+        const better = !prev || (!!prev.light !== !!p.light ? !p.light : (lower ? p.value < prev.value : p.value > prev.value));
+        if (better) by.set(r.date, p);
       });
+      return [...by.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+    // Straight-line trend for records that need no conversion (last six months, 3+ records over 4+ weeks)
+    function plainTrend(pts, lower, unit) {
+      let use = pts.filter(p => !p.light);
+      if (!use.length) return null;
+      const lastT = dayNum(use[use.length - 1].date);
+      const recent = use.filter(p => lastT - dayNum(p.date) <= 183);
+      if (recent.length >= 3) use = recent;
+      const t0 = dayNum(use[0].date), span = lastT - t0;
+      if (use.length < 3 || span < 28) return null;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      const n = use.length;
+      use.forEach(p => { const x = dayNum(p.date) - t0; sx += x; sy += p.value; sxx += x * x; sxy += x * p.value; });
+      const den = n * sxx - sx * sx;
+      if (Math.abs(den) < 1e-9) return null;
+      const b = (n * sxy - sx * sy) / den, a = (sy - b * sx) / n;
+      const endV = a + b * span, change = b * Math.min(span, 90), dir = lower ? -1 : 1;
+      const noise = unit === '%' ? 10 : (unit === '초' || unit === '분') ? Math.abs(endV) * 0.04 : Math.max(Math.abs(endV) * 0.10, 0.5);
+      const state = Math.abs(change) < noise ? 'flat' : (change * dir > 0 ? 'up' : 'down');
+      return { from: use[0].date, to: use[use.length - 1].date, startV: a, endV, perMonth: b * 30, state, n };
+    }
+    const STATUS_WORD = { up: ['늘고 있어요', 'var(--accent)'], flat: ['숨 고르는 중', 'var(--amber)'], down: ['잠시 주춤해요', 'var(--coral)'] };
+    const mmdd = d => d.slice(5).replace('-', '.');
+    function fmtG(v, unit) {
+      if (unit === '초' || unit === '분') return fmtVal(v, unit);
+      const n = Math.round(v * 10) / 10;
+      if (unit === '개/분') return `1분 ${n}개`;
+      return `${n}${unit}`;
+    }
+    const approxG = (v, unit) => unit === '개/분' ? `1분 약 ${Math.round(v * 10) / 10}개` : '약 ' + fmtG(v, unit);
+    const fmtAxis = (v, unit) => (unit === '초' || unit === '분') ? fmtVal(v, unit) : unit === '개/분' ? `${Math.round(v * 10) / 10}개` : `${Math.round(v * 10) / 10}${unit}`;
 
-      const todayMs = new Date(getKstToday() + 'T00:00:00').getTime();
-      const latestMs = new Date(latestPt.date + 'T00:00:00').getTime();
-      const refMs = Math.max(todayMs, latestMs);
-      const firstMs = new Date(firstPt.date + 'T00:00:00').getTime();
-      const totalSpanDays = Math.max(0, Math.round((refMs - firstMs) / 86400000));
-
-      let basePt = firstPt;
-      let bestPt = overallBestPt;
-      let isRolling3m = false;
-      let periodLabel = '첫 기록';
-
-      // Once 6 months (180+ days) have elapsed, automatically roll baseline to ~3 months (90 days) ago!
-      if (pts.length > 1 && totalSpanDays >= 180) {
-        const cutoffMs = refMs - 90 * 86400000;
-        const olderPts = pts.filter(p => new Date(p.date + 'T00:00:00').getTime() <= cutoffMs);
-        const recentPts = pts.filter(p => new Date(p.date + 'T00:00:00').getTime() >= cutoffMs);
-        if (olderPts.length && recentPts.length) {
-          basePt = olderPts[olderPts.length - 1];
-          bestPt = recentPts[0];
-          recentPts.forEach(p => {
-            if (m.lower ? p.value < bestPt.value : p.value > bestPt.value) bestPt = p;
-          });
-          isRolling3m = true;
-          periodLabel = '3개월 전';
-        } else {
-          const refEndDate = overallBestPt.date !== firstPt.date ? overallBestPt.date : latestPt.date;
-          periodLabel = fmtElapsedPeriod(firstPt.date, refEndDate);
-        }
-      } else if (pts.length > 1) {
-        const refEndDate = overallBestPt.date !== firstPt.date ? overallBestPt.date : latestPt.date;
-        periodLabel = fmtElapsedPeriod(firstPt.date, refEndDate);
-      }
-
-      const diff = +(bestPt.value - basePt.value).toFixed(2);
-      const improved = m.lower ? diff < 0 : diff > 0;
+    function plainView(o, test, valueOf, extra) {
+      const rows = metricRows(test);
+      const pts = dayPts(rows, valueOf || (m => m.value), !!o.lower, extra);
+      return { ...o, pts, trend: plainTrend(pts, !!o.lower, o.unit) };
+    }
+    function variantLine(rows) {
+      const by = new Map();
+      rows.forEach(r => { if (r.m.var || !by.has(r.date)) by.set(r.date, r.m.var || by.get(r.date) || ''); });
+      const cnt = new Map();
+      by.forEach(v => cnt.set(v, (cnt.get(v) || 0) + 1));
+      const named = [...cnt.entries()].filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+      if (!named.length) return { line: '', big: [] };
+      const parts = named.map(([k, n]) => `${k} ${n}번`);
+      if (cnt.get('')) parts.push(`방식 안 적힌 날 ${cnt.get('')}번`);
+      // A variant gets its own graph once it has more than 5 records
+      return { line: '방식별 기록: ' + parts.join(' · '), big: named.filter(([, n]) => n > 5).map(([k]) => k) };
+    }
+    function barbellView(label, pairs, olympic, filter) {
+      const test = m => m.value > 0 && pairs.some(([g, s]) => m.group === g && m.series === s) && (!filter || filter(m));
+      const rows = metricRows(test);
+      const pts = dayPts(rows, m => m.value, false, m => ({ note: m.var && !String(m.note || '').includes(m.var) ? `${m.var} · ${m.note || ''}` : (m.note || '') }));
+      const cfg = { ...EST_1RM, pairs, olympic, filter };
+      const epts = collectEstPts(cfg);
       return {
-        count: pts.length, firstPt, basePt, bestPt, latestPt,
-        first: basePt.value, best: bestPt.value, latest: latestPt.value,
-        diff, improved, periodLabel, isRolling3m
+        label, unit: 'kg', tag: '최고 무게', cap: '그날 든 가장 무거운 무게', pts, rows,
+        est: { tag: '예상 무게', cap: '한 번에 들 수 있는 무게 (예상)', pts: epts, trend: estTrend(cfg, epts) }
       };
     }
+    function barbellViews(label, pairs, olympic) {
+      const main = barbellView(label, pairs, olympic);
+      const v = variantLine(main.rows);
+      main.kinds = v.line;
+      return [main, ...v.big.map(k => barbellView(k, pairs, olympic, m => m.var === k))];
+    }
+    const lightWhy = m => (m.after || m.easy || m.fmt === 'interval') ? { light: true } : {};
 
-    function renderCleanChart(metric, chartId, compact = false) {
-      const pts = metric.pts || [];
-      const isEst = !!metric.isEst;
-      if (!pts.length) {
-        return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12.5px">${isEst ? '예상으로 바꿀 수 있는 기록이 아직 없어요' : '아직 기록이 없습니다'}</div>`;
+    const I_REAL = ['실제', '그날 실제로 든 가장 무거운 무게예요. 몇 개를 들었는지는 따지지 않아요.'];
+    const I_EST = ['예상', '그날 든 무게와 이어서 든 개수로, 딱 한 번만 든다면 몇 kg까지 들 수 있을지 계산한 값이에요. 개수가 다른 날끼리 같은 잣대로 비교하려고 써요.'];
+    const I_DOT = ['점과 선', '점 하나가 하루 기록이에요. 예상에서 선은 최근 여섯 달의 흐름이고, 기록이 3번 이상 쌓이면 생겨요. 연한 점은 가볍게 든 날이라 흐름 계산에서 뺐어요. 점을 누르면 그날 기록이 아래에 보여요.'];
+    const I_WORD = ['늘고 있어요 · 숨 고르는 중 · 잠시 주춤해요', '최근 석 달의 흐름이에요. 눈에 띄게 올랐으면 초록색 "늘고 있어요", 거의 그대로면 노란색 "숨 고르는 중", 내려갔으면 빨간색 "잠시 주춤해요"예요. 기록이 3번이 안 되면 "기록 2번"처럼 횟수만 적어요.'];
+    const I_KIND = ['파워 · 행 · 스쿼트 방식', '방식이 달라도 큰 그래프에는 한 종목으로 같이 그려요. 한 방식의 기록이 5번 넘게 쌓이면 그 방식만 보는 그래프가 종목 안에 따로 생겨요.'];
+    const I_DB = ['덤벨', '한 손에 든 덤벨 무게 그대로예요. 덤벨은 예상 무게로 바꾸지 않아요.'];
+    const I_LOWER = ['숫자 읽는 법', '시간이라서 숫자가 작을수록, 그래프에서는 아래로 갈수록 빨라진 거예요.'];
+    const GROWTH_HEADS = { power: '힘 · 바벨과 덤벨', breath: '숨 · 머신과 러닝', body: '맨몸 · 줄넘기 · 월볼' };
+
+    function getMovements() {
+      const dbView = (test, cap, label) => plainView({ label: label || '덤벨', unit: 'kg', tag: '덤벨 무게', cap: cap || '한 손에 든 무게' }, test);
+      const erg1k = (label, series) => plainView({
+        label, unit: '초', lower: true, tag: label + ' 1000m', cap: '1000m 가는 시간 (그날 속도 그대로)',
+        empty: `${label} 기록이 아직 없어요. 탄 날 거리와 시간을 적으면 여기에 점이 생겨요.`
+      }, isSeries('erg', series), null, lightWhy);
+      const rowCfg = EST_CFG.rowing, rowEst = collectEstPts(rowCfg);
+      const runTest = isSeries('running', 'run_5k');
+      const runEst = dayPts(metricRows(runTest), m => (m.distKm > 0 && m.timeSec > 0) ? (m.timeSec / 60) * Math.pow(5 / m.distKm, 1.06) : m.value, true);
+      const wbTest = isSeries('wallball', 'per_min');
+      const wbLight = m => (m.after || m.fmt === 'interval') ? { light: true } : {};
+      const wbEst = dayPts(metricRows(wbTest), m => m.value / (1 + 0.02 * (14 - (m.lb > 0 ? m.lb : 14))), false, wbLight);
+      const isDbPress = m => m.group === 'press' && (m.series === 'db_press' || (m.series === 'thruster_db' && !/쓰러스터|스러스터/.test(m.label)));
+      const isDbThruster = m => m.group === 'press' && m.series === 'thruster_db' && /쓰러스터|스러스터/.test(m.label);
+
+      const list = [
+        {
+          key: 'snatch', name: '스내치', group: 'power',
+          info: [I_REAL, I_EST, I_DOT, I_WORD, I_KIND, I_DB, ['와드 빠르기', '와드 안에서 스내치를 1분에 몇 개 했는지예요. 무게가 다른 날은 그대로 비교하기 어려워서 그날 무게를 같이 적어요.']],
+          views: [
+            ...barbellViews('바벨', [['snatch', 'barbell']], () => true),
+            dbView(isSeries('snatch', 'dumbbell', 'kettlebell'), null, '덤벨 · 케틀벨'),
+            plainView({ label: '와드 빠르기', unit: '개/분', tag: '와드 1분 개수', cap: '와드에서 1분에 한 개수', aux: true }, isSeries('snatch', 'wod_per_min'))
+          ]
+        },
+        {
+          key: 'clean', name: '클린 & 저크', short: '클린', group: 'power',
+          info: [I_REAL, I_EST, I_DOT, I_WORD, I_KIND, I_DB],
+          views: [...barbellViews('바벨', [['clean', 'barbell']], () => true), dbView(isSeries('clean', 'dumbbell'))]
+        },
+        {
+          key: 'deadlift', name: '데드리프트', group: 'power', info: [I_REAL, I_EST, I_DOT, I_WORD],
+          views: [barbellView('바벨', [['deadlift', 'deadlift'], ['deadlift', 'rdl']], () => false)]
+        },
+        {
+          key: 'press', name: '프레스', group: 'power',
+          info: [['스트릭트 프레스', '다리 힘 없이 어깨와 팔로만 머리 위로 미는 프레스예요.'], ['푸시프레스 · 푸시저크', '무릎을 살짝 굽혔다 펴는 반동으로 미는 프레스예요. 스트릭트보다 무겁게 들 수 있어서 따로 봐요.'], ['덤벨', '한 손에 든 덤벨 무게 그대로예요.'], I_REAL, I_EST, I_WORD],
+          views: [
+            barbellView('스트릭트 프레스', [['press', 'strict_press']], () => false),
+            barbellView('푸시프레스 · 푸시저크', [['press', 'push_press']], () => true),
+            dbView(isDbPress)
+          ]
+        },
+        {
+          key: 'thruster', name: '쓰러스터', group: 'power', info: [I_REAL, I_EST, I_DB, I_DOT, I_WORD],
+          views: [barbellView('바벨', [['press', 'thruster_bb']], () => false), dbView(isDbThruster)]
+        },
+        {
+          key: 'erg', name: '머신 (ERG)', short: '머신', group: 'breath',
+          info: [['실제', '그날 평균 속도 그대로 1000m를 가면 걸리는 시간이에요. 쉬어 가며 탄 날도 들어 있어요.'], ['예상', '쉬지 않고 1000m를 한 번에 탄다면 걸릴 시간이에요. 4분 타기나 1500m처럼 길이가 다른 기록을 1000m로 바꿔서 같은 잣대로 봐요. 로잉에만 있어요.'], I_LOWER, ['로잉 칼로리', '칼로리로 탄 날, 1분에 몇 칼로리를 태웠는지예요. 클수록 좋아요.'], ['후반 체력', '마지막 세트가 첫 세트의 몇 %인지예요. 100%에 가까울수록 끝까지 같은 속도로 탄 거예요.'], ['로잉 · 스키 · 바이크 · 무중력 러닝', '모두 1000m 가는 시간으로 모아요. 기계마다 속도가 달라서 기계끼리는 비교하지 않아요.'], I_WORD],
+          views: [
+            {
+              ...plainView({ label: '로잉', unit: '초', lower: true, tag: '로잉 1000m', cap: '1000m 가는 시간 (그날 속도 그대로)' },
+                m => m.group === 'rowing' && ((m.series === 'split_500m' && m.value > 0) || (m.series === 'dist_4min' && m.value > 0)),
+                m => m.series === 'split_500m' ? m.value * 2 : 240000 / m.value),
+              est: { tag: '1000m 예상', cap: '1000m 가는 시간 (예상)', pts: rowEst, trend: estTrend(rowCfg, rowEst) }
+            },
+            plainView({ label: '로잉 칼로리', unit: 'cal', tag: '1분 칼로리', cap: '1분에 태운 칼로리', bigLast: true }, isSeries('rowing', 'cal_per_min')),
+            plainView({ label: '후반 체력', unit: '%', tag: '후반 체력', cap: '마지막 세트 ÷ 첫 세트', bigLast: true, aux: true }, isSeries('gymnastics', 'retention_machine')),
+            erg1k('스키', 'ski_1k'), erg1k('바이크', 'bike_1k'), erg1k('무중력 러닝', 'run_1k')
+          ]
+        },
+        {
+          key: 'run', name: '러닝', group: 'breath',
+          info: [['실제', '그날 평균 속도 그대로 5km를 가면 걸리는 시간이에요.'], ['예상', '3km를 뛰든 7km를 뛰든 5km 시간으로 바꾼 값이에요. 길게 뛸수록 느려지는 것도 계산에 넣어요.'], I_LOWER],
+          views: [{
+            ...plainView({ label: '러닝', unit: '분', lower: true, tag: '5km 시간', cap: '5km 뛰는 시간 (그날 속도 그대로)' }, runTest,
+              m => (m.distKm > 0 && m.timeSec > 0) ? (m.timeSec / 60) * (5 / m.distKm) : m.value),
+            est: { tag: '5km 예상', cap: '5km 뛰는 시간 (예상)', pts: runEst, trend: plainTrend(runEst, true, '분') }
+          }]
+        },
+        {
+          key: 'pullup', name: '맨몸 턱걸이', short: '턱걸이', group: 'body',
+          info: [['쉬지 않고 한 개수', '밴드 없이 철봉에서 내려오지 않고 한 번에 한 개수예요. 직접 잰 날만 점이 찍혀요.'], I_WORD],
+          views: [plainView({ label: '턱걸이', unit: '개', tag: '연속 개수', cap: '쉬지 않고 한 개수' }, isSeries('gymnastics', 'strict_pullup'))]
+        },
+        {
+          key: 'burpee', name: '버피', group: 'body',
+          info: [['후반 체력', '마지막 세트 속도가 첫 세트의 몇 %인지예요. 100%에 가까울수록 끝까지 같은 속도로 한 거예요.'], ['빠르기', '지치기 전 첫 세트에서 1분에 몇 개 했는지예요.'], I_WORD],
+          views: [
+            plainView({ label: '후반 체력', unit: '%', tag: '후반 체력', cap: '끝까지 버틴 정도 (마지막 세트 ÷ 첫 세트)', bigLast: true }, isSeries('gymnastics', 'retention_burpee')),
+            plainView({ label: '빠르기', unit: '개/분', tag: '1분 개수', cap: '첫 세트에서 1분에 한 개수', bigLast: true }, isSeries('gymnastics', 'burpee_per_min'))
+          ]
+        },
+        {
+          key: 'jump', name: '줄넘기', group: 'body',
+          info: [['1분 개수', '한 번씩 넘기로 넘은 개수를 걸린 시간으로 나눈 값이에요. 예: 400개를 4분에 하면 1분 100개.']],
+          views: [plainView({ label: '줄넘기', unit: '개/분', tag: '1분 개수', cap: '1분 동안 넘은 개수 (한 번씩 넘기)', bigLast: true }, isSeries('jumprope', 'per_min'))]
+        },
+        {
+          key: 'wallball', name: '월볼', group: 'body',
+          info: [['실제', '월볼을 1분에 몇 개 던졌는지예요. 던진 개수를 던진 시간으로 나눠요.'], ['예상', '공 무게가 달라도 비교할 수 있게 14lb 공 기준으로 바꾼 값이에요. 10lb로 던진 날은 개수를 8%쯤 줄여서 계산해요. 이 비율은 논문 값이 아니라, 몸과 공을 들어 올리는 일의 양으로 계산한 어림값이에요.'], ['연한 점', '다른 동작 바로 뒤에 했거나 쉬어 가며 던진 날이에요. 조건이 달라서 흐름 계산에서는 빼요.'], ['공 무게', '그날 던진 공의 무게예요. 1lb는 약 0.45kg이에요.']],
+          views: [
+            {
+              ...plainView({ label: '빠르기', unit: '개/분', tag: '1분 개수', cap: '1분에 던진 개수', bigLast: true }, wbTest, null, wbLight),
+              est: { tag: '14lb 기준 1분', cap: '14lb 공으로 쉬지 않고 던질 때 1분 개수 (예상)', pts: wbEst, trend: plainTrend(wbEst, false, '개/분') }
+            },
+            plainView({ label: '공 무게', unit: 'lb', tag: '공 무게', cap: '그날 던진 공 무게', bigLast: true, aux: true, noTrend: true }, isSeries('wallball', 'weight_lb'))
+          ]
+        }
+      ];
+
+      // Anything else Claude writes to the sheet shows up by itself: listed below until it has 3 records, then it gets a graph
+      const KNOWN = new Set(['snatch/barbell', 'snatch/dumbbell', 'snatch/kettlebell', 'snatch/wod_per_min', 'clean/barbell', 'clean/dumbbell', 'deadlift/deadlift', 'deadlift/rdl',
+        'press/strict_press', 'press/push_press', 'press/thruster_bb', 'press/thruster_db', 'press/db_press', 'rowing/split_500m', 'rowing/dist_4min', 'rowing/cal_per_min',
+        'erg/ski_1k', 'erg/bike_1k', 'erg/run_1k', 'running/run_5k', 'running/pace_km', 'gymnastics/strict_pullup', 'gymnastics/retention_burpee', 'gymnastics/retention_machine',
+        'gymnastics/burpee_per_min', 'jumprope/per_min', 'wallball/per_min', 'wallball/weight_lb', 'wallball/reps']);
+      const extra = new Map();
+      metricRows(m => !KNOWN.has(m.group + '/' + m.series)).forEach(r => {
+        const k = r.m.group + '/' + r.m.series;
+        if (!extra.has(k)) extra.set(k, r.m);
+        else extra.set(k, { ...extra.get(k), label: r.m.label || extra.get(k).label });
+      });
+      extra.forEach((m, k) => {
+        const [g, s] = k.split('/');
+        const lower = m.unit === '초' || m.unit === '분';
+        list.push({
+          key: 'x_' + k.replace(/[^a-zA-Z0-9]/g, '_'), name: m.label || k, group: m.unit === 'kg' ? 'power' : 'body',
+          info: [['기록', '그날 적은 값 그대로예요.'], I_WORD],
+          views: [plainView({ label: m.label || k, unit: m.unit || '', lower, tag: m.unit === 'kg' ? '무게' : '', cap: '그날 기록' }, isSeries(g, s))]
+        });
+      });
+
+      list.forEach(mv => {
+        mv.maxPts = Math.max(0, ...mv.views.map(v => Math.max(v.pts.length, v.est ? v.est.pts.length : 0)));
+        mv.status = movementStatus(mv);
+      });
+      return list;
+    }
+    const growthMode = () => ((STATE.settings.growthMode || {}).all === 'est' ? 'est' : 'real');
+    const bestPt = (pts, lower) => pts.reduce((a, b) => (lower ? b.value < a.value : b.value > a.value) ? b : a, pts[0]);
+    const heavyPts = pts => { const h = pts.filter(p => !p.light); return h.length ? h : pts; };
+    // The movement's status comes from its first main graph that has a trend; the value shown on the row comes from the same graph
+    function movementStatus(mv) {
+      const main = mv.views.filter(v => !v.aux);
+      for (const v of main) {
+        const tr = v.est && v.est.trend ? v.est.trend : (!v.est ? v.trend : null);
+        if (tr) return { state: tr.state, view: v };
       }
-      const vals = pts.map(p => p.value);
-      const trend = isEst ? metric.trend : null;
-      const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : trend ? [...vals, trend.startV, trend.endV] : vals;
-      // Estimate view: two near-equal values would squash the axis, so keep a minimum range around them
-      const lo = Math.min(...scaleVals), hi = Math.max(...scaleVals), minRange = isEst ? (metric.unit === '초' ? 10 : 5) : 0;
-      const padLo = hi - lo < minRange ? (lo + hi - minRange) / 2 : lo, padHi = hi - lo < minRange ? (lo + hi + minRange) / 2 : hi;
-      const scale = niceScale(padLo, padHi, 4);
-      const W = 540, H = compact ? 190 : 210;
-      const pL = 18, pR = 66, pT = 34, pB = 30;
-      const plotW = W - pL - pR, plotH = H - pT - pB;
+      const first = main.find(v => v.pts.length) || mv.views.find(v => v.pts.length) || mv.views[0];
+      const n = first ? heavyPts(first.est && first.est.pts.length ? first.est.pts : first.pts).length : 0;
+      return { state: 'none', n, view: first };
+    }
+    function statusChip(st) {
+      return st.state === 'none' ? [`기록 ${st.n}번`, 'var(--muted)'] : STATUS_WORD[st.state];
+    }
+    // What one graph shows in the current mode
+    function viewOut(v, mode) {
+      const useEst = mode === 'est' && !!v.est;
+      const src = useEst ? v.est : v;
+      const pts = src.pts, unit = v.unit, lower = !!v.lower;
+      const o = { label: v.label, cap: src.cap || v.cap, tag: src.tag || v.tag, unit, lower, pts, isEst: useEst, kinds: v.kinds || '', trend: null, big: '', word: '', tone: 'var(--muted)', sub: '', empty: '' };
+      if (!pts.length) {
+        o.empty = useEst ? '예상으로 바꿀 수 있는 기록이 아직 없어요.' : (v.empty || '아직 기록이 없어요.');
+        return o;
+      }
+      const heavy = heavyPts(pts), best = bestPt(heavy, lower), last = pts[pts.length - 1], first = pts[0];
+      const n = heavy.length;
+      if (useEst) {
+        const tr = v.est.trend;
+        if (tr) {
+          o.trend = tr;
+          o.big = approxG(unit === 'kg' ? Math.round(tr.endV) : tr.endV, unit);
+          [o.word, o.tone] = STATUS_WORD[tr.state];
+          const pm = Math.round(tr.perMonth * 10) / 10;
+          o.sub = pm === 0 ? '한 달 변화 거의 없음' : lower ? `한 달에 약 ${unit === '분' ? Math.round(Math.abs(pm) * 60) + '초' : Math.abs(pm) + '초'} ${pm < 0 ? '빨라짐' : '느려짐'}` : `한 달에 약 ${pm > 0 ? '+' : '-'}${fmtAxis(Math.abs(pm), unit)}`;
+          const idle = Math.round(dayNum(getKstToday()) - dayNum(tr.to));
+          if (idle > 60) o.sub += ` · 추세는 ${mmdd(tr.to)}까지`;
+        } else {
+          o.big = approxG(best.value, unit);
+          o.word = `기록 ${n}번`;
+          o.sub = '3번부터 추세선이 생겨요';
+        }
+        o.valTxt = o.big;
+        return o;
+      }
+      const showPt = v.bigLast ? last : best;
+      o.big = fmtG(showPt.value, unit);
+      if (!v.est && v.trend && !v.noTrend) [o.word, o.tone] = STATUS_WORD[v.trend.state];
+      else if (!v.est && n < 3) o.word = `기록 ${n}번`;
+      else o.word = v.bigLast ? `최근 ${mmdd(last.date)}` : `최고 ${mmdd(best.date)}`;
+      if (v.bigLast) o.sub = best !== last ? `최고 ${fmtG(best.value, unit)} (${mmdd(best.date)})` : (pts.length > 1 ? '지금이 최고예요' : '');
+      else o.sub = first.date !== best.date ? `첫 기록 ${fmtG(first.value, unit)} (${mmdd(first.date)})` : '';
+      o.valTxt = o.big;
+      return o;
+    }
 
-      // Time-proportional X-axis (actual date gaps!)
-      const times = pts.map(p => new Date(p.date + 'T00:00:00').getTime());
-      const minT = Math.min(...times), maxT = Math.max(...times);
-      const spanT = maxT - minT;
-      const gx = (t, idx) => pts.length === 1 ? pL + plotW * 0.5 : (spanT > 0 ? pL + ((t - minT) / spanT) * plotW : pL + (idx / (pts.length - 1)) * plotW);
-      const gy = v => pT + plotH - ((v - scale.min) / Math.max(scale.max - scale.min, 1)) * plotH;
-
-      const coords = pts.map((p, i) => ({ x: gx(times[i], i), y: gy(p.value), ...p }));
-      const selIdx = typeof UI.chartSelected[chartId] === 'number' && UI.chartSelected[chartId] < coords.length
-        ? UI.chartSelected[chartId]
-        : coords.length - 1;
-      const active = coords[selIdx];
-
-      // Estimate view: every record is one dot, and the line is the fitted trend (not dot-to-dot)
-      const tx = d => pL + ((new Date(d + 'T00:00:00').getTime() - minT) / Math.max(spanT, 1)) * plotW;
-      const lineCoords = !isEst ? coords : trend ? [{ x: tx(trend.from), y: gy(trend.startV) }, { x: tx(trend.to), y: gy(trend.endV) }] : [];
-      const lineD = lineCoords.length > 1 ? (isEst ? `M ${lineCoords[0].x.toFixed(1)} ${lineCoords[0].y.toFixed(1)} L ${lineCoords[1].x.toFixed(1)} ${lineCoords[1].y.toFixed(1)}` : smoothPath(lineCoords)) : '';
-      const areaD = lineCoords.length > 1
-        ? `${lineD} L ${lineCoords[lineCoords.length-1].x.toFixed(1)} ${(pT + plotH).toFixed(1)} L ${lineCoords[0].x.toFixed(1)} ${(pT + plotH).toFixed(1)} Z`
-        : '';
-      const lblVal = v => fmtVal(v, isEst && metric.unit === '초' ? '초' : '');
-      const gradId = `grad_${chartId.replace(/[^a-zA-Z0-9]/g,'')}`;
-
-      // Show value label above points when <= 7 points or on first/last/active/PR (zero overlap!)
-      const heavyVals = isEst ? pts.filter(p => !p.light).map(p => p.value) : [];
-      const prVals = heavyVals.length ? heavyVals : vals;
-      const bestV = metric.lower ? Math.min(...prVals) : Math.max(...prVals);
-      const labelIndices = new Set([0, coords.length - 1, selIdx]);
-      if (coords.length <= 7) coords.forEach((_, i) => labelIndices.add(i));
-
-      return `<div data-no-swipe="true" style="position:relative;width:100%">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5" style="min-height:24px">
-          <div class="flex flex-wrap items-center gap-2 text-xs" style="color:var(--fg2)">
-            <span class="num" style="color:var(--muted)">${active.date.slice(2).replace(/-/g,'.')}</span>
-            <strong class="num text-sm" style="color:${metric.color}">${isEst ? '예상 ' : ''}${esc(fmtVal(active.value, metric.unit))}</strong>
-            ${active.note ? `<span style="color:var(--muted)">${esc(active.note)}</span>` : ''}
-            ${isEst && active.light ? `<span style="color:var(--muted)">(가볍게 든 날이라 추세에서 뺐어요)</span>` : ''}
-          </div>
-          ${typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
-        </div>
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
-          <defs>
-            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${metric.color}" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="${metric.color}" stop-opacity="0.0"/>
-            </linearGradient>
-          </defs>
-          ${scale.ticks.map(tv => {
-            const y = gy(tv);
-            return `<line x1="${pL}" x2="${W - pR}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>
-                    <text x="${W - pR + 12}" y="${y + 4}" text-anchor="start" font-size="12.5" fill="var(--muted)" class="num">${esc(fmtVal(tv, metric.unit))}</text>`;
-          }).join('')}
-          ${typeof metric.target === 'number' ? `<line x1="${pL}" x2="${W - pR}" y1="${gy(metric.target)}" y2="${gy(metric.target)}" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.75"/>` : ''}
-          <line x1="${active.x}" x2="${active.x}" y1="${pT - 6}" y2="${pT + plotH}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
-          ${areaD ? `<path d="${areaD}" fill="url(#${gradId})"/>` : ''}
-          ${lineD ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-          ${coords.map((pt, idx) => {
-            const isSel = idx === selIdx;
-            const isLight = isEst && !!pt.light;
-            const isPR = pt.value === bestV && coords.length > 1 && !isLight;
-            const mark = isLight
-              ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 4.6 : 3.6}" fill="${metric.color}" opacity="${isSel ? 0.75 : 0.38}"/>`
-              : isEst
-                ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5.6 : 4.4}" fill="${metric.color}" stroke="var(--s1)" stroke-width="1.6"/>`
-                : `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5 : 3.8}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.8 : 2.2}"/>`;
-            const showLbl = labelIndices.has(idx);
-            const prevPt = idx > 0 ? coords[idx - 1] : null;
-            const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 34 && idx !== selIdx && idx !== coords.length - 1;
-            const isLast = idx === coords.length - 1 && coords.length > 1;
-            const lblX = isLast ? pt.x - 4 : pt.x;
-            // Estimate view: a point sitting right under its close neighbour gets its label below, so the two don't collide
-            const lblBelow = isEst && prevPt && Math.abs(pt.x - prevPt.x) < 34 && pt.y > prevPt.y;
-            const lblAnchor = isLast ? 'end' : 'middle';
-            return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${idx})">
-              ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${metric.color}" opacity="0.2"/>` : ''}
-              ${mark}
-              ${showLbl && !tooClose && (!isLight || isSel) ? `<text x="${lblX}" y="${lblBelow ? pt.y + 22 : pt.y - 11}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(lblVal(pt.value))}</text>` : ''}
-              <circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent"/>
+    // Compact chart: three grid lines, every record a dot, best + latest labelled. Tap a dot to read that day's record.
+    function renderMiniChart(g, chartId) {
+      const pts = g.pts, unit = g.unit;
+      const W = 348, BASE = 100, PLOT = 78, X0 = 8, XW = 288;
+      const tr = g.trend;
+      const vals = pts.map(p => p.value).concat(tr ? [tr.startV, tr.endV] : []);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      const minRange = unit === '초' ? 10 : unit === '분' ? 2 : 4;
+      if (hi - lo < minRange) { const mid = (lo + hi) / 2; lo = mid - minRange / 2; hi = mid + minRange / 2; }
+      const pad = (hi - lo) * 0.2; lo -= pad; hi += pad;
+      if (lo < 0 && Math.min(...vals) >= 0) lo = 0;
+      const t0 = dayNum(pts[0].date), span = Math.max(dayNum(pts[pts.length - 1].date) - t0, 1);
+      const X = d => pts.length === 1 ? X0 + XW / 2 : X0 + ((dayNum(d) - t0) / span) * XW;
+      const Y = v => BASE - ((v - lo) / (hi - lo)) * PLOT;
+      const f = n => (Math.round(n * 10) / 10).toFixed(1);
+      const heavy = heavyPts(pts), best = bestPt(heavy, g.lower);
+      const line = tr ? [[X(tr.from), Y(tr.startV)], [X(tr.to), Y(tr.endV)]] : (g.isEst ? [] : heavy.map(p => [X(p.date), Y(p.value)]));
+      const lineD = line.length > 1 ? line.map((c, i) => `${i ? 'L' : 'M'} ${f(c[0])} ${f(c[1])}`).join(' ') : '';
+      const areaD = lineD ? `${lineD} L ${f(line[line.length - 1][0])} ${BASE} L ${f(line[0][0])} ${BASE} Z` : '';
+      const lastP = pts[pts.length - 1];
+      const selIdx = typeof UI.chartSelected[chartId] === 'number' && UI.chartSelected[chartId] < pts.length ? UI.chartSelected[chartId] : -1;
+      const sel = selIdx >= 0 ? pts[selIdx] : null;
+      const mk = p => ({ x: Math.min(Math.max(X(p.date), 18), 286), y: Math.max(Y(p.value) - 9, 11), text: fmtAxis(p.value, unit) });
+      const a = mk(best), b = best === lastP ? null : mk(lastP);
+      if (b && Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 14) b.y = Math.min(b.y + 24, BASE - 4);
+      const shown = sel || lastP;
+      const caption = `${sel ? '' : '최근 '}${mmdd(shown.date)} · ${fmtG(shown.value, unit)}${shown.note ? ' · ' + shown.note : ''}${shown.light ? ' (조건이 달라서 흐름 계산에서 뺐어요)' : ''}`;
+      return `<div data-no-swipe="true">
+        <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible">
+          ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(unit === '초' || unit === '분' ? v : Math.round(v), unit))}</text>`; }).join('')}
+          ${areaD ? `<path d="${areaD}" fill="var(--accent)" opacity="0.10"/>` : ''}
+          ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+          ${pts.map((p, i) => {
+            const cx = f(X(p.date)), cy = f(Y(p.value)), on = i === selIdx;
+            return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${on ? -1 : i})">
+              ${on ? `<circle cx="${cx}" cy="${cy}" r="9" fill="var(--accent)" opacity="0.22"/>` : ''}
+              ${p.light ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--accent)" opacity="${on ? 0.8 : 0.4}"/>` : `<circle cx="${cx}" cy="${cy}" r="${on ? 5 : 4.2}" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.4"/>`}
+              <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
             </g>`;
           }).join('')}
-          <text x="${pL}" y="${H - 6}" text-anchor="start" font-size="12.5" fill="var(--muted)" class="num">${pts[0].date.slice(5).replace('-','.')}</text>
-          ${pts.length > 1 ? `<text x="${W - pR}" y="${H - 6}" text-anchor="end" font-size="12.5" fill="var(--muted)" class="num">${pts[pts.length-1].date.slice(5).replace('-','.')}</text>` : ''}
+          <text x="${f(a.x)}" y="${f(a.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(a.text)}</text>
+          ${b ? `<text x="${f(b.x)}" y="${f(b.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(b.text)}</text>` : ''}
+          <text x="4" y="120" font-size="11" fill="var(--muted)" class="num">${mmdd(pts[0].date)}</text>
+          ${pts.length > 1 ? `<text x="300" y="120" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${mmdd(lastP.date)}</text>` : ''}
+        </svg>
+        <div class="gr-note">${esc(caption)}</div>
+        ${g.kinds ? `<div class="gr-note">${esc(g.kinds)}</div>` : ''}
+      </div>`;
+    }
+
+    // 종목 균형: best record ÷ goal on five axes (goals come from the profile tab of the sheet)
+    function radarAxes() {
+      const T = STATE.profile.radar;
+      if (!T) return null;
+      const best = (g, s) => { const r = metricRows(isSeries(g, s)); return r.length ? Math.max(...r.map(x => x.m.value)) : 0; };
+      const retGoal = (STATE.profile.plan.retestGoals.find(g => String(g.metric || '').replace(/\s+/g, '') === 'gymnastics/retention_burpee') || {}).target || 70;
+      const ax = (label, cur, goal, unit) => ({ label, cur, goal, unit, score: goal > 0 ? Math.max(0, Math.min(100, Math.round((cur / goal) * 100))) : 0 });
+      return [
+        ax('스내치', best('snatch', 'barbell'), T.snatch, 'kg'),
+        ax('클린', best('clean', 'barbell'), T.clean, 'kg'),
+        ax('로잉', best('rowing', 'dist_4min'), T.rowing, 'm'),
+        ax('후반 체력', best('gymnastics', 'retention_burpee'), retGoal, '%'),
+        ax('턱걸이', best('gymnastics', 'strict_pullup'), T.pullup, '개')
+      ];
+    }
+    function renderRadarChart() {
+      const axes = radarAxes();
+      if (!axes) return '';
+      const cx = 174, cy = 104, R = 66;
+      const pt = (i, ratio) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / 5; return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio]; };
+      const f = n => n.toFixed(1);
+      const ring = r => axes.map((_, i) => pt(i, r).map(f).join(',')).join(' ');
+      const poly = axes.map((a, i) => pt(i, Math.max(0.12, a.score / 100)).map(f).join(',')).join(' ');
+      const LBL = [[174, 16, 'middle'], [250, 86, 'start'], [218.9, 173.5, 'start'], [129.1, 173.5, 'end'], [98, 86, 'end']];
+      const weakest = axes.reduce((a, b) => b.score < a.score ? b : a, axes[0]);
+      const allDone = axes.every(a => a.score >= 100);
+      const infoRows = [
+        ['목표는 누가 정했나요', '앱을 만들 때 Claude가 그때까지의 기록을 보고 "다시 재 볼 때 닿을 만한 값"으로 넣어 둔 값이에요. 지금은 시트의 프로필 탭에 적혀 있어요.'],
+        ['바꾸고 싶으면', 'Claude에게 "스내치 목표 45로 바꿔줘"처럼 말하면 시트의 목표 줄만 고쳐요. 앱은 그 값을 읽기만 해요.'],
+        ['퍼센트는 어떻게 계산하나요', `지금 최고 기록 ÷ 목표예요. 예: ${axes[0].label} ${axes[0].cur}${axes[0].unit} ÷ ${axes[0].goal}${axes[0].unit} = ${axes[0].score}%. 목표를 넘으면 100%로 표시해요.`],
+        ['오각형 읽는 법', '넓고 고르게 펴질수록 좋아요. 안쪽으로 들어간 꼭짓점이 지금 가장 약한 곳이에요.']
+      ];
+      return `<div class="card" style="padding:8px 16px 14px">
+        <div class="flex items-center" style="gap:2px">
+          <h2 class="card-title" style="font-size:16px">종목 균형</h2>
+          <button type="button" class="gr-i ${UI.radarInfo ? 'on' : ''}" onclick="UI.radarInfo=!UI.radarInfo;render()" aria-expanded="${!!UI.radarInfo}" aria-label="종목 균형 설명 보기">${ic('info', 18)}</button>
+        </div>
+        <div class="text-xs" style="color:var(--fg2);line-height:1.6">목표를 100으로 봤을 때 지금 어디까지 왔는지예요. ${allDone ? '지금은 다섯 가지 모두 목표에 닿았어요.' : `지금은 <strong style="color:var(--fg)">${esc(weakest.label)}</strong>${josa(weakest.label, '이', '가')} 목표에서 가장 멀어요.`}</div>
+        ${UI.radarInfo ? renderInfoCard('종목 균형, 이렇게 읽어요', infoRows, 'UI.radarInfo=false;render()') : ''}
+        <svg role="img" aria-label="종목 균형 오각형. ${axes.map(a => `${a.label} ${a.score}`).join(', ')}" viewBox="0 0 348 206" style="width:100%;max-width:440px;height:auto;display:block;margin:4px auto 0">
+          ${[0.33, 0.66, 1].map(r => `<polygon points="${ring(r)}" fill="none" stroke="var(--line-strong)" stroke-width="1"/>`).join('')}
+          ${axes.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="var(--line)" stroke-width="1"/>`; }).join('')}
+          <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+          ${axes.map((a, i) => { const [x, y] = pt(i, Math.max(0.12, a.score / 100)); return `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.2"/>`; }).join('')}
+          ${axes.map((a, i) => { const [x, y, anc] = LBL[i]; return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="12.5" font-weight="700" fill="var(--fg)">${esc(a.label)} ${a.score}%</text>
+            <text x="${x}" y="${y + 14}" text-anchor="${anc}" font-size="10.5" fill="var(--fg2)" class="num">${a.cur}${esc(a.unit)} / 목표 ${a.goal}${esc(a.unit)}</text>`; }).join('')}
         </svg>
       </div>`;
     }
-
-    // 5-Axis CrossFit Balance Radar Chart (Snatch, Clean, Pull-up/Press, Rowing Engine, Endurance Retention)
-    function renderRadarChart() {
-      const T = STATE.profile.radar;
-      if (!T) return '';
-      const rowBase = T.rowingBase > 0 && T.rowingBase < T.rowing ? T.rowingBase : 0;
-      const cat = getMetricCatalog();
-      const getLatest = k => { const m = cat.find(x=>x.key===k); return m?.pts.length ? Math.max(...m.pts.map(p=>p.value)) : 0; };
-      const axes = [
-        { label: '스내치', score: Math.min(100, Math.round((getLatest('snatch') / T.snatch) * 100)), sub: `${getLatest('snatch')}kg` },
-        { label: '클린', score: Math.min(100, Math.round((getLatest('clean') / T.clean) * 100)), sub: `${getLatest('clean')}kg` },
-        { label: '로잉 엔진', score: Math.min(100, Math.max(0, Math.round(((getLatest('rowing') - rowBase) / (T.rowing - rowBase)) * 100))), sub: `${getLatest('rowing')}m` },
-        { label: '후반 유지력', score: Math.min(100, Math.max(20, getLatest('burpee_ret'))), sub: `${getLatest('burpee_ret')}%` },
-        { label: '상체·턱걸이', score: Math.min(100, Math.round((getLatest('pullup') / T.pullup) * 100)), sub: `${getLatest('pullup')}회` }
-      ];
-      const cx = 135, cy = 112, R = 74;
-      const pt = (idx, ratio) => {
-        const ang = (-Math.PI / 2) + (idx * 2 * Math.PI / 5);
-        return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio];
-      };
-      const rings = [0.33, 0.66, 1.0].map(r => axes.map((_, i) => pt(i, r).join(',')).join(' '));
-      const poly = axes.map((a, i) => pt(i, Math.max(0.18, a.score / 100)).join(',')).join(' ');
-      return `<div class="card">
-        <div class="card-header">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h2 class="card-title">${ic('target', 16)} 5대 운동 능력 밸런스</h2>
-              <button class="info-btn" onclick="openInfo('radar')" aria-label="5대 운동 능력 설명">${ic('info', 15)}</button>
-            </div>
-            <p class="card-sub">내 강점과 키워야 할 영역을 한눈에</p>
-          </div>
+    function renderInfoCard(title, rows, closeJs) {
+      return `<div class="gr-info">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="font-bold" style="font-size:14px">${esc(title)}</div>
+          <button type="button" class="gr-x" onclick="${closeJs}" aria-label="설명 닫기">${ic('x', 16)}</button>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <svg viewBox="0 0 270 226" style="width:100%;max-width:255px;height:auto;margin:0 auto;display:block">
-            ${rings.map(pts => `<polygon points="${pts}" fill="none" stroke="var(--line-strong)" stroke-width="1"/>`).join('')}
-            ${axes.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`; }).join('')}
-            <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
-            ${axes.map((a, i) => {
-              const [x, y] = pt(i, Math.max(0.18, a.score / 100));
-              const [lx, ly] = pt(i, 1.24);
-              return `<circle cx="${x}" cy="${y}" r="3.6" fill="var(--accent)"/>
-                <text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="700" fill="var(--fg)">${a.label}</text>`;
-            }).join('')}
-          </svg>
-          <div style="flex:1;min-width:190px" class="hairline-list">
-            ${axes.map(a => `<div class="row-item flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-bold">${a.label}</div>
-                <div class="text-xs mono" style="color:var(--muted)">현재 ${a.sub}</div>
-              </div>
-              <div style="width:110px">
-                <div class="flex justify-between text-xs mono mb-1">
-                  <span style="color:var(--muted)">목표 대비</span>
-                  <strong style="color:${a.score>=80?'var(--accent)':a.score>=60?'var(--sky)':'var(--amber)'}">${a.score}%</strong>
-                </div>
-                <div class="gauge-track"><div class="gauge-fill" style="width:${a.score}%;background:${a.score>=80?'var(--accent)':a.score>=60?'var(--sky)':'var(--amber)'}"></div></div>
-              </div>
-            </div>`).join('')}
-          </div>
-        </div>
+        ${rows.map(([t, d]) => `<div class="gr-info-row"><div class="gr-info-pill">${esc(t)}</div><div style="font-size:13.5px;line-height:1.65">${esc(d)}</div></div>`).join('')}
       </div>`;
+    }
+    // Korean particle that depends on whether the last syllable ends in a consonant
+    function josa(word, withFinal, noFinal) {
+      const c = String(word || '').trim().slice(-1).charCodeAt(0);
+      if (!(c >= 0xAC00 && c <= 0xD7A3)) return noFinal;
+      return (c - 0xAC00) % 28 ? withFinal : noFinal;
     }
 
     // =========================================================================
@@ -1232,12 +1239,14 @@
     }
     // Optional extras used only by the "예상" view: reps (max unbroken reps at that weight), rir (reps left in the tank),
     // fmt (strength / emom / amrap / fortime / interval), after (done after other work or out of breath), tested (a true nRM test),
-    // easy (not an all-out effort), skip (leave out), distM + timeSec (one continuous rowing piece).
+    // easy (not an all-out effort), skip (leave out), distM + timeSec (one continuous rowing piece),
+    // var (how the lift was done: 파워스내치, 행 파워클린 ...), lb (wall ball weight), distKm + timeSec (a run of any length).
     function metricFromRaw(x) {
       const o = { group: String(x.group), series: String(x.series), label: String(x.label || ''), value: Number(x.value), unit: String(x.unit || ''), note: String(x.note || '') };
-      ['reps', 'rir', 'distM', 'timeSec'].forEach(k => { if (x[k] !== undefined && x[k] !== null && x[k] !== '' && isFinite(Number(x[k]))) o[k] = Number(x[k]); });
+      ['reps', 'rir', 'distM', 'timeSec', 'distKm', 'lb'].forEach(k => { if (x[k] !== undefined && x[k] !== null && x[k] !== '' && isFinite(Number(x[k]))) o[k] = Number(x[k]); });
       ['after', 'tested', 'easy', 'skip'].forEach(k => { if (x[k] === true || x[k] === 'true' || x[k] === 1) o[k] = true; });
       if (x.fmt) o.fmt = String(x.fmt).toLowerCase();
+      if (x.var) o.var = String(x.var).trim();
       return o;
     }
     function rowToWorkout(r, i) {
@@ -1414,14 +1423,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // =========================================================================
     function renderHome(r) {
       const restWarn = r.daysSince >= 3;
-      const catalog = getMetricCatalog();
-      const homeKeys = STATE.settings.homeMetrics || ['snatch', 'clean', 'rowing', 'deadlift', 'running'];
-      const selectedMetrics = homeKeys.map(k => catalog.find(m => m.key === k)).filter(Boolean);
-      if (!selectedMetrics.some(m => m.key === UI.homeMetricKey) && selectedMetrics[0]) {
-        UI.homeMetricKey = selectedMetrics[0].key;
-      }
-      const activeMetric = selectedMetrics.find(m => m.key === UI.homeMetricKey) || catalog[0];
-
       const kstToday = getKstToday();
       const kstTomorrow = addDaysDate(kstToday, 1);
       const kstHHMM = getKstTimeHHMM();
@@ -1468,79 +1469,59 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 ${pred.predictedResult ? `<div class="row-item"><strong style="color:var(--sky)">예상 결과</strong> · ${esc(pred.predictedResult)}</div>` : ''}
                 ${pred.pacingPlan ? `<div class="row-item"><strong style="color:var(--fg)">페이스 전략</strong> · ${esc(pred.pacingPlan)}</div>` : ''}
                 ${pred.injuryNote ? `<div class="row-item"><strong style="color:var(--amber)">부상 주의</strong> · ${esc(pred.injuryNote)}</div>` : ''}
+                ${pred.historicalBasis ? `<div class="row-item" style="white-space:pre-line"><strong style="color:var(--fg)">근거 기록</strong> · ${esc(pred.historicalBasis)}</div>` : ''}
+                ${UI.pendingFullId === p.id && p.fullText ? `<div class="row-item" style="white-space:pre-line;cursor:auto" onclick="event.stopPropagation()">${esc(p.fullText)}</div>` : ''}
               </div>` : ''}
 
               <div class="flex flex-wrap gap-2">
-                ${isOpen && p.fullText ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();setTab('coach')">${ic('book', 14)} 클로드 답변 전체 보기</button>` : ''}
+                ${isOpen && p.fullText ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();UI.pendingFullId=UI.pendingFullId==='${p.id}'?null:'${p.id}';render()">${ic('book', 14)} ${UI.pendingFullId === p.id ? '클로드 답변 접기' : '클로드 답변 전체 보기'}</button>` : ''}
                 <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="event.stopPropagation();discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
               </div>
               ${isCheckinDue ? `<p class="text-xs" style="color:var(--muted);margin:10px 0 0">다녀오셨다면 클로드에게 "와드 결과"라고 말하고 결과를 알려 주세요.</p>` : ''}
             </div>`;
           }).join('')
-        : '';
+        : (() => {
+            const hasSheet = !!sheetIdFromUrl(STATE.settings.sheetUrl);
+            return hasSheet ? `<div class="card">
+              <h2 class="card-title mb-2">${ic('calendar', 18)} 예정된 운동이 없어요</h2>
+              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내면, 1~2분 안에 여기에 전략이 떠요. 운동 뒤에는 "와드 결과"라고 말하고 결과를 알려 주세요.</p>
+            </div>` : `<div class="card">
+              <h2 class="card-title mb-2">${ic('info', 18)} 데이터 시트를 아직 연결하지 않았어요</h2>
+              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">설정에서 구글시트 주소를 한 번 붙여넣으면, 클로드가 적어 둔 전략과 기록을 여기서 볼 수 있어요.</p>
+              <button type="button" class="btn btn-primary btn-sm mt-3" onclick="UI.settingsOpen=true;render()">${ic('sliders', 14)} 설정 열기</button>
+            </div>`;
+          })();
 
-      const selectablePool = catalog.slice(0, 8);
+      // 요즘 성장: three movements, the ones that are moving first
+      const order = { up: 0, down: 1, flat: 2, none: 3 };
+      const growthRows = getMovements().filter(m => m.maxPts >= 3 && m.status.view).sort((a, b) => order[a.status.state] - order[b.status.state]).slice(0, 3);
+      const growthCard = growthRows.length ? `<div class="card">
+              <div class="card-header" style="margin-bottom:6px">
+                <h2 class="card-title">${ic('chart', 18)} 요즘 성장</h2>
+                <button class="btn btn-sm btn-ghost" onclick="setTab('growth')">전체 보기 ${ic('chevronRight', 14)}</button>
+              </div>
+              <div class="hairline-list">
+                ${growthRows.map(mv => {
+                  const pv = viewOut(mv.status.view, growthMode()), [word, tone] = statusChip(mv.status);
+                  return `<button type="button" class="row-item w-full flex items-center justify-between gap-2 text-left" style="background:transparent;border:0;cursor:pointer;color:var(--fg)" onclick="openGrowth('${mv.key}')">
+                    <span class="text-sm font-semibold" style="min-width:0">${esc(mv.name)} <span style="font-size:11px;font-weight:500;color:var(--fg2)">${esc(pv.tag || '')}</span></span>
+                    <span class="flex items-center gap-2.5" style="flex-shrink:0"><span class="num font-bold text-sm">${esc(pv.valTxt || '')}</span><span style="font-size:12px;font-weight:600;color:${tone}">${esc(word)}</span></span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>` : '';
 
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">${STATE.profile.name ? esc(STATE.profile.name) + '님의 ' : ''}오늘 컨디션</h1>
+            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">오늘</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘 ${r.todayStr} (${dowKr(r.todayStr)}) · 누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.daysSinceLabel}</p>
           </div>
         </div>
 
+        ${UI.syncState && !UI.syncState.ok && !UI.syncState.busy ? `<div class="p-3 text-xs" style="border-radius:10px;background:var(--coral-soft);color:var(--coral);font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
+
         ${pendingHtml}
-
-        <!-- Home Selectable Core Metric Summary + Chart -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h2 class="card-title">${ic('chart', 16)} 핵심 운동 지표 요약</h2>
-                <button type="button" class="info-btn" onclick="openInfo('home_summary')" aria-label="핵심 운동 지표 전체 설명">${ic('info', 15)}</button>
-              </div>
-              <p class="card-sub">종목을 누르면 아래 그래프가 바로 바뀝니다</p>
-            </div>
-            <button class="btn btn-sm btn-ghost" onclick="UI.homePickerOpen=!UI.homePickerOpen;render()">${ic('sliders', 14)} 표시항목</button>
-          </div>
-
-          ${UI.homePickerOpen ? `<div class="mb-3 p-3" style="background:var(--s2);border-radius:12px;border:1px solid var(--line)">
-            <div class="text-xs font-semibold mb-2" style="color:var(--fg2)">홈에 띄울 종목을 골라주세요 (1~5개 추천)</div>
-            <div class="flex flex-wrap gap-1.5">
-              ${selectablePool.map(m => {
-                const on = homeKeys.includes(m.key);
-                return `<button class="chip ${on?'active':''}" onclick="toggleHomeMetric('${m.key}')">${esc(m.short)}</button>`;
-              }).join('')}
-            </div>
-          </div>` : ''}
-
-          <div class="metric-strip mb-3" data-no-swipe="true">
-            ${selectedMetrics.map(m => {
-              const st = getMetricStats(m);
-              const isAct = m.key === activeMetric.key;
-              const deltaNum = fmtDelta(st.diff, m.unit);
-              const deltaPrefix = st.count <= 1 ? '' : (st.periodLabel === '첫 기록' ? '첫 기록 대비 ' : `${st.periodLabel}보다 `);
-              const deltaCol = st.count <= 1 || st.diff === 0 ? 'var(--muted)' : st.improved ? 'var(--accent)' : 'var(--amber)';
-              return `<button type="button" class="metric-tile ${isAct?'active':''}" onclick="UI.homeMetricKey='${m.key}';render()">
-                <span class="text-xs font-medium" style="color:var(--muted)">${esc(m.short)}</span>
-                <span class="val num" style="color:${isAct ? m.color : 'var(--fg)'}">${st.best !== null ? esc(fmtVal(st.best, m.unit)) : '-'}</span>
-                <span style="font-size:11.5px;font-weight:500;letter-spacing:-0.01em;line-height:1.35;color:${deltaCol}">${st.count<=1?'첫 기록':`${esc(deltaPrefix)}<span class="num font-semibold">${esc(deltaNum)}</span>`}</span>
-              </button>`;
-            }).join('')}
-          </div>
-
-          ${(() => {
-            const st = getMetricStats(activeMetric);
-            if (!st.count) return '';
-            const spanTxt = st.count > 1 && st.periodLabel !== '첫 기록' ? `${st.periodLabel} ` : '';
-            return `<div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 text-xs" style="padding:0 2px;color:var(--fg2)">
-              <span><strong style="color:var(--fg)">${esc(activeMetric.label)}</strong> · ${esc(activeMetric.unitDesc)}</span>
-              <span style="color:var(--muted)">${spanTxt}<span class="num">${esc(fmtVal(st.first, activeMetric.unit))}</span> → 최고 <span class="num font-semibold" style="color:var(--fg)">${esc(fmtVal(st.best, activeMetric.unit))}</span></span>
-            </div>`;
-          })()}
-
-          ${renderCleanChart(activeMetric, 'home_' + activeMetric.key, true)}
-        </div>
 
         <div class="fold-grid">
           <!-- LEFT: Weekly Rhythm + Single Consolidated Coach Highlight Card -->
@@ -1619,6 +1600,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
           <!-- RIGHT: Retest Goals + Aux Checklist -->
           <div class="space-y-4">
+            ${growthCard}
             <!-- Goals from the profile -->
             <div class="card">
               <div class="card-header">
@@ -1662,218 +1644,78 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     }
 
     function renderGrowth() {
-      const catalog = getMetricCatalog();
-      // Collect all historical metric points for collapsible searchable table
-      const allHistory = STATE.workouts
-        .filter(w => w.status === 'completed')
-        .flatMap(w => (w.metrics || []).map(m => ({
-          date: w.date, label: m.label, group: m.group, value: fmtVal(m.value, m.unit), note: m.note || w.result || '', id: w.id
-        })))
-        .sort((a,b) => b.date.localeCompare(a.date));
+      const mode = growthMode();
+      const mvs = getMovements();
+      const top = mvs.filter(m => m.maxPts >= 3), few = mvs.filter(m => m.maxPts > 0 && m.maxPts < 3);
+      if (UI.growthOpen && !top.some(m => m.key === UI.growthOpen)) UI.growthOpen = '';
+      const nm = m => m.short || m.name;
+      const names = st => top.filter(m => m.status.state === st).map(nm);
+      const ups = names('up'), flats = names('flat'), downs = names('down');
+      const parts = [];
+      if (ups.length) parts.push(`<strong style="color:var(--accent)">${esc(ups.join(', '))}</strong>${josa(ups[ups.length - 1], '이', '가')} 늘었${flats.length || downs.length ? '고' : '어요'}`);
+      if (flats.length) parts.push(`${esc(flats.join(', '))}${josa(flats[flats.length - 1], '은', '는')} 비슷${downs.length ? '하고' : '해요'}`);
+      if (downs.length) parts.push(`${esc(downs.join(', '))}${josa(downs[downs.length - 1], '은', '는')} 잠시 주춤해요`);
+      const summary = parts.length ? `최근 석 달 동안 ${parts.join(', ')}${/요$/.test(parts[parts.length - 1]) ? '.' : ''}` : '기록이 3번 넘게 쌓인 종목부터 흐름이 보여요.';
 
-      const q = UI.historySearch.trim().toLowerCase();
-      const filteredHist = allHistory.filter(h => {
-        if (UI.historyFilter !== '전체' && h.group !== UI.historyFilter) return false;
-        if (!q) return true;
-        return `${h.date} ${h.label} ${h.value} ${h.note}`.toLowerCase().includes(q);
-      });
-
-      const groupLabels = { all: '전체', snatch: '스내치', clean: '클린', press: '프레스', deadlift: '데드', rowing: '로잉', wallball: '월볼', gymnastics: '풀업·유지율', running: '러닝' };
-
-      return `<div class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">성장 그래프</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">아래로 스크롤하며 종목별 변화와 목표 달성도를 한눈에 확인하세요</p>
+      const rowHtml = mv => {
+        const open = UI.growthOpen === mv.key;
+        const st = mv.status, [word, tone] = statusChip(st);
+        const pv = st.view ? viewOut(st.view, mode) : null;
+        const graphs = open ? mv.views.map((v, i) => {
+          const g = viewOut(v, mode);
+          return `<div class="gr-graph">
+            <div class="flex flex-wrap" style="align-items:baseline;gap:2px 8px">
+              <div class="font-bold" style="font-size:15px;line-height:1.4">${esc(g.label)}</div>
+              <div style="font-size:12px;line-height:1.4;color:var(--fg2)">(${esc(g.cap)})</div>
+            </div>
+            ${g.pts.length ? `<div class="flex flex-wrap" style="align-items:baseline;gap:2px 10px">
+              <div class="num font-bold" style="font-size:26px;color:var(--accent);line-height:1.15">${esc(g.big)}</div>
+              <div style="font-size:13.5px;font-weight:600;color:${g.tone === 'var(--muted)' ? 'var(--fg2)' : g.tone}">${esc(g.word)}</div>
+              ${g.sub ? `<div style="font-size:12.5px;color:var(--fg2)">${esc(g.sub)}</div>` : ''}
+            </div>
+            ${renderMiniChart(g, `g_${mv.key}_${i}_${g.isEst ? 'e' : 'r'}`)}` : `<div class="gr-note">${esc(g.empty)}</div>`}
+          </div>`;
+        }).join('') : '';
+        return `<div class="gr-item ${open ? 'open' : ''}">
+          <div class="gr-head">
+            <button type="button" class="gr-name" onclick="pickGrowth('${mv.key}')" aria-expanded="${open}">${esc(mv.name)}</button>
+            ${open ? `<button type="button" class="gr-i ${UI.growthInfo ? 'on' : ''}" onclick="UI.growthInfo=!UI.growthInfo;render()" aria-expanded="${!!UI.growthInfo}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>` : ''}
+            <button type="button" class="gr-right" onclick="pickGrowth('${mv.key}')" tabindex="-1" aria-hidden="true">
+              ${pv && pv.valTxt ? `<span class="gr-tag">${esc(pv.tag || '')}</span><span class="gr-val num">${esc(pv.valTxt)}</span>` : ''}
+              <span class="gr-word" style="color:${tone}">${esc(word)}</span>
+              <span style="color:var(--fg2);display:inline-flex;flex-shrink:0">${ic(open ? 'chevronUp' : 'chevronDown', 16)}</span>
+            </button>
           </div>
-          <span class="pill accent mono">${STATE.workouts.length}건 누적</span>
-        </div>
-
-        <!-- 5-Axis CrossFit Balance Radar -->
-        ${renderRadarChart()}
-
-        <!-- Scrollable Small Multiples Grid (All fine-grained metrics visible as you scroll!) -->
-        <div class="fold-grid">
-          ${catalog.filter(m => m.pts.length > 0).map(base => {
-            // Per-card "실제 | 예상" switch: the estimate view swaps in converted points and reuses the same chart
-            const estOn = growthModeOf(base) === 'est';
-            const m = estOn ? estView(base) : base;
-            const st = getMetricStats(m);
-            const best = st.best;
-
-            // Bullet stage gauge if stages provided
-            let stageHtml = '';
-            if (m.stages) {
-              const [s0, s1, s2] = m.stages;
-              const pct = m.lower
-                ? Math.max(8, Math.min(100, Math.round(((s0 - best) / Math.max(s0 - s2, 1)) * 100)))
-                : Math.max(8, Math.min(100, Math.round(((best - s0) / Math.max(s2 - s0, 1)) * 100)));
-              const level = pct >= 85 ? '목표 근접' : pct >= 50 ? '중급 진입' : '성장 중';
-              stageHtml = `<div class="mt-3 pt-2.5" style="border-top:1px solid var(--line)">
-                <div class="flex justify-between text-xs mb-1" style="color:var(--muted)">
-                  <span>시작 ${fmtVal(s0, m.unit)}</span>
-                  <span style="color:var(--fg2);font-weight:600">${level}</span>
-                  <span>목표 ${fmtVal(s2, m.unit)}</span>
-                </div>
-                <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%;background:${m.color}"></div></div>
-              </div>`;
-            }
-
-            let deltaLabel = st.count <= 1
-              ? '첫 기록'
-              : (st.periodLabel === '첫 기록'
-                ? `첫 기록(${fmtVal(st.first, m.unit)}) 대비 ${fmtDelta(st.diff, m.unit)}`
-                : `${st.periodLabel}(${fmtVal(st.first, m.unit)})보다 ${fmtDelta(st.diff, m.unit)}`);
-            let bigHtml = best === null ? '-' : esc(fmtVal(best, m.unit));
-            let verdict = '';
-            let deltaColor = st.count <= 1 || st.diff === 0 ? 'var(--muted)' : st.improved ? 'var(--accent)' : 'var(--amber)';
-            if (estOn) {
-              const tr = m.trend, heavy = m.pts.filter(p => !p.light);
-              const approx = v => '약 ' + esc(m.unit === '초' ? fmtVal(v, '초') : Math.round(v) + m.unit);
-              deltaColor = 'var(--muted)';
-              if (!m.pts.length) { bigHtml = '-'; deltaLabel = '바꿀 수 있는 기록 없음'; }
-              else if (tr) {
-                bigHtml = approx(tr.endV);
-                deltaLabel = tr.state === 'up' ? (m.lower ? '빨라지고 있어요' : '늘고 있어요') : tr.state === 'down' ? '최근 기록이 전보다 낮아요' : '비슷한 수준이에요';
-                deltaColor = tr.state === 'up' ? 'var(--accent)' : tr.state === 'down' ? 'var(--amber)' : 'var(--fg2)';
-                const pm = Math.round(tr.perMonth * 10) / 10;
-                verdict = pm === 0 ? '한 달 변화 거의 없음' : m.lower ? `한 달에 약 ${Math.abs(pm)}${m.unit} ${pm < 0 ? '빨라짐' : '느려짐'}` : `한 달에 약 ${fmtDelta(pm, m.unit)}`;
-                const idle = Math.round((new Date(getKstToday() + 'T00:00:00') - new Date(tr.to + 'T00:00:00')) / 86400000);
-                if (idle > 60) verdict += ` · 추세는 ${tr.to.slice(5).replace('-', '.')}까지`;
-              } else {
-                const src = (heavy.length ? heavy : m.pts).map(p => p.value);
-                bigHtml = approx(m.lower ? Math.min(...src) : Math.max(...src));
-                deltaLabel = '기록이 더 쌓이면 추세선이 생겨요';
-              }
-              stageHtml = `<div class="mt-3 pt-2.5 text-xs" style="border-top:1px solid var(--line);color:var(--muted);line-height:1.55">${esc(base.estCfg.foot)}</div>`;
-            }
-            const modeToggle = base.estCfg ? `<div class="seg seg-mini" data-no-swipe="true" role="group" aria-label="${esc(base.label)} 실제 기록과 예상 기록 전환">
-                    <button type="button" class="${estOn ? '' : 'active'}" onclick="setGrowthMode('${base.key}','real')">실제</button>
-                    <button type="button" class="${estOn ? 'active' : ''}" onclick="setGrowthMode('${base.key}','est')">예상</button>
-                  </div>` : '';
-
-            return `<div class="card">
-              <div class="flex items-start justify-between gap-2 mb-2.5">
-                <div style="min-width:0">
-                  <div class="text-xs font-medium" style="color:var(--muted)">${esc(m.group)} · ${esc(m.unitDesc)}</div>
-                  <div class="flex items-center gap-1 mt-1">
-                    <h3 class="card-title m-0">${esc(m.label)}</h3>
-                    <button type="button" class="info-btn" onclick="openInfo('${m.key}')" aria-label="${esc(m.label)} 설명">${ic('info', 15)}</button>
-                  </div>
-                </div>
-                <div style="text-align:right;flex-shrink:0">
-                  ${modeToggle}
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);color:${m.color};line-height:1.1">${bigHtml}</div>
-                  <div style="font-size:12px;margin-top:3px;font-weight:500;color:${deltaColor}">
-                    ${esc(deltaLabel)}
-                  </div>
-                  ${verdict ? `<div style="font-size:11.5px;margin-top:2px;color:var(--muted)">${verdict}</div>` : ''}
-                </div>
-              </div>
-              ${renderCleanChart(m, 'gr_' + m.key + (estOn ? '_est' : ''), true)}
-              ${stageHtml}
-            </div>`;
-          }).join('')}
-        </div>
-
-        <!-- Collapsible Searchable Measurement History (Collapsed by default!) -->
-        <div class="card">
-          <button class="disclosure-btn" onclick="UI.historyOpen=!UI.historyOpen;render()">
-            <span class="flex items-center gap-2">${ic('search', 15)} 상세 측정 이력 검색 (${allHistory.length}건)</span>
-            ${ic(UI.historyOpen ? 'chevronUp' : 'chevronDown', 16)}
-          </button>
-          ${UI.historyOpen ? `<div class="mt-3 space-y-2.5">
-            <input class="inp" value="${esc(UI.historySearch)}" placeholder="종목·무게·날짜 검색 (예: 스내치, 35kg, 로잉, 12-02)" oninput="UI.historySearch=this.value;render()" />
-            <div class="flex flex-wrap gap-1.5" data-no-swipe="true">
-              ${['전체','snatch','clean','press','deadlift','rowing','wallball','gymnastics','running'].map(g => {
-                const lbl = g === '전체' ? '전체' : groupLabels[g];
-                return `<button class="chip ${UI.historyFilter===g?'active':''}" onclick="UI.historyFilter='${g}';render()">${lbl}</button>`;
-              }).join('')}
-            </div>
-            <div class="hairline-list" style="max-height:300px;overflow-y:auto">
-              ${filteredHist.length ? filteredHist.map(h => `
-                <button class="row-item w-full flex items-center justify-between gap-3 text-left" style="background:transparent;border:0;cursor:pointer;color:var(--fg)" onclick="jumpToArchive('${h.id}','${h.date}')">
-                  <div style="min-width:0">
-                    <div class="flex items-center gap-2 text-xs">
-                      <span class="mono" style="color:var(--muted)">${h.date}</span>
-                      <strong>${esc(h.label)}</strong>
-                    </div>
-                    ${h.note ? `<div class="text-xs truncate mt-0.5" style="color:var(--fg2)">${esc(h.note)}</div>` : ''}
-                  </div>
-                  <strong class="mono text-xs nowrap" style="color:var(--accent)">${esc(h.value)}</strong>
-                </button>`).join('') : `<div class="py-4 text-center text-xs" style="color:var(--muted)">검색 결과가 없습니다.</div>`}
-            </div>
+          ${open ? `<div class="gr-body">
+            ${UI.growthInfo ? renderInfoCard(`${mv.name}, 이렇게 읽어요`, mv.info, 'UI.growthInfo=false;render()') : ''}
+            <div class="gr-graphs">${graphs}</div>
           </div>` : ''}
-        </div>
-      </div>`;
-    }
-
-    function renderCoach() {
-      const kstToday = getKstToday();
-      const kstTomorrow = addDaysDate(kstToday, 1);
-      const list = [...STATE.pendingCheckins].sort((a, b) => a.date.localeCompare(b.date));
-      const hasSheet = !!sheetIdFromUrl(STATE.settings.sheetUrl);
-      const rowsOf = pred => [
-        ['추천 무게', 'var(--accent)', pred.predictedWeight, pred.historicalBasis],
-        ['예상 결과', 'var(--sky)', pred.predictedResult],
-        ['페이스 전략', 'var(--fg)', pred.pacingPlan],
-        ['부상 주의', 'var(--amber)', pred.injuryNote]
-      ].filter(x => x[2]);
-
-      const cards = list.map(p => {
-        const pred = p.aiPrediction || {};
-        const phase = pendingPhase(p);
-        const dayTag = p.date === kstTomorrow ? '내일' : p.date === kstToday ? '오늘' : p.date === addDaysDate(kstToday, -1) ? '어제' : p.date.slice(5);
-        return `<div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">${ic('spark', 18)} ${dayTag} 운동 전략 (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})</h2>
-              <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')} · 클로드 작성${p.createdAt ? ` ${esc(p.createdAt)}` : ''}</p>
-            </div>
-            <span class="pill ${phase === 'last' ? 'coral' : phase === 'due' ? 'amber' : phase === 'future' ? 'sky' : 'accent'}">${phase === 'last' ? '마지막 알림' : phase === 'due' ? '결과 대기' : phase === 'future' ? '예정됨' : '오늘 예정'}</span>
-          </div>
-          <div class="hairline-list text-sm" style="line-height:1.65">
-            ${p.prescription ? `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:var(--fg2)">운동 내용</div><div style="white-space:pre-line">${esc(p.prescription)}</div></div>` : ''}
-            ${rowsOf(pred).map(([lbl, col, val, sub]) => `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:${col}">${lbl}</div><div style="white-space:pre-line">${esc(val)}</div>${sub ? `<div class="text-xs mt-1" style="color:var(--muted);white-space:pre-line">${esc(sub)}</div>` : ''}</div>`).join('')}
-            ${p.fullText ? `<div class="row-item"><div class="text-xs font-bold mb-1" style="color:var(--fg2)">클로드 답변 전체</div><div style="white-space:pre-line;color:var(--fg2)">${esc(p.fullText)}</div></div>` : ''}
-          </div>
-          <div class="flex flex-wrap gap-2 mt-3">
-            <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="discardPending('${p.id}')">${ic('trash', 14)} ${phase === 'future' ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
-          </div>
         </div>`;
+      };
+      const groupsHtml = Object.keys(GROWTH_HEADS).map(g => {
+        const rows = top.filter(m => m.group === g);
+        return rows.length ? `<div class="gr-headline">${GROWTH_HEADS[g]}</div>${rows.map(rowHtml).join('')}` : '';
+      }).join('');
+      const fewHtml = few.map(mv => {
+        const v = mv.views.find(x => x.pts.length) || mv.views[0];
+        const n = v.pts.length;
+        return `<div class="gr-few"><span class="font-semibold">${esc(mv.name)}</span><span class="num" style="font-size:13px;color:var(--fg2);text-align:right">기록 ${n}번 · ${esc(v.pts.map(p => fmtG(p.value, v.unit)).join(', '))}</span></div>`;
       }).join('');
 
-      return `<div class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">운동 전략</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">클로드가 답한 전략을 그대로 보여 드려요${STATE.lastSyncAt ? ` · 마지막 불러오기 ${esc(STATE.lastSyncAt)}` : ''}</p>
+      return `<div class="gr-wrap">
+        <div class="flex items-center justify-between gap-2.5">
+          <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">성장</h1>
+          <div class="seg gr-seg" data-no-swipe="true" role="group" aria-label="실제와 예상 바꾸기">
+            <button type="button" class="${mode === 'real' ? 'active' : ''}" aria-pressed="${mode === 'real'}" onclick="setGrowthMode('real')">실제</button>
+            <button type="button" class="${mode === 'est' ? 'active' : ''}" aria-pressed="${mode === 'est'}" onclick="setGrowthMode('est')">예상</button>
           </div>
         </div>
-
-        ${UI.syncState && !UI.syncState.ok ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.syncState.busy ? 'var(--s2)' : 'var(--coral-soft)'};color:${UI.syncState.busy ? 'var(--fg2)' : 'var(--coral)'};font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
-
-        <div class="fold-grid">
-          <div class="space-y-4">
-            ${!hasSheet ? `<div class="card">
-              <h2 class="card-title mb-2">${ic('info', 18)} 데이터 시트를 아직 연결하지 않았어요</h2>
-              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">설정에서 구글시트 주소를 한 번 붙여넣으면, 클로드가 적어 둔 전략과 기록을 여기서 볼 수 있어요.</p>
-              <button type="button" class="btn btn-primary btn-sm mt-3" onclick="UI.settingsOpen=true;render()">${ic('sliders', 14)} 설정 열기</button>
-            </div>` : ''}
-            ${cards || (hasSheet ? `<div class="card">
-              <h2 class="card-title mb-2">${ic('calendar', 18)} 예정된 운동이 없어요</h2>
-              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내면, 1~2분 안에 여기에 전략이 떠요.</p>
-            </div>` : '')}
-          </div>
-          <div class="card">
-            <h2 class="card-title mb-2">${ic('book', 18)} 기록은 클로드에서</h2>
-            <div class="hairline-list text-sm" style="color:var(--fg2);line-height:1.65">
-              <div class="row-item"><strong style="color:var(--fg)">1. 운동 전:</strong> 클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내요. 클로드가 분석해서 답하고, 같은 내용이 이 앱에 떠요.</div>
-              <div class="row-item"><strong style="color:var(--fg)">2. 운동 후:</strong> 클로드에게 "와드 결과"라고 말하고 결과를 편하게 알려 줘요. 그래프와 아카이브에 반영돼요.</div>
-              <div class="row-item"><strong style="color:var(--fg)">3. 못 간 날:</strong> [안 갔어요 (삭제)]를 누르면 불참 기록 없이 카드만 사라져요.</div>
-            </div>
-          </div>
-        </div>
+        <p class="text-sm m-0" style="line-height:1.6;margin-top:8px">${summary}</p>
+        <div style="margin-top:12px">${renderRadarChart()}</div>
+        ${top.length ? `<div class="gr-list">${groupsHtml}</div>` : `<div class="card" style="margin-top:12px"><p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">같은 종목 기록이 3번 쌓이면 여기에 그래프가 생겨요.</p></div>`}
+        ${few.length ? `<div class="gr-headline" style="padding-top:20px">아직 기록이 3번 안 된 종목</div>
+        <div class="card" style="padding:2px 14px;border-radius:14px">${fewHtml}</div>
+        <div class="gr-note" style="padding:6px 4px 0">기록이 3번이 되면 위 목록으로 올라가고 그래프가 생겨요.</div>` : ''}
       </div>`;
     }
 
@@ -2150,50 +1992,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     function renderInfoModal() {
       if (!UI.infoKey) return '';
 
-      if (UI.infoKey === 'home_summary') {
-        const catalog = getMetricCatalog();
-        const homeKeys = (STATE.settings.homeMetrics || ['snatch','clean','rowing','deadlift','running']).filter(k => catalog.some(m => m.key === k));
-        const items = homeKeys.map(k => catalog.find(m => m.key === k)).filter(Boolean);
-        return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px" onclick="closeInfo()">
-          <div class="card w-full space-y-3" style="max-width:460px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
-            <div class="card-header" style="margin-bottom:2px">
-              <div class="flex items-center gap-2">
-                <span style="color:var(--accent)">${ic('info', 17)}</span>
-                <h2 class="card-title text-base">핵심 운동 지표 안내</h2>
-              </div>
-              <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
-            </div>
-            <div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
-              <strong style="color:var(--fg)">증감 수치 계산 기준:</strong> 처음 기록한 날부터 6개월 미만이면 <strong>첫 기록과 최고 기록의 차이</strong>를, 6개월 이상 쌓이면 자동으로 <strong>3개월 전 기록 대비 최근 변화</strong>를 보여줍니다.
-            </div>
-            <div class="hairline-list">
-              ${items.map(m => {
-                const st = getMetricStats(m);
-                const summaryNums = st.count
-                  ? `${st.periodLabel !== '첫 기록' ? st.periodLabel + ' ' : ''}${fmtVal(st.first, m.unit)} → 최고 ${fmtVal(st.best, m.unit)} (최근 ${fmtVal(st.latest, m.unit)})`
-                  : '아직 기록 없음';
-                return `<div class="row-item space-y-1">
-                  <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <strong class="text-sm" style="color:${m.color}">${esc(m.label)}</strong>
-                    <span class="pill sky">${esc(m.unitDesc)}</span>
-                  </div>
-                  <p class="text-xs m-0" style="color:var(--fg2);line-height:1.6">${esc(m.desc)}</p>
-                  <div class="text-xs num" style="color:var(--muted)">${esc(summaryNums)}</div>
-                </div>`;
-              }).join('')}
-            </div>
-            <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
-          </div>
-        </div>`;
-      }
-
       const staticInfos = {
-        radar: {
-          title: '5대 운동 능력 밸런스',
-          badge: '목표 대비 달성도 (%)',
-          desc: '크로스핏에서 가장 중요한 5가지 능력(스내치 · 클린 · 4분 로잉 · 후반 체력 유지력 · 맨몸 턱걸이)을 내 목표치 기준 100%로 환산해 오각형으로 보여줍니다.',
-          tip: '오각형이 넓고 고르게 펴질수록 약점이 없는 탄탄한 몸 상태예요. 안쪽으로 들어간 항목을 우선 보강하면 전체 기록이 가장 빠르게 오릅니다.'
-        },
         rhythm: {
           title: '이번 주 출석 리듬',
           badge: '월~일 주간 기준 (KST)',
@@ -2229,56 +2028,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         </div>`;
       }
 
-      const m = getMetricCatalog().find(x => x.key === UI.infoKey);
-      if (!m) return '';
-      const st = getMetricStats(m);
-      const baseTitle = st.isRolling3m ? '3개월 전 기준' : '첫 기록';
-      const deltaSentence = st.count <= 1
-        ? '아직 첫 기록 1건만 있어서 다음 기록이 쌓이면 변화량이 계산됩니다.'
-        : `표시된 <strong class="num">${esc(fmtDelta(st.diff, m.unit))}</strong>는 <strong>${st.periodLabel !== '첫 기록' ? st.periodLabel + ' ' : ''}기준 기록(${esc(fmtVal(st.first, m.unit))}, ${st.basePt.date.slice(2).replace(/-/g,'.')})</strong>보다 <strong>최고 기록(${esc(fmtVal(st.best, m.unit))}, ${st.bestPt.date.slice(2).replace(/-/g,'.')})</strong>이 얼마나 ${m.lower ? (st.diff <= 0 ? '단축되었는지' : '변했는지') : (st.diff >= 0 ? '늘었는지' : '변했는지')} 보여줍니다. (6개월 이상 쌓이면 자동으로 3개월 전 대비로 전환됩니다.)`;
-
-      return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px" onclick="closeInfo()">
-        <div class="card w-full space-y-3" style="max-width:420px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
-          <div class="card-header" style="margin-bottom:2px">
-            <div class="flex items-center gap-2">
-              <span style="color:${m.color}">${ic('info', 17)}</span>
-              <h2 class="card-title text-base">${esc(m.label)}</h2>
-            </div>
-            <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <span class="pill sky">단위: ${esc(m.unitDesc)}</span>
-            ${typeof m.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(m.target, m.unit))}</span>` : ''}
-          </div>
-          <p class="text-sm m-0" style="color:var(--fg);line-height:1.65">${esc(m.desc)}</p>
-          ${st.count ? `
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:var(--s2);border-radius:12px;border:1px solid var(--line)">
-              <div>
-                <div style="font-size:11.5px;color:var(--muted)">${baseTitle}</div>
-                <div class="num font-bold text-sm mt-0.5">${esc(fmtVal(st.first, m.unit))}</div>
-                <div class="num" style="font-size:11px;color:var(--muted)">${st.basePt.date.slice(2).replace(/-/g,'.')}</div>
-              </div>
-              <div>
-                <div style="font-size:11.5px;color:var(--muted)">최고 기록</div>
-                <div class="num font-bold text-sm mt-0.5" style="color:${m.color}">${esc(fmtVal(st.best, m.unit))}</div>
-                <div class="num" style="font-size:11px;color:var(--muted)">${st.bestPt.date.slice(2).replace(/-/g,'.')}</div>
-              </div>
-              <div>
-                <div style="font-size:11.5px;color:var(--muted)">최근 기록</div>
-                <div class="num font-bold text-sm mt-0.5">${esc(fmtVal(st.latest, m.unit))}</div>
-                <div class="num" style="font-size:11px;color:var(--muted)">${st.latestPt.date.slice(2).replace(/-/g,'.')}</div>
-              </div>
-            </div>
-            <div class="text-xs" style="color:var(--fg2);line-height:1.6">
-              <strong style="color:var(--fg)">증감 수치 읽는 법:</strong> ${deltaSentence}
-            </div>
-          ` : ''}
-          ${m.estCfg ? `<div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
-              <strong style="color:var(--fg)">예상 보기:</strong> ${esc(m.estCfg.info)}
-            </div>` : ''}
-          <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
-        </div>
-      </div>`;
+      return '';
     }
 
     // =========================================================================
@@ -2292,16 +2042,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const bodyHtml =
         UI.tab === 'archive' ? renderArchive() :
         UI.tab === 'growth' ? renderGrowth() :
-        UI.tab === 'home' ? renderHome(r) :
-        UI.tab === 'coach' ? renderCoach() :
-        renderReport(r);
+        UI.tab === 'report' ? renderReport(r) :
+        renderHome(r);
 
       const navItems = [
-        ['archive', 'calendar', '아카이브', false],
-        ['growth', 'chart', '성장 그래프', false],
-        ['home', 'home', '홈', true],
-        ['coach', 'spark', '전략', false],
-        ['report', 'book', '리포트', false]
+        ['home', 'home', '홈'],
+        ['growth', 'chart', '성장'],
+        ['archive', 'calendar', '기록'],
+        ['report', 'book', '리포트']
       ];
 
       document.getElementById('app').innerHTML = `
@@ -2331,9 +2079,9 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
         <nav class="dock-wrap" aria-label="메인 메뉴">
           <div class="dock">
-            ${navItems.map(([k, iconName, lbl, isHome]) => `
-              <button class="nav-btn ${isHome?'home-btn':''} ${UI.tab===k?'active':''}" onclick="setTab('${k}')">
-                ${ic(iconName, isHome ? 20 : 18)}
+            ${navItems.map(([k, iconName, lbl]) => `
+              <button class="nav-btn ${UI.tab===k?'active':''}" onclick="setTab('${k}')" ${UI.tab===k?'aria-current="page"':''}>
+                ${ic(iconName, 20)}
                 <span>${lbl}</span>
                 ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span style="position:absolute;top:7px;right:20%;width:7px;height:7px;border-radius:99px;background:${STATE.pendingCheckins.some(x => pendingPhase(x) === 'last') ? 'var(--coral)' : 'var(--amber)'}"></span>` : ''}
               </button>`).join('')}
@@ -2353,22 +2101,11 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
-    window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
-    window.setGrowthMode = (key, mode) => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), [key]: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
-    window.toggleHomeMetric = key => {
-      const arr = [...(STATE.settings.homeMetrics || [])];
-      const idx = arr.indexOf(key);
-      if (idx >= 0) {
-        if (arr.length <= 1) { showToast('최소 1개 종목은 선택되어 있어야 합니다.'); return; }
-        arr.splice(idx, 1);
-      } else {
-        if (arr.length >= 5) { showToast('홈 요약은 최대 5개까지 선택할 수 있어요.'); return; }
-        arr.push(key);
-      }
-      STATE.settings.homeMetrics = arr;
-      if (!arr.includes(UI.homeMetricKey)) UI.homeMetricKey = arr[0];
-      saveState(); render();
-    };
+    window.selectChartPt = (chartId, idx) => { if (idx < 0) delete UI.chartSelected[chartId]; else UI.chartSelected[chartId] = idx; render(); };
+    // One switch for the whole growth tab (kept in settings.growthMode.all)
+    window.setGrowthMode = mode => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), all: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
+    window.pickGrowth = key => { UI.growthOpen = UI.growthOpen === key ? '' : key; UI.growthInfo = false; render(); };
+    window.openGrowth = key => { UI.growthOpen = key; UI.growthInfo = false; setTab('growth'); };
     window.shiftMonth = d => {
       const [y, m] = UI.archiveMonth.split('-').map(Number);
       const nx = new Date(y, m - 1 + d, 1);
@@ -2537,7 +2274,8 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     (async () => {
       const params = new URLSearchParams(location.search);
       const t = params.get('tab');
-      if (t && TAB_ORDER.includes(t)) UI.tab = t;
+      if (t === 'coach') UI.tab = 'home';
+      else if (t && TAB_ORDER.includes(t)) UI.tab = t;
     })();
 
     syncGoals();
