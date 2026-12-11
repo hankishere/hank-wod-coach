@@ -297,11 +297,17 @@
     .gr-i { flex-shrink: 0; width: 40px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
     .gr-i.on { color: var(--accent); }
     .gr-x { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
-    .gr-fold { display: grid; grid-template-rows: 1fr; }
-    .gr-fold.anim { animation: grUnfold .32s cubic-bezier(.22,1,.36,1); }
-    @keyframes grUnfold { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .gr-fold.anim { animation: none; } }
-    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); min-height: 0; overflow: hidden; }
+    .gr-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1); }
+    .gr-item.open .gr-fold { grid-template-rows: 1fr; }
+    .gr-inner { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s linear .38s; }
+    .gr-item.open .gr-inner { visibility: visible; opacity: 1; transition: opacity .3s ease .06s, visibility 0s; }
+    .gr-item { transition: border-color .25s ease; }
+    .gr-head { transition: background-color .25s ease; }
+    .gr-item:not(.open) .gr-i { display: none; }
+    .gr-chev { color: var(--fg2); display: inline-flex; flex-shrink: 0; transition: transform .3s ease; }
+    .gr-item.open .gr-chev { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: reduce) { .gr-fold, .gr-inner, .gr-chev { transition: none; } }
+    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); }
     .gr-graphs { display: grid; grid-template-columns: minmax(0, 1fr); }
     .gr-graph { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 14px; min-width: 0; }
     .gr-graph + .gr-graph { border-top: 1px solid var(--line); }
@@ -1699,7 +1705,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         const open = UI.growthOpen.includes(mv.key), info = UI.growthInfo === mv.key, mode = mv.hasEst ? growthMode(mv.key) : 'real';
         const st = mv.status, [word, tone] = statusChip(st);
         const pv = st.view ? viewOut(st.view, mode) : null;
-        const graphs = open ? mv.views.map((v, i) => {
+        const graphs = mv.views.map((v, i) => {
           const g = viewOut(v, mode);
           return `<div class="gr-graph">
             <div class="flex flex-wrap" style="align-items:baseline;gap:2px 8px">
@@ -1714,25 +1720,25 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             </div>
             ${renderMiniChart(g, `g_${mv.key}_${i}_${g.isEst ? 'e' : 'r'}`)}` : `<div class="gr-note">${esc(g.empty)}</div>`}
           </div>`;
-        }).join('') : '';
+        }).join('');
         return `<div class="gr-item ${open ? 'open' : ''}" id="gr_${mv.key}">
           <div class="gr-head">
             <button type="button" class="gr-name" onclick="pickGrowth('${mv.key}')" aria-expanded="${open}">${esc(mv.name)}</button>
-            ${open ? `<button type="button" class="gr-i ${info ? 'on' : ''}" onclick="UI.growthInfo=${info ? "''" : `'${mv.key}'`};render()" aria-expanded="${info}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>` : ''}
+            <button type="button" class="gr-i ${info ? 'on' : ''}" onclick="UI.growthInfo=${info ? "''" : `'${mv.key}'`};render()" aria-expanded="${info}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>
             <button type="button" class="gr-right" onclick="pickGrowth('${mv.key}')" tabindex="-1" aria-hidden="true">
               ${pv && pv.valTxt ? `<span class="gr-tag">${esc(pv.tag || '')}</span><span class="gr-val num">${esc(pv.valTxt)}</span>` : ''}
               <span class="gr-word" style="color:${tone}">${esc(word)}</span>
-              <span style="color:var(--fg2);display:inline-flex;flex-shrink:0">${ic(open ? 'chevronUp' : 'chevronDown', 16)}</span>
+              <span class="gr-chev">${ic('chevronDown', 16)}</span>
             </button>
           </div>
-          ${open ? `<div class="gr-fold ${UI.growthAnim === mv.key ? 'anim' : ''}"><div class="gr-body">
+          <div class="gr-fold"><div class="gr-inner"><div class="gr-body">
             ${mv.hasEst ? `<div class="seg gr-seg" data-no-swipe="true" role="group" aria-label="${esc(mv.name)} 실제와 예상 바꾸기">
               <button type="button" class="${mode === 'real' ? 'active' : ''}" aria-pressed="${mode === 'real'}" onclick="setGrowthMode('${mv.key}','real')">실제</button>
               <button type="button" class="${mode === 'est' ? 'active' : ''}" aria-pressed="${mode === 'est'}" onclick="setGrowthMode('${mv.key}','est')">예상</button>
             </div>` : ''}
             ${info ? renderInfoCard(`${mv.name}, 이렇게 읽어요`, mv.info, "UI.growthInfo='';render()") : ''}
             <div class="gr-graphs">${graphs}</div>
-          </div></div>` : ''}
+          </div></div></div>
         </div>`;
       };
       const groupsHtml = Object.keys(GROWTH_HEADS).map(g => {
@@ -2142,14 +2148,15 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { if (idx < 0) delete UI.chartSelected[chartId]; else UI.chartSelected[chartId] = idx; render(); };
     window.setGrowthMode = (key, mode) => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), [key]: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
-    // Opened movements stay open until tapped again; only the one just opened unfolds
+    // Opened movements stay open until tapped again. Only a class changes, so the body slides open and shut without redrawing the page
     window.pickGrowth = key => {
       const was = UI.growthOpen.includes(key);
       UI.growthOpen = was ? UI.growthOpen.filter(k => k !== key) : [...UI.growthOpen, key];
-      if (was && UI.growthInfo === key) UI.growthInfo = '';
-      UI.growthAnim = was ? '' : key;
-      render();
-      UI.growthAnim = '';
+      const el = document.getElementById('gr_' + key);
+      if (!el) { render(); return; }
+      el.classList.toggle('open', !was);
+      const nameBtn = el.querySelector('.gr-name');
+      if (nameBtn) nameBtn.setAttribute('aria-expanded', String(!was));
       rememberView();
     };
     window.openGrowth = key => { if (!UI.growthOpen.includes(key)) UI.growthOpen = [...UI.growthOpen, key]; setTab('growth'); setTimeout(() => { const el = document.getElementById('gr_' + key); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72 }); }, 0); };
