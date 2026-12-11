@@ -281,8 +281,8 @@
 
     /* Growth tab: movement rows that open into their graphs */
     .gr-wrap { max-width: 860px; margin: 0 auto; }
-    .gr-seg { width: 132px; flex-shrink: 0; }
-    .gr-seg button { min-height: 40px; font-size: 13.5px; }
+    .gr-seg { width: 132px; margin: 12px 0 0 auto; }
+    .gr-seg button { min-height: 36px; font-size: 13px; }
     .gr-list { display: flex; flex-direction: column; gap: 6px; }
     .gr-headline { font-size: 12.5px; font-weight: 700; color: var(--fg2); padding: 14px 4px 2px; }
     .gr-item { border-radius: 14px; border: 1px solid var(--line); background: var(--s1); overflow: hidden; }
@@ -297,7 +297,11 @@
     .gr-i { flex-shrink: 0; width: 40px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
     .gr-i.on { color: var(--accent); }
     .gr-x { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
-    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); }
+    .gr-fold { display: grid; grid-template-rows: 1fr; }
+    .gr-fold.anim { animation: grUnfold .32s cubic-bezier(.22,1,.36,1); }
+    @keyframes grUnfold { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .gr-fold.anim { animation: none; } }
+    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); min-height: 0; overflow: hidden; }
     .gr-graphs { display: grid; grid-template-columns: minmax(0, 1fr); }
     .gr-graph { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 14px; min-width: 0; }
     .gr-graph + .gr-graph { border-top: 1px solid var(--line); }
@@ -1030,10 +1034,12 @@
       list.forEach(mv => {
         mv.maxPts = Math.max(0, ...mv.views.map(v => Math.max(v.pts.length, v.est ? v.est.pts.length : 0)));
         mv.status = movementStatus(mv);
+        mv.hasEst = mv.views.some(v => v.est && v.est.pts.length);
       });
       return list;
     }
-    const growthMode = () => ((STATE.settings.growthMode || {}).all === 'est' ? 'est' : 'real');
+    // Each movement keeps its own 실제/예상 choice (settings.growthMode[key]); the default is 실제
+    const growthMode = key => ((STATE.settings.growthMode || {})[key] === 'est' ? 'est' : 'real');
     const bestPt = (pts, lower) => pts.reduce((a, b) => (lower ? b.value < a.value : b.value > a.value) ? b : a, pts[0]);
     const heavyPts = pts => { const h = pts.filter(p => !p.light); return h.length ? h : pts; };
     // The movement's status comes from its first main graph that has a trend; the value shown on the row comes from the same graph
@@ -1502,7 +1508,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>
               <div class="hairline-list">
                 ${growthRows.map(mv => {
-                  const pv = viewOut(mv.status.view, growthMode()), [word, tone] = statusChip(mv.status);
+                  const pv = viewOut(mv.status.view, mv.hasEst ? growthMode(mv.key) : 'real'), [word, tone] = statusChip(mv.status);
                   return `<button type="button" class="row-item w-full flex items-center justify-between gap-2 text-left" style="background:transparent;border:0;cursor:pointer;color:var(--fg)" onclick="openGrowth('${mv.key}')">
                     <span class="text-sm font-semibold" style="min-width:0">${esc(mv.name)} <span style="font-size:11px;font-weight:500;color:var(--fg2)">${esc(pv.tag || '')}</span></span>
                     <span class="flex items-center gap-2.5" style="flex-shrink:0"><span class="num font-bold text-sm">${esc(pv.valTxt || '')}</span><span style="font-size:12px;font-weight:600;color:${tone}">${esc(word)}</span></span>
@@ -1644,7 +1650,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     }
 
     function renderGrowth() {
-      const mode = growthMode();
       const mvs = getMovements();
       const top = mvs.filter(m => m.maxPts >= 3), few = mvs.filter(m => m.maxPts > 0 && m.maxPts < 3);
       if (UI.growthOpen && !top.some(m => m.key === UI.growthOpen)) UI.growthOpen = '';
@@ -1658,7 +1663,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const summary = parts.length ? `최근 석 달 동안 ${parts.join(', ')}${/요$/.test(parts[parts.length - 1]) ? '.' : ''}` : '기록이 3번 넘게 쌓인 종목부터 흐름이 보여요.';
 
       const rowHtml = mv => {
-        const open = UI.growthOpen === mv.key;
+        const open = UI.growthOpen === mv.key, mode = mv.hasEst ? growthMode(mv.key) : 'real';
         const st = mv.status, [word, tone] = statusChip(st);
         const pv = st.view ? viewOut(st.view, mode) : null;
         const graphs = open ? mv.views.map((v, i) => {
@@ -1676,7 +1681,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             ${renderMiniChart(g, `g_${mv.key}_${i}_${g.isEst ? 'e' : 'r'}`)}` : `<div class="gr-note">${esc(g.empty)}</div>`}
           </div>`;
         }).join('') : '';
-        return `<div class="gr-item ${open ? 'open' : ''}">
+        return `<div class="gr-item ${open ? 'open' : ''}" id="gr_${mv.key}">
           <div class="gr-head">
             <button type="button" class="gr-name" onclick="pickGrowth('${mv.key}')" aria-expanded="${open}">${esc(mv.name)}</button>
             ${open ? `<button type="button" class="gr-i ${UI.growthInfo ? 'on' : ''}" onclick="UI.growthInfo=!UI.growthInfo;render()" aria-expanded="${!!UI.growthInfo}" aria-label="${esc(mv.name)} 설명 보기">${ic('info', 18)}</button>` : ''}
@@ -1686,10 +1691,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <span style="color:var(--fg2);display:inline-flex;flex-shrink:0">${ic(open ? 'chevronUp' : 'chevronDown', 16)}</span>
             </button>
           </div>
-          ${open ? `<div class="gr-body">
+          ${open ? `<div class="gr-fold ${UI.growthAnim === mv.key ? 'anim' : ''}"><div class="gr-body">
+            ${mv.hasEst ? `<div class="seg gr-seg" data-no-swipe="true" role="group" aria-label="${esc(mv.name)} 실제와 예상 바꾸기">
+              <button type="button" class="${mode === 'real' ? 'active' : ''}" aria-pressed="${mode === 'real'}" onclick="setGrowthMode('${mv.key}','real')">실제</button>
+              <button type="button" class="${mode === 'est' ? 'active' : ''}" aria-pressed="${mode === 'est'}" onclick="setGrowthMode('${mv.key}','est')">예상</button>
+            </div>` : ''}
             ${UI.growthInfo ? renderInfoCard(`${mv.name}, 이렇게 읽어요`, mv.info, 'UI.growthInfo=false;render()') : ''}
             <div class="gr-graphs">${graphs}</div>
-          </div>` : ''}
+          </div></div>` : ''}
         </div>`;
       };
       const groupsHtml = Object.keys(GROWTH_HEADS).map(g => {
@@ -1705,10 +1714,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       return `<div class="gr-wrap">
         <div class="flex items-center justify-between gap-2.5">
           <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">성장</h1>
-          <div class="seg gr-seg" data-no-swipe="true" role="group" aria-label="실제와 예상 바꾸기">
-            <button type="button" class="${mode === 'real' ? 'active' : ''}" aria-pressed="${mode === 'real'}" onclick="setGrowthMode('real')">실제</button>
-            <button type="button" class="${mode === 'est' ? 'active' : ''}" aria-pressed="${mode === 'est'}" onclick="setGrowthMode('est')">예상</button>
-          </div>
         </div>
         <p class="text-sm m-0" style="line-height:1.6;margin-top:8px">${summary}</p>
         <div style="margin-top:12px">${renderRadarChart()}</div>
@@ -2074,7 +2079,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
           <div class="flex items-center justify-center gap-1.5 mb-3">
             ${TAB_ORDER.map(t => `<button onclick="setTab('${t}')" aria-label="${t}" style="height:5px;width:${UI.tab===t?22:5}px;border-radius:99px;border:0;padding:0;cursor:pointer;background:${UI.tab===t?'var(--accent)':'var(--line-strong)'};transition:all .2s"></button>`).join('')}
           </div>
-          <div id="swipe-content" class="fade-in">${bodyHtml}</div>
+          <div id="swipe-content" class="${UI.fadeNext ? 'fade-in' : ''}">${bodyHtml}</div>
         </main>
 
         <nav class="dock-wrap" aria-label="메인 메뉴">
@@ -2095,16 +2100,23 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     }
 
     // Actions
-    window.setTab = t => { UI.tab = t; UI.infoKey = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    window.setTab = t => { UI.tab = t; UI.infoKey = null; UI.fadeNext = true; render(); UI.fadeNext = false; window.scrollTo({ top: 0, behavior: 'smooth' }); };
     window.openInfo = k => { UI.infoKey = k; render(); };
     window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { if (idx < 0) delete UI.chartSelected[chartId]; else UI.chartSelected[chartId] = idx; render(); };
-    // One switch for the whole growth tab (kept in settings.growthMode.all)
-    window.setGrowthMode = mode => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), all: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
-    window.pickGrowth = key => { UI.growthOpen = UI.growthOpen === key ? '' : key; UI.growthInfo = false; render(); };
+    window.setGrowthMode = (key, mode) => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), [key]: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
+    // Open one movement: the body unfolds once, and the row is brought back into view if closing another one moved it off screen
+    window.pickGrowth = key => {
+      UI.growthOpen = UI.growthOpen === key ? '' : key; UI.growthInfo = false;
+      UI.growthAnim = UI.growthOpen;
+      render();
+      UI.growthAnim = '';
+      const el = UI.growthOpen && document.getElementById('gr_' + UI.growthOpen);
+      if (el) { const top = el.getBoundingClientRect().top; if (top < 64) window.scrollBy({ top: top - 72, behavior: 'smooth' }); }
+    };
     window.openGrowth = key => { UI.growthOpen = key; UI.growthInfo = false; setTab('growth'); };
     window.shiftMonth = d => {
       const [y, m] = UI.archiveMonth.split('-').map(Number);
