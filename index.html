@@ -754,20 +754,20 @@
     function estimate1RM(m, olympic) {
       const w = m.value;
       if (!(w > 0) || m.skip) return null;
-      const pctTxt = R => `1RM의 ${Math.round(pct1RM(R) * 100)}%`;
       if (m.tested && m.reps >= 1 && m.reps <= 10) {
-        return { value: round1(w / pct1RM(m.reps)), kind: 'est', conf: 'high', how: m.reps === 1 ? '직접 잰 1RM' : `직접 잰 ${m.reps}RM (${pctTxt(m.reps)})` };
+        return { value: round1(w / pct1RM(m.reps)), raw: w, kind: 'est', conf: 'high', how: `${w}kg × ${m.reps}개, 직접 잰 기록` };
       }
-      if (m.reps === undefined) return { value: w, kind: 'floor', conf: 'low', how: '연속 개수 기록이 없어 든 무게 그대로' };
+      if (m.reps === undefined) return { value: w, raw: w, kind: 'floor', conf: 'low', how: `${w}kg, 연속 개수 기록 없음` };
       if (m.reps > 20) return null; // 21+ unbroken reps say little about max strength
       const rirKnown = m.rir !== undefined;
       const R = Math.min(20, m.reps + (rirKnown ? m.rir : 0));
       const value = round1(w / pct1RM(R));
       const metcon = ['amrap', 'fortime', 'interval'].includes(m.fmt);
       const isEst = rirKnown && R <= 10 && !metcon && !(m.after && m.reps >= 4) && !(olympic && R > 5);
-      if (!isEst) return { value, kind: 'floor', conf: 'low', how: `${w}kg × ${m.reps}개 연속${rirKnown ? ` (+${m.rir}개 여유)` : ''} 기준 (${pctTxt(R)})` };
+      const how = `${w}kg × ${m.reps}개 연속${rirKnown ? `, ${m.rir}개 더 가능` : ''}`;
+      if (!isEst) return { value, raw: w, kind: 'floor', conf: 'low', how };
       const conf = !olympic && !m.after && R <= 5 && m.rir <= 1 ? 'high' : 'mid';
-      return { value, kind: 'est', conf, how: `${w}kg × ${m.reps}개, ${m.rir}개 더 가능 (${pctTxt(R)})` };
+      return { value, raw: w, kind: 'est', conf, how };
     }
     // Rowing: pace of one continuous piece, moved to 1000m with Paul's law (+5s per 500m each time the distance doubles).
     function estimateRow1k(m) {
@@ -780,14 +780,14 @@
       const direct = Math.abs(dist - 1000) < 1;
       const how = direct ? (sec === 240 ? '4분에 1000m, 그대로' : '1000m를 직접 잰 기록')
         : `${m.series === 'dist_4min' ? '4분 ' + dist + 'm' : dist + 'm ' + fmtVal(sec, '초')}를 1000m로 환산`;
-      if (m.easy) return { value, kind: 'floor', conf: 'low', how: how + ' · 전력이 아니었음' };
+      if (m.easy) return { value, kind: 'floor', conf: 'low', how: how + ' · 살살 탄 날' };
       return { value, kind: 'est', conf: direct && !m.after ? 'high' : 'mid', how };
     }
     const EST_1RM = {
-      kind: '1rm', unit: 'kg', unitDesc: '추정 1RM (kg)', lower: false,
-      foot: '● 추정값은 근력 세트에서 "몇 개 더 할 수 있었는지"까지 적은 기록만 돼요. ▲는 "적어도 이만큼"이라는 뜻이에요.',
-      info: '예상 보기는 그날 가장 무거운 무게를 쉬지 않고 든 개수로 "한 번에 들 수 있는 최대 무게(1RM)"를 계산해요. 10개 이하 근력 세트에서 몇 개 더 할 수 있었는지까지 적은 기록만 ● 추정값이 되고, 나머지는 ▲ "적어도 이만큼"으로 보여 줘요. ▲는 실제 실력보다 낮게 나오니, 전보다 낮아도 실력이 떨어졌다는 뜻이 아니에요. 21개 넘게 이어서 든 기록은 계산하지 않아요. 추정값끼리는 7~10% 넘게 달라져야 진짜 변화로 봐요.',
-      noise: (a, b) => a.value * (a.conf === 'high' && b.conf === 'high' ? 0.07 : 0.10)
+      kind: '1rm', unit: 'kg', unitDesc: '한 번에 들 수 있는 무게 (예상)', lower: false,
+      foot: '점 = 그날 기록으로 계산한 예상 무게 · 선 = 추세 · 연한 점 = 가볍게 든 날 (추세에서 빼요)',
+      info: '예상 보기는 운동마다 다른 무게와 개수를 "한 번에 들 수 있는 가장 무거운 무게"라는 같은 잣대로 바꿔서 점으로 찍어요. 그날 가장 무거운 무게와 쉬지 않고 이어서 든 개수로 계산해요. 선은 그 점들의 추세예요. 숨찬 와드 중에 든 기록은 실제 실력보다 낮게 나오기 쉬워서, 선은 높은 점 쪽에 더 가깝게 그려요. 그때까지 최고 예상의 60%보다 가벼운 무게로 한 날은 연한 점으로만 남기고 추세에서 빼요. 석 달 동안 10% 넘게 움직여야 진짜 변화로 봐요.',
+      noise: (level, sure) => level * (sure ? 0.07 : 0.10)
     };
     const EST_CFG = {
       snatch: { ...EST_1RM, pairs: [['snatch', 'barbell']], olympic: () => true },
@@ -796,11 +796,11 @@
       press: { ...EST_1RM, pairs: [['press', 'strict_press'], ['press', 'push_press']], olympic: m => m.series === 'push_press' },
       thruster: { ...EST_1RM, pairs: [['press', 'thruster_bb']], olympic: () => false },
       rowing: {
-        kind: 'row', unit: '초', unitDesc: '1000m 예상 시간 (분:초)', lower: true, title: '로잉 1000m 예상 시간',
+        kind: 'row', unit: '초', unitDesc: '1000m 예상 시간', lower: true, title: '로잉 1000m 예상 시간',
         pairs: [['rowing', 'dist_4min'], ['rowing', 'split_500m']],
-        foot: '4분 기록과 한 번에 이어서 탄 기록을 1000m 시간으로 바꿨어요. 쉬는 시간이 있는 인터벌은 넣지 않아요. ▼는 "실제는 이보다 빠름"이에요.',
-        info: '예상 보기는 4분 동안 간 거리나 한 번에 이어서 탄 기록을 1000m 시간으로 바꿔요. 거리가 2배가 되면 500m당 약 5초 느려진다는 경험 규칙을 써요. 쉬는 시간이 있는 인터벌과 칼로리 기록은 넣지 않아요. 전력으로 타지 않은 기록은 ▼ "실제는 이보다 빠름"으로 보여 줘요. 바꾼 기록은 10초, 직접 잰 기록은 5초 넘게 줄어야 진짜 변화로 봐요.',
-        noise: (a, b) => (a.conf === 'high' && b.conf === 'high' ? 5 : 10)
+        foot: '점 = 그날 기록을 1000m 시간으로 바꾼 값 · 선 = 추세 · 쉬는 시간이 있는 인터벌은 넣지 않아요',
+        info: '예상 보기는 4분 동안 간 거리나 한 번에 이어서 탄 기록을 "1000m를 타면 걸릴 시간"이라는 같은 잣대로 바꿔서 점으로 찍어요. 거리가 2배가 되면 500m당 약 5초 느려진다는 경험 규칙을 써요. 선은 그 점들의 추세예요. 쉬는 시간이 있는 인터벌과 칼로리 기록은 넣지 않아요. 석 달 동안 10초 넘게 줄어야 진짜 변화로 봐요.',
+        noise: (level, sure) => (sure ? 5 : 10)
       }
     };
     function collectEstPts(cfg) {
@@ -809,18 +809,56 @@
         if (!cfg.pairs.some(([g, s]) => m.group === g && m.series === s)) return;
         const e = cfg.kind === 'row' ? estimateRow1k(m) : estimate1RM(m, cfg.olympic(m));
         if (!e) return;
-        const p = { date: w.date, value: e.value, kind: e.kind, conf: e.conf, note: [e.how, m.note || w.result].filter(Boolean).join(' · ') };
+        const p = { date: w.date, value: e.value, raw: e.raw, kind: e.kind, conf: e.conf, note: [e.how, m.note || w.result].filter(Boolean).join(' · ') };
         const prev = byDate.get(p.date);
         // One point per day: an estimate beats a bound, otherwise keep the better value
         const better = !prev || (prev.kind !== p.kind ? p.kind === 'est' : (cfg.lower ? p.value < prev.value : p.value > prev.value));
         if (better) byDate.set(p.date, p);
       }));
-      return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+      const out = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+      // A set far lighter than the best so far says little about max strength: keep its dot, leave it out of the trend
+      let top = 0;
+      if (cfg.kind === '1rm') out.forEach(p => { if (top > 0 && p.raw < top * 0.6) p.light = true; else top = Math.max(top, p.value); });
+      return out;
+    }
+    // Trend through the converted records: a straight line fitted by asymmetric least squares. Records made in the
+    // middle of a workout read low, so a point on the better side of the line pulls three times harder than one below it.
+    const dayNum = d => new Date(d + 'T00:00:00').getTime() / 86400000;
+    function estTrend(cfg, pts) {
+      let use = pts.filter(p => !p.light);
+      if (!use.length) return null;
+      const lastT = dayNum(use[use.length - 1].date);
+      const recent = use.filter(p => lastT - dayNum(p.date) <= 183);
+      if (recent.length >= 3) use = recent;
+      const t0 = dayNum(use[0].date), span = lastT - t0;
+      if (use.length < 3 || span < 28) return null;
+      const dir = cfg.lower ? -1 : 1;
+      let a = use.reduce((sum, p) => sum + p.value, 0) / use.length, b = 0;
+      for (let it = 0; it < 200; it++) {
+        let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+        use.forEach(p => {
+          const x = dayNum(p.date) - t0, r = (p.value - (a + b * x)) * dir;
+          const wt = p.kind === 'est' ? 1 : (r > 0 ? 0.75 : 0.25);
+          sw += wt; sx += wt * x; sy += wt * p.value; sxx += wt * x * x; sxy += wt * x * p.value;
+        });
+        const den = sw * sxx - sx * sx;
+        if (Math.abs(den) < 1e-9) break;
+        const nb = (sw * sxy - sx * sy) / den, na = (sy - nb * sx) / sw;
+        const done = Math.abs(na - a) + Math.abs(nb - b) < 1e-7;
+        a = na; b = nb;
+        if (done) break;
+      }
+      const endV = a + b * span;
+      const change = b * Math.min(span, 90);
+      const sure = use.every(p => p.kind === 'est' && p.conf === 'high');
+      const state = Math.abs(change) < cfg.noise(endV, sure) ? 'flat' : (change * dir > 0 ? 'up' : 'down');
+      return { from: use[0].date, to: use[use.length - 1].date, startV: a, endV, perMonth: b * 30, state, n: use.length };
     }
     const growthModeOf = m => (m.estCfg && (STATE.settings.growthMode || {})[m.key] === 'est' ? 'est' : 'real');
     function estView(m) {
       const c = m.estCfg;
-      return { ...m, label: c.title || m.label, unit: c.unit, unitDesc: c.unitDesc, lower: c.lower, target: undefined, stages: undefined, isEst: true, pts: collectEstPts(c) };
+      const pts = collectEstPts(c);
+      return { ...m, label: c.title || m.label, unit: c.unit, unitDesc: c.unitDesc, lower: c.lower, target: undefined, stages: undefined, isEst: true, pts, trend: estTrend(c, pts) };
     }
 
     // All fine-grained metric definitions with plain-Korean descriptions & unit explanations
@@ -1003,8 +1041,12 @@
         return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12.5px">${isEst ? '예상으로 바꿀 수 있는 기록이 아직 없어요' : '아직 기록이 없습니다'}</div>`;
       }
       const vals = pts.map(p => p.value);
-      const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : vals;
-      const scale = niceScale(Math.min(...scaleVals), Math.max(...scaleVals), 4);
+      const trend = isEst ? metric.trend : null;
+      const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : trend ? [...vals, trend.startV, trend.endV] : vals;
+      // Estimate view: two near-equal values would squash the axis, so keep a minimum range around them
+      const lo = Math.min(...scaleVals), hi = Math.max(...scaleVals), minRange = isEst ? (metric.unit === '초' ? 10 : 5) : 0;
+      const padLo = hi - lo < minRange ? (lo + hi - minRange) / 2 : lo, padHi = hi - lo < minRange ? (lo + hi + minRange) / 2 : hi;
+      const scale = niceScale(padLo, padHi, 4);
       const W = 540, H = compact ? 190 : 210;
       const pL = 18, pR = 66, pT = 34, pB = 30;
       const plotW = W - pL - pR, plotH = H - pT - pB;
@@ -1022,18 +1064,19 @@
         : coords.length - 1;
       const active = coords[selIdx];
 
-      // Estimate view: the line runs through estimates only; bounds ("at least") stay as loose arrows
-      const lineCoords = isEst ? coords.filter(c => c.kind !== 'floor') : coords;
-      const lineD = lineCoords.length > 1 ? smoothPath(lineCoords) : '';
+      // Estimate view: every record is one dot, and the line is the fitted trend (not dot-to-dot)
+      const tx = d => pL + ((new Date(d + 'T00:00:00').getTime() - minT) / Math.max(spanT, 1)) * plotW;
+      const lineCoords = !isEst ? coords : trend ? [{ x: tx(trend.from), y: gy(trend.startV) }, { x: tx(trend.to), y: gy(trend.endV) }] : [];
+      const lineD = lineCoords.length > 1 ? (isEst ? `M ${lineCoords[0].x.toFixed(1)} ${lineCoords[0].y.toFixed(1)} L ${lineCoords[1].x.toFixed(1)} ${lineCoords[1].y.toFixed(1)}` : smoothPath(lineCoords)) : '';
       const areaD = lineCoords.length > 1
         ? `${lineD} L ${lineCoords[lineCoords.length-1].x.toFixed(1)} ${(pT + plotH).toFixed(1)} L ${lineCoords[0].x.toFixed(1)} ${(pT + plotH).toFixed(1)} Z`
         : '';
-      const boundWord = metric.lower ? '이내' : '이상';
       const lblVal = v => fmtVal(v, isEst && metric.unit === '초' ? '초' : '');
       const gradId = `grad_${chartId.replace(/[^a-zA-Z0-9]/g,'')}`;
 
       // Show value label above points when <= 7 points or on first/last/active/PR (zero overlap!)
-      const prVals = isEst && lineCoords.length ? lineCoords.map(c => c.value) : vals;
+      const heavyVals = isEst ? pts.filter(p => !p.light).map(p => p.value) : [];
+      const prVals = heavyVals.length ? heavyVals : vals;
       const bestV = metric.lower ? Math.min(...prVals) : Math.max(...prVals);
       const labelIndices = new Set([0, coords.length - 1, selIdx]);
       if (coords.length <= 7) coords.forEach((_, i) => labelIndices.add(i));
@@ -1042,10 +1085,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5" style="min-height:24px">
           <div class="flex flex-wrap items-center gap-2 text-xs" style="color:var(--fg2)">
             <span class="num" style="color:var(--muted)">${active.date.slice(2).replace(/-/g,'.')}</span>
-            <strong class="num text-sm" style="color:${metric.color}">${isEst && active.kind !== 'floor' ? '추정 ' : ''}${esc(fmtVal(active.value, metric.unit))}${isEst && active.kind === 'floor' ? ' ' + boundWord : ''}</strong>
+            <strong class="num text-sm" style="color:${metric.color}">${isEst ? '예상 ' : ''}${esc(fmtVal(active.value, metric.unit))}</strong>
             ${active.note ? `<span style="color:var(--muted)">${esc(active.note)}</span>` : ''}
+            ${isEst && active.light ? `<span style="color:var(--muted)">(가볍게 든 날이라 추세에서 뺐어요)</span>` : ''}
           </div>
-          ${isEst ? `<span class="pill muted nowrap">● 추정 · ${metric.lower ? '▼ 이보다 빠름' : '▲ 적어도'}</span>` : typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
+          ${typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
         </div>
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
           <defs>
@@ -1065,16 +1109,12 @@
           ${lineD ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
           ${coords.map((pt, idx) => {
             const isSel = idx === selIdx;
-            const isBound = isEst && pt.kind === 'floor';
-            const isPR = pt.value === bestV && coords.length > 1 && !isBound;
-            const ts = isSel ? 7.2 : 6;
-            const tri = metric.lower
-              ? `${pt.x - ts},${pt.y - ts * 0.75} ${pt.x + ts},${pt.y - ts * 0.75} ${pt.x},${pt.y + ts}`
-              : `${pt.x - ts},${pt.y + ts * 0.75} ${pt.x + ts},${pt.y + ts * 0.75} ${pt.x},${pt.y - ts}`;
-            const mark = isBound
-              ? `<polygon points="${tri}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.6 : 2}" stroke-linejoin="round"/>`
+            const isLight = isEst && !!pt.light;
+            const isPR = pt.value === bestV && coords.length > 1 && !isLight;
+            const mark = isLight
+              ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 4.6 : 3.6}" fill="${metric.color}" opacity="${isSel ? 0.75 : 0.38}"/>`
               : isEst
-                ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5.6 : 4.6}" fill="${metric.color}" stroke="var(--s1)" stroke-width="1.6"/>`
+                ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5.6 : 4.4}" fill="${metric.color}" stroke="var(--s1)" stroke-width="1.6"/>`
                 : `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5 : 3.8}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.8 : 2.2}"/>`;
             const showLbl = labelIndices.has(idx);
             const prevPt = idx > 0 ? coords[idx - 1] : null;
@@ -1087,7 +1127,7 @@
             return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${idx})">
               ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${metric.color}" opacity="0.2"/>` : ''}
               ${mark}
-              ${showLbl && !tooClose ? `<text x="${lblX}" y="${lblBelow ? pt.y + 22 : pt.y - (isBound ? 13 : 11)}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(lblVal(pt.value))}</text>` : ''}
+              ${showLbl && !tooClose && (!isLight || isSel) ? `<text x="${lblX}" y="${lblBelow ? pt.y + 22 : pt.y - 11}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(lblVal(pt.value))}</text>` : ''}
               <circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent"/>
             </g>`;
           }).join('')}
@@ -1658,8 +1698,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             // Per-card "실제 | 예상" switch: the estimate view swaps in converted points and reuses the same chart
             const estOn = growthModeOf(base) === 'est';
             const m = estOn ? estView(base) : base;
-            const solidPts = estOn ? m.pts.filter(p => p.kind !== 'floor') : m.pts;
-            const st = getMetricStats(estOn ? { ...m, pts: solidPts } : m);
+            const st = getMetricStats(m);
             const best = st.best;
 
             // Bullet stage gauge if stages provided
@@ -1687,15 +1726,25 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 : `${st.periodLabel}(${fmtVal(st.first, m.unit)})보다 ${fmtDelta(st.diff, m.unit)}`);
             let bigHtml = best === null ? '-' : esc(fmtVal(best, m.unit));
             let verdict = '';
+            let deltaColor = st.count <= 1 || st.diff === 0 ? 'var(--muted)' : st.improved ? 'var(--accent)' : 'var(--amber)';
             if (estOn) {
-              const small = t => `<span style="font-size:.5em;font-weight:600;margin-left:3px">${t}</span>`;
-              if (!m.pts.length) deltaLabel = '바꿀 수 있는 기록 없음';
-              else if (!solidPts.length) {
-                const bv = m.pts.map(p => p.value);
-                bigHtml = esc(fmtVal(m.lower ? Math.min(...bv) : Math.max(...bv), m.unit)) + small(m.lower ? '이내' : '이상');
-                deltaLabel = `${m.lower ? '▼' : '▲'} 하한값만 있어요`;
-              } else if (st.count === 1) deltaLabel = '추정값 1건';
-              else verdict = Math.abs(st.diff) >= base.estCfg.noise(st.basePt, st.bestPt) ? '오차보다 큰 변화예요' : '아직 오차 범위 안이에요';
+              const tr = m.trend, heavy = m.pts.filter(p => !p.light);
+              const approx = v => '약 ' + esc(m.unit === '초' ? fmtVal(v, '초') : Math.round(v) + m.unit);
+              deltaColor = 'var(--muted)';
+              if (!m.pts.length) { bigHtml = '-'; deltaLabel = '바꿀 수 있는 기록 없음'; }
+              else if (tr) {
+                bigHtml = approx(tr.endV);
+                deltaLabel = tr.state === 'up' ? (m.lower ? '빨라지고 있어요' : '늘고 있어요') : tr.state === 'down' ? '최근 기록이 전보다 낮아요' : '비슷한 수준이에요';
+                deltaColor = tr.state === 'up' ? 'var(--accent)' : tr.state === 'down' ? 'var(--amber)' : 'var(--fg2)';
+                const pm = Math.round(tr.perMonth * 10) / 10;
+                verdict = pm === 0 ? '한 달 변화 거의 없음' : m.lower ? `한 달에 약 ${Math.abs(pm)}${m.unit} ${pm < 0 ? '빨라짐' : '느려짐'}` : `한 달에 약 ${fmtDelta(pm, m.unit)}`;
+                const idle = Math.round((new Date(getKstToday() + 'T00:00:00') - new Date(tr.to + 'T00:00:00')) / 86400000);
+                if (idle > 60) verdict += ` · 추세는 ${tr.to.slice(5).replace('-', '.')}까지`;
+              } else {
+                const src = (heavy.length ? heavy : m.pts).map(p => p.value);
+                bigHtml = approx(m.lower ? Math.min(...src) : Math.max(...src));
+                deltaLabel = '기록이 더 쌓이면 추세선이 생겨요';
+              }
               stageHtml = `<div class="mt-3 pt-2.5 text-xs" style="border-top:1px solid var(--line);color:var(--muted);line-height:1.55">${esc(base.estCfg.foot)}</div>`;
             }
             const modeToggle = base.estCfg ? `<div class="seg seg-mini" data-no-swipe="true" role="group" aria-label="${esc(base.label)} 실제 기록과 예상 기록 전환">
@@ -1715,7 +1764,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 <div style="text-align:right;flex-shrink:0">
                   ${modeToggle}
                   <div class="num font-bold" style="font-size:var(--fs-kpi);color:${m.color};line-height:1.1">${bigHtml}</div>
-                  <div style="font-size:12px;margin-top:3px;font-weight:500;color:${st.count<=1||st.diff===0?'var(--muted)':st.improved?'var(--accent)':'var(--amber)'}">
+                  <div style="font-size:12px;margin-top:3px;font-weight:500;color:${deltaColor}">
                     ${esc(deltaLabel)}
                   </div>
                   ${verdict ? `<div style="font-size:11.5px;margin-top:2px;color:var(--muted)">${verdict}</div>` : ''}
@@ -2225,7 +2274,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             </div>
           ` : ''}
           ${m.estCfg ? `<div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
-              <strong style="color:var(--fg)">예상 보기 (${esc(m.estCfg.unitDesc)}):</strong> ${esc(m.estCfg.info)}
+              <strong style="color:var(--fg)">예상 보기:</strong> ${esc(m.estCfg.info)}
             </div>` : ''}
           <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
         </div>
