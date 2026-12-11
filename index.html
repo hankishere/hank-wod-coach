@@ -215,6 +215,8 @@
       background: transparent; color: var(--fg2); cursor: pointer; transition: all .15s;
     }
     .seg button.active { background: var(--s1); color: var(--fg); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+    .seg.seg-mini { width: 108px; margin: 0 0 7px auto; padding: 3px; gap: 3px; border-radius: 10px; }
+    .seg.seg-mini button { padding: 6px 0; font-size: 11.5px; border-radius: 7px; }
 
     /* Home Selectable Metric Tiles */
     .metric-strip {
@@ -451,6 +453,7 @@
           sheetUrl: '',
           pushTime: '20:00',
           homeMetrics: ['snatch', 'clean', 'rowing', 'deadlift', 'running'],
+          growthMode: {},
           aux: { p1: true, p2: false, burpee: false }
         },
         workouts: unpackWorkouts(),
@@ -735,9 +738,94 @@
         .map(([ym, set]) => ({ date: ym + '-01', value: set.size, note: `${ym} 총 ${set.size}회 출석` }));
     }
 
+    // =========================================================================
+    // ESTIMATE VIEW ("예상"): puts records done under different conditions on one yardstick.
+    // Barbell -> estimated 1RM, rowing -> predicted 1000m time. A record that was not taken to the limit
+    // is shown as a bound ("at least this much"), never as an estimate.
+    // =========================================================================
+    // Share of 1RM a weight represents when it can be done for R reps to failure.
+    // 1~10 reps: Brzycki. 11~20 reps: a deliberately cautious line (10 reps 75% -> 15 reps 70% -> 20 reps 60%), used for bounds only.
+    function pct1RM(R) {
+      if (R <= 10) return 1.0278 - 0.0278 * R;
+      if (R <= 15) return 0.75 - (R - 10) * 0.01;
+      return 0.70 - (Math.min(R, 20) - 15) * 0.02;
+    }
+    const round1 = v => Math.round(v * 10) / 10;
+    function estimate1RM(m, olympic) {
+      const w = m.value;
+      if (!(w > 0) || m.skip) return null;
+      const pctTxt = R => `1RM의 ${Math.round(pct1RM(R) * 100)}%`;
+      if (m.tested && m.reps >= 1 && m.reps <= 10) {
+        return { value: round1(w / pct1RM(m.reps)), kind: 'est', conf: 'high', how: m.reps === 1 ? '직접 잰 1RM' : `직접 잰 ${m.reps}RM (${pctTxt(m.reps)})` };
+      }
+      if (m.reps === undefined) return { value: w, kind: 'floor', conf: 'low', how: '연속 개수 기록이 없어 든 무게 그대로' };
+      if (m.reps > 20) return null; // 21+ unbroken reps say little about max strength
+      const rirKnown = m.rir !== undefined;
+      const R = Math.min(20, m.reps + (rirKnown ? m.rir : 0));
+      const value = round1(w / pct1RM(R));
+      const metcon = ['amrap', 'fortime', 'interval'].includes(m.fmt);
+      const isEst = rirKnown && R <= 10 && !metcon && !(m.after && m.reps >= 4) && !(olympic && R > 5);
+      if (!isEst) return { value, kind: 'floor', conf: 'low', how: `${w}kg × ${m.reps}개 연속${rirKnown ? ` (+${m.rir}개 여유)` : ''} 기준 (${pctTxt(R)})` };
+      const conf = !olympic && !m.after && R <= 5 && m.rir <= 1 ? 'high' : 'mid';
+      return { value, kind: 'est', conf, how: `${w}kg × ${m.reps}개, ${m.rir}개 더 가능 (${pctTxt(R)})` };
+    }
+    // Rowing: pace of one continuous piece, moved to 1000m with Paul's law (+5s per 500m each time the distance doubles).
+    function estimateRow1k(m) {
+      let dist = 0, sec = 0;
+      if (m.series === 'dist_4min') { dist = m.value; sec = 240; }
+      else if (m.distM > 0 && m.timeSec > 0) { dist = m.distM; sec = m.timeSec; }
+      if (m.skip || !(dist >= 500 && dist <= 4000) || !(sec > 0)) return null;
+      const split = sec / (dist / 500);
+      const value = round1((split + 5 * Math.log2(1000 / dist)) * 2);
+      const direct = Math.abs(dist - 1000) < 1;
+      const how = direct ? (sec === 240 ? '4분에 1000m, 그대로' : '1000m를 직접 잰 기록')
+        : `${m.series === 'dist_4min' ? '4분 ' + dist + 'm' : dist + 'm ' + fmtVal(sec, '초')}를 1000m로 환산`;
+      if (m.easy) return { value, kind: 'floor', conf: 'low', how: how + ' · 전력이 아니었음' };
+      return { value, kind: 'est', conf: direct && !m.after ? 'high' : 'mid', how };
+    }
+    const EST_1RM = {
+      kind: '1rm', unit: 'kg', unitDesc: '추정 1RM (kg)', lower: false,
+      foot: '● 추정값은 근력 세트에서 "몇 개 더 할 수 있었는지"까지 적은 기록만 돼요. ▲는 "적어도 이만큼"이라는 뜻이에요.',
+      info: '예상 보기는 그날 가장 무거운 무게를 쉬지 않고 든 개수로 "한 번에 들 수 있는 최대 무게(1RM)"를 계산해요. 10개 이하 근력 세트에서 몇 개 더 할 수 있었는지까지 적은 기록만 ● 추정값이 되고, 나머지는 ▲ "적어도 이만큼"으로 보여 줘요. ▲는 실제 실력보다 낮게 나오니, 전보다 낮아도 실력이 떨어졌다는 뜻이 아니에요. 21개 넘게 이어서 든 기록은 계산하지 않아요. 추정값끼리는 7~10% 넘게 달라져야 진짜 변화로 봐요.',
+      noise: (a, b) => a.value * (a.conf === 'high' && b.conf === 'high' ? 0.07 : 0.10)
+    };
+    const EST_CFG = {
+      snatch: { ...EST_1RM, pairs: [['snatch', 'barbell']], olympic: () => true },
+      clean: { ...EST_1RM, pairs: [['clean', 'barbell']], olympic: () => true },
+      deadlift: { ...EST_1RM, pairs: [['deadlift', 'deadlift'], ['deadlift', 'rdl']], olympic: () => false },
+      press: { ...EST_1RM, pairs: [['press', 'strict_press'], ['press', 'push_press']], olympic: m => m.series === 'push_press' },
+      thruster: { ...EST_1RM, pairs: [['press', 'thruster_bb']], olympic: () => false },
+      rowing: {
+        kind: 'row', unit: '초', unitDesc: '1000m 예상 시간 (분:초)', lower: true, title: '로잉 1000m 예상 시간',
+        pairs: [['rowing', 'dist_4min'], ['rowing', 'split_500m']],
+        foot: '4분 기록과 한 번에 이어서 탄 기록을 1000m 시간으로 바꿨어요. 쉬는 시간이 있는 인터벌은 넣지 않아요. ▼는 "실제는 이보다 빠름"이에요.',
+        info: '예상 보기는 4분 동안 간 거리나 한 번에 이어서 탄 기록을 1000m 시간으로 바꿔요. 거리가 2배가 되면 500m당 약 5초 느려진다는 경험 규칙을 써요. 쉬는 시간이 있는 인터벌과 칼로리 기록은 넣지 않아요. 전력으로 타지 않은 기록은 ▼ "실제는 이보다 빠름"으로 보여 줘요. 바꾼 기록은 10초, 직접 잰 기록은 5초 넘게 줄어야 진짜 변화로 봐요.',
+        noise: (a, b) => (a.conf === 'high' && b.conf === 'high' ? 5 : 10)
+      }
+    };
+    function collectEstPts(cfg) {
+      const byDate = new Map();
+      STATE.workouts.filter(w => w.status === 'completed').forEach(w => (w.metrics || []).forEach(m => {
+        if (!cfg.pairs.some(([g, s]) => m.group === g && m.series === s)) return;
+        const e = cfg.kind === 'row' ? estimateRow1k(m) : estimate1RM(m, cfg.olympic(m));
+        if (!e) return;
+        const p = { date: w.date, value: e.value, kind: e.kind, conf: e.conf, note: [e.how, m.note || w.result].filter(Boolean).join(' · ') };
+        const prev = byDate.get(p.date);
+        // One point per day: an estimate beats a bound, otherwise keep the better value
+        const better = !prev || (prev.kind !== p.kind ? p.kind === 'est' : (cfg.lower ? p.value < prev.value : p.value > prev.value));
+        if (better) byDate.set(p.date, p);
+      }));
+      return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+    const growthModeOf = m => (m.estCfg && (STATE.settings.growthMode || {})[m.key] === 'est' ? 'est' : 'real');
+    function estView(m) {
+      const c = m.estCfg;
+      return { ...m, label: c.title || m.label, unit: c.unit, unitDesc: c.unitDesc, lower: c.lower, target: undefined, stages: undefined, isEst: true, pts: collectEstPts(c) };
+    }
+
     // All fine-grained metric definitions with plain-Korean descriptions & unit explanations
     function getMetricCatalog() {
-      return [
+      const list = [
         {
           key:'snatch', label:'바벨 스내치', short:'스내치', group:'바벨', unit:'kg', color:'#10d990', target:37.5, stages:[20, 30, 40],
           unitDesc:'최고 무게 (kg)',
@@ -836,6 +924,8 @@
           pts: monthlyAttendancePts()
         }
       ];
+      list.forEach(m => { if (EST_CFG[m.key]) m.estCfg = EST_CFG[m.key]; });
+      return list;
     }
 
     function fmtDelta(diff, unit) {
@@ -908,8 +998,9 @@
 
     function renderCleanChart(metric, chartId, compact = false) {
       const pts = metric.pts || [];
+      const isEst = !!metric.isEst;
       if (!pts.length) {
-        return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12.5px">아직 기록이 없습니다</div>`;
+        return `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:12.5px">${isEst ? '예상으로 바꿀 수 있는 기록이 아직 없어요' : '아직 기록이 없습니다'}</div>`;
       }
       const vals = pts.map(p => p.value);
       const scaleVals = typeof metric.target === 'number' ? [...vals, metric.target] : vals;
@@ -931,14 +1022,19 @@
         : coords.length - 1;
       const active = coords[selIdx];
 
-      const lineD = smoothPath(coords);
-      const areaD = coords.length > 1
-        ? `${lineD} L ${coords[coords.length-1].x.toFixed(1)} ${(pT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(pT + plotH).toFixed(1)} Z`
+      // Estimate view: the line runs through estimates only; bounds ("at least") stay as loose arrows
+      const lineCoords = isEst ? coords.filter(c => c.kind !== 'floor') : coords;
+      const lineD = lineCoords.length > 1 ? smoothPath(lineCoords) : '';
+      const areaD = lineCoords.length > 1
+        ? `${lineD} L ${lineCoords[lineCoords.length-1].x.toFixed(1)} ${(pT + plotH).toFixed(1)} L ${lineCoords[0].x.toFixed(1)} ${(pT + plotH).toFixed(1)} Z`
         : '';
+      const boundWord = metric.lower ? '이내' : '이상';
+      const lblVal = v => fmtVal(v, isEst && metric.unit === '초' ? '초' : '');
       const gradId = `grad_${chartId.replace(/[^a-zA-Z0-9]/g,'')}`;
 
       // Show value label above points when <= 7 points or on first/last/active/PR (zero overlap!)
-      const bestV = metric.lower ? Math.min(...vals) : Math.max(...vals);
+      const prVals = isEst && lineCoords.length ? lineCoords.map(c => c.value) : vals;
+      const bestV = metric.lower ? Math.min(...prVals) : Math.max(...prVals);
       const labelIndices = new Set([0, coords.length - 1, selIdx]);
       if (coords.length <= 7) coords.forEach((_, i) => labelIndices.add(i));
 
@@ -946,10 +1042,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5" style="min-height:24px">
           <div class="flex flex-wrap items-center gap-2 text-xs" style="color:var(--fg2)">
             <span class="num" style="color:var(--muted)">${active.date.slice(2).replace(/-/g,'.')}</span>
-            <strong class="num text-sm" style="color:${metric.color}">${esc(fmtVal(active.value, metric.unit))}</strong>
+            <strong class="num text-sm" style="color:${metric.color}">${isEst && active.kind !== 'floor' ? '추정 ' : ''}${esc(fmtVal(active.value, metric.unit))}${isEst && active.kind === 'floor' ? ' ' + boundWord : ''}</strong>
             ${active.note ? `<span style="color:var(--muted)">${esc(active.note)}</span>` : ''}
           </div>
-          ${typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
+          ${isEst ? `<span class="pill muted nowrap">● 추정 · ${metric.lower ? '▼ 이보다 빠름' : '▲ 적어도'}</span>` : typeof metric.target === 'number' ? `<span class="pill amber num">목표 ${esc(fmtVal(metric.target, metric.unit))}</span>` : ''}
         </div>
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
           <defs>
@@ -966,20 +1062,32 @@
           ${typeof metric.target === 'number' ? `<line x1="${pL}" x2="${W - pR}" y1="${gy(metric.target)}" y2="${gy(metric.target)}" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.75"/>` : ''}
           <line x1="${active.x}" x2="${active.x}" y1="${pT - 6}" y2="${pT + plotH}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
           ${areaD ? `<path d="${areaD}" fill="url(#${gradId})"/>` : ''}
-          ${coords.length > 1 ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+          ${lineD ? `<path d="${lineD}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
           ${coords.map((pt, idx) => {
             const isSel = idx === selIdx;
-            const isPR = pt.value === bestV && coords.length > 1;
+            const isBound = isEst && pt.kind === 'floor';
+            const isPR = pt.value === bestV && coords.length > 1 && !isBound;
+            const ts = isSel ? 7.2 : 6;
+            const tri = metric.lower
+              ? `${pt.x - ts},${pt.y - ts * 0.75} ${pt.x + ts},${pt.y - ts * 0.75} ${pt.x},${pt.y + ts}`
+              : `${pt.x - ts},${pt.y + ts * 0.75} ${pt.x + ts},${pt.y + ts * 0.75} ${pt.x},${pt.y - ts}`;
+            const mark = isBound
+              ? `<polygon points="${tri}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.6 : 2}" stroke-linejoin="round"/>`
+              : isEst
+                ? `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5.6 : 4.6}" fill="${metric.color}" stroke="var(--s1)" stroke-width="1.6"/>`
+                : `<circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5 : 3.8}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.8 : 2.2}"/>`;
             const showLbl = labelIndices.has(idx);
             const prevPt = idx > 0 ? coords[idx - 1] : null;
             const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 34 && idx !== selIdx && idx !== coords.length - 1;
             const isLast = idx === coords.length - 1 && coords.length > 1;
             const lblX = isLast ? pt.x - 4 : pt.x;
+            // Estimate view: a point sitting right under its close neighbour gets its label below, so the two don't collide
+            const lblBelow = isEst && prevPt && Math.abs(pt.x - prevPt.x) < 34 && pt.y > prevPt.y;
             const lblAnchor = isLast ? 'end' : 'middle';
             return `<g style="cursor:pointer" onclick="selectChartPt('${chartId}', ${idx})">
               ${isSel ? `<circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${metric.color}" opacity="0.2"/>` : ''}
-              <circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 5 : 3.8}" fill="var(--s1)" stroke="${metric.color}" stroke-width="${isSel ? 2.8 : 2.2}"/>
-              ${showLbl && !tooClose ? `<text x="${lblX}" y="${pt.y - 11}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(fmtVal(pt.value, ''))}</text>` : ''}
+              ${mark}
+              ${showLbl && !tooClose ? `<text x="${lblX}" y="${lblBelow ? pt.y + 22 : pt.y - (isBound ? 13 : 11)}" text-anchor="${lblAnchor}" font-size="12.5" font-weight="${isSel || isPR ? '700' : '600'}" fill="${isSel ? metric.color : 'var(--fg2)'}" class="num">${esc(lblVal(pt.value))}</text>` : ''}
               <circle cx="${pt.x}" cy="${pt.y}" r="16" fill="transparent"/>
             </g>`;
           }).join('')}
@@ -1082,9 +1190,19 @@
         return o;
       }).filter(o => anyRow || /^\d{4}-\d{2}-\d{2}$/.test(o['날짜'] || ''));
     }
+    // Optional extras used only by the "예상" view: reps (max unbroken reps at that weight), rir (reps left in the tank),
+    // fmt (strength / emom / amrap / fortime / interval), after (done after other work or out of breath), tested (a true nRM test),
+    // easy (not an all-out effort), skip (leave out), distM + timeSec (one continuous rowing piece).
+    function metricFromRaw(x) {
+      const o = { group: String(x.group), series: String(x.series), label: String(x.label || ''), value: Number(x.value), unit: String(x.unit || ''), note: String(x.note || '') };
+      ['reps', 'rir', 'distM', 'timeSec'].forEach(k => { if (x[k] !== undefined && x[k] !== null && x[k] !== '' && isFinite(Number(x[k]))) o[k] = Number(x[k]); });
+      ['after', 'tested', 'easy', 'skip'].forEach(k => { if (x[k] === true || x[k] === 'true' || x[k] === 1) o[k] = true; });
+      if (x.fmt) o.fmt = String(x.fmt).toLowerCase();
+      return o;
+    }
     function rowToWorkout(r, i) {
       let metrics = [];
-      try { const m = JSON.parse(r['측정값'] || '[]'); if (Array.isArray(m)) metrics = m.filter(x => x && x.group && x.series && isFinite(Number(x.value))).map(x => ({ group: String(x.group), series: String(x.series), label: String(x.label || ''), value: Number(x.value), unit: String(x.unit || ''), note: String(x.note || '') })); } catch (e) {}
+      try { const m = JSON.parse(r['측정값'] || '[]'); if (Array.isArray(m)) metrics = m.filter(x => x && x.group && x.series && isFinite(Number(x.value))).map(metricFromRaw); } catch (e) {}
       const pct = parseFloat(r['유지율']);
       return {
         id: r.id || `w_${r['날짜']}_${i}`, date: r['날짜'], dayOfWeek: dowKr(r['날짜']), classTime: r['수업시간'] || '', category: r['종류'] || '크로스핏', part: r['파트'] || '',
@@ -1329,7 +1447,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">${STATE.profile.name ? esc(STATE.profile.name) + '님의 ' : ''}오늘 컨디션</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘 ${r.todayStr} (${dowKr(r.todayStr)}) · 누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.daysSinceLabel}</p>
           </div>
-          <button class="btn btn-sm" onclick="syncFromSheet(true)">${ic('download', 15)} 새로 불러오기</button>
         </div>
 
         ${pendingHtml}
@@ -1537,8 +1654,12 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
         <!-- Scrollable Small Multiples Grid (All fine-grained metrics visible as you scroll!) -->
         <div class="fold-grid">
-          ${catalog.filter(m => m.pts.length > 0).map(m => {
-            const st = getMetricStats(m);
+          ${catalog.filter(m => m.pts.length > 0).map(base => {
+            // Per-card "실제 | 예상" switch: the estimate view swaps in converted points and reuses the same chart
+            const estOn = growthModeOf(base) === 'est';
+            const m = estOn ? estView(base) : base;
+            const solidPts = estOn ? m.pts.filter(p => p.kind !== 'floor') : m.pts;
+            const st = getMetricStats(estOn ? { ...m, pts: solidPts } : m);
             const best = st.best;
 
             // Bullet stage gauge if stages provided
@@ -1559,11 +1680,28 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               </div>`;
             }
 
-            const deltaLabel = st.count <= 1
+            let deltaLabel = st.count <= 1
               ? '첫 기록'
               : (st.periodLabel === '첫 기록'
                 ? `첫 기록(${fmtVal(st.first, m.unit)}) 대비 ${fmtDelta(st.diff, m.unit)}`
                 : `${st.periodLabel}(${fmtVal(st.first, m.unit)})보다 ${fmtDelta(st.diff, m.unit)}`);
+            let bigHtml = best === null ? '-' : esc(fmtVal(best, m.unit));
+            let verdict = '';
+            if (estOn) {
+              const small = t => `<span style="font-size:.5em;font-weight:600;margin-left:3px">${t}</span>`;
+              if (!m.pts.length) deltaLabel = '바꿀 수 있는 기록 없음';
+              else if (!solidPts.length) {
+                const bv = m.pts.map(p => p.value);
+                bigHtml = esc(fmtVal(m.lower ? Math.min(...bv) : Math.max(...bv), m.unit)) + small(m.lower ? '이내' : '이상');
+                deltaLabel = `${m.lower ? '▼' : '▲'} 하한값만 있어요`;
+              } else if (st.count === 1) deltaLabel = '추정값 1건';
+              else verdict = Math.abs(st.diff) >= base.estCfg.noise(st.basePt, st.bestPt) ? '오차보다 큰 변화예요' : '아직 오차 범위 안이에요';
+              stageHtml = `<div class="mt-3 pt-2.5 text-xs" style="border-top:1px solid var(--line);color:var(--muted);line-height:1.55">${esc(base.estCfg.foot)}</div>`;
+            }
+            const modeToggle = base.estCfg ? `<div class="seg seg-mini" data-no-swipe="true" role="group" aria-label="${esc(base.label)} 실제 기록과 예상 기록 전환">
+                    <button type="button" class="${estOn ? '' : 'active'}" onclick="setGrowthMode('${base.key}','real')">실제</button>
+                    <button type="button" class="${estOn ? 'active' : ''}" onclick="setGrowthMode('${base.key}','est')">예상</button>
+                  </div>` : '';
 
             return `<div class="card">
               <div class="flex items-start justify-between gap-2 mb-2.5">
@@ -1575,13 +1713,15 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                   </div>
                 </div>
                 <div style="text-align:right;flex-shrink:0">
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);color:${m.color};line-height:1.1">${esc(fmtVal(best, m.unit))}</div>
+                  ${modeToggle}
+                  <div class="num font-bold" style="font-size:var(--fs-kpi);color:${m.color};line-height:1.1">${bigHtml}</div>
                   <div style="font-size:12px;margin-top:3px;font-weight:500;color:${st.count<=1||st.diff===0?'var(--muted)':st.improved?'var(--accent)':'var(--amber)'}">
                     ${esc(deltaLabel)}
                   </div>
+                  ${verdict ? `<div style="font-size:11.5px;margin-top:2px;color:var(--muted)">${verdict}</div>` : ''}
                 </div>
               </div>
-              ${renderCleanChart(m, 'gr_' + m.key, true)}
+              ${renderCleanChart(m, 'gr_' + m.key + (estOn ? '_est' : ''), true)}
               ${stageHtml}
             </div>`;
           }).join('')}
@@ -1660,7 +1800,6 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">운동 전략</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">클로드가 답한 전략을 그대로 보여 드려요${STATE.lastSyncAt ? ` · 마지막 불러오기 ${esc(STATE.lastSyncAt)}` : ''}</p>
           </div>
-          <button class="btn btn-sm" onclick="syncFromSheet(true)">${ic('download', 15)} 새로 불러오기</button>
         </div>
 
         ${UI.syncState && !UI.syncState.ok ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.syncState.busy ? 'var(--s2)' : 'var(--coral-soft)'};color:${UI.syncState.busy ? 'var(--fg2)' : 'var(--coral)'};font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
@@ -1719,8 +1858,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
 
         ${!rp ? `<div class="card">
           <h2 class="card-title mb-2">${ic('info', 18)} 아직 ${cur[1]} 리포트가 없어요</h2>
-          <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 리포트"라고 말하면 주간·월간·3개월 리포트를 새로 만들어요. 만든 뒤 [새로 불러오기]를 누르면 여기에 떠요.</p>
-          <button type="button" class="btn btn-sm mt-3" onclick="syncFromSheet(true)">${ic('download', 14)} 새로 불러오기</button>
+          <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 리포트"라고 말하면 주간·월간·3개월 리포트를 새로 만들어요. 만든 뒤 화면을 아래로 당겨 새로고침하면 여기에 떠요.</p>
         </div>` : `
         <div class="card">
           <span class="pill accent mb-2 num">${esc(rp.period || cur[1])}</span>
@@ -2086,6 +2224,9 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <strong style="color:var(--fg)">증감 수치 읽는 법:</strong> ${deltaSentence}
             </div>
           ` : ''}
+          ${m.estCfg ? `<div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
+              <strong style="color:var(--fg)">예상 보기 (${esc(m.estCfg.unitDesc)}):</strong> ${esc(m.estCfg.info)}
+            </div>` : ''}
           <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
         </div>
       </div>`;
@@ -2164,6 +2305,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { UI.chartSelected[chartId] = idx; render(); };
+    window.setGrowthMode = (key, mode) => { STATE.settings.growthMode = { ...(STATE.settings.growthMode || {}), [key]: mode === 'est' ? 'est' : 'real' }; saveState(); render(); };
     window.toggleHomeMetric = key => {
       const arr = [...(STATE.settings.homeMetrics || [])];
       const idx = arr.indexOf(key);
