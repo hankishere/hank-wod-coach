@@ -182,6 +182,7 @@
       color: var(--fg2); display: grid; place-items: center; cursor: pointer; transition: all .15s;
     }
     .icon-btn:hover { background: var(--s2); color: var(--fg); }
+    .unit-btn { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: var(--fg); font-family: inherit; }
 
     .chip {
       display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
@@ -501,6 +502,7 @@
           pushTime: '20:00',
           homeMetrics: ['snatch', 'clean', 'rowing', 'deadlift', 'running'],
           growthMode: {},
+          wUnit: 'kg',
           aux: { p1: true, p2: false, burpee: false }
         },
         workouts: unpackWorkouts(),
@@ -655,8 +657,15 @@
         const m = Math.floor(val), s = Math.round((val - m) * 60);
         return `${m}:${String(s).padStart(2, '0')}`;
       }
+      if (unit === 'kg' && useLb()) return `${lbNum(val)}lb`;
       return `${Number.isInteger(val) ? val : val.toFixed(1)}${unit}`;
     }
+    // Weights live in the sheet as kg. Each phone picks kg or lb for display only (top-bar button)
+    const LB_PER_KG = 2.20462;
+    const useLb = () => STATE.settings.wUnit === 'lb';
+    // kg in the sheet carries 0.1kg rounding, so a lb value within 0.25 of a whole number shows whole (47.6kg -> 105lb)
+    const lbNum = kg => { const v = kg * LB_PER_KG, r = Math.round(v); return Math.abs(v - r) < 0.25 ? r : Math.round(v * 10) / 10; };
+    const dispU = (v, unit) => unit === 'kg' ? fmtG(v, 'kg') : `${v}${unit}`;
 
     // =========================================================================
     // 3. REAL-TIME KST READINESS ENGINE (FIXES "0일 전" BUG!)
@@ -722,16 +731,16 @@
       const w = m.value;
       if (!(w > 0) || m.skip) return null;
       if (m.tested && m.reps >= 1 && m.reps <= 10) {
-        return { value: round1(w / pct1RM(m.reps)), raw: w, kind: 'est', conf: 'high', how: `${w}kg × ${m.reps}개, 직접 잰 기록` };
+        return { value: round1(w / pct1RM(m.reps)), raw: w, kind: 'est', conf: 'high', how: `${fmtG(w, 'kg')} × ${m.reps}개, 직접 잰 기록` };
       }
-      if (m.reps === undefined) return { value: w, raw: w, kind: 'floor', conf: 'low', how: `${w}kg, 연속 개수 기록 없음` };
+      if (m.reps === undefined) return { value: w, raw: w, kind: 'floor', conf: 'low', how: `${fmtG(w, 'kg')}, 연속 개수 기록 없음` };
       if (m.reps > 20) return null; // 21+ unbroken reps say little about max strength
       const rirKnown = m.rir !== undefined;
       const R = Math.min(20, m.reps + (rirKnown ? m.rir : 0));
       const value = round1(w / pct1RM(R));
       const metcon = ['amrap', 'fortime', 'interval'].includes(m.fmt);
       const isEst = rirKnown && R <= 10 && !metcon && !(m.after && m.reps >= 4) && !(olympic && R > 5);
-      const how = `${w}kg × ${m.reps}개 연속${rirKnown ? `, ${m.rir}개 더 가능` : ''}`;
+      const how = `${fmtG(w, 'kg')} × ${m.reps}개 연속${rirKnown ? `, ${m.rir}개 더 가능` : ''}`;
       if (!isEst) return { value, raw: w, kind: 'floor', conf: 'low', how };
       const conf = !olympic && !m.after && R <= 5 && m.rir <= 1 ? 'high' : 'mid';
       return { value, raw: w, kind: 'est', conf, how };
@@ -868,12 +877,20 @@
     const mmdd = d => d.slice(5).replace('-', '.');
     function fmtG(v, unit) {
       if (unit === '초' || unit === '분') return fmtVal(v, unit);
+      if (unit === 'kg' && useLb()) return `${lbNum(v)}lb`;
       const n = Math.round(v * 10) / 10;
       if (unit === '개/분') return `1분 ${n}개`;
       return `${n}${unit}`;
     }
-    const approxG = (v, unit) => unit === '개/분' ? `1분 약 ${Math.round(v * 10) / 10}개` : '약 ' + fmtG(v, unit);
-    const fmtAxis = (v, unit) => (unit === '초' || unit === '분') ? fmtVal(v, unit) : unit === '개/분' ? `${Math.round(v * 10) / 10}개` : `${Math.round(v * 10) / 10}${unit}`;
+    const approxG = (v, unit) => unit === '개/분' ? `1분 약 ${Math.round(v * 10) / 10}개` : unit === 'kg' ? `약 ${Math.round(useLb() ? v * LB_PER_KG : v)}${useLb() ? 'lb' : 'kg'}` : '약 ' + fmtG(v, unit);
+    // whole: grid-line labels, rounded to a whole number in the unit shown
+    const fmtAxis = (v, unit, whole) => {
+      if (unit === '초' || unit === '분') return fmtVal(v, unit);
+      if (unit === '개/분') return `${Math.round(v * 10) / 10}개`;
+      let u = unit;
+      if (unit === 'kg' && useLb()) { v *= LB_PER_KG; u = 'lb'; }
+      return `${whole ? Math.round(v) : Math.round(v * 10) / 10}${u}`;
+    };
 
     function plainView(o, test, valueOf, extra) {
       const rows = metricRows(test);
@@ -1084,7 +1101,7 @@
         const tr = v.est.trend;
         if (tr) {
           o.trend = tr;
-          o.big = approxG(unit === 'kg' ? Math.round(tr.endV) : tr.endV, unit);
+          o.big = approxG(tr.endV, unit);
           [o.word, o.tone] = STATUS_WORD[tr.state];
           const pm = Math.round(tr.perMonth * 10) / 10;
           o.sub = pm === 0 ? '한 달 변화 거의 없음' : lower ? `한 달에 약 ${unit === '분' ? Math.round(Math.abs(pm) * 60) + '초' : Math.abs(pm) + '초'} ${pm < 0 ? '빨라짐' : '느려짐'}` : `한 달에 약 ${pm > 0 ? '+' : '-'}${fmtAxis(Math.abs(pm), unit)}`;
@@ -1169,7 +1186,7 @@
         <div class="gr-tip" style="${tip}"><b class="num">${sel ? esc(CHARTS[chartId].heads[selIdx]) : ''}</b><span>${sel ? esc(CHARTS[chartId].notes[selIdx]) : ''}</span></div>
         <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:pointer" onpointerdown="chartTouch(event,'${chartId}')" onpointermove="chartTouch(event,'${chartId}')">
           <rect x="0" y="0" width="${W}" height="124" fill="transparent"/>
-          ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(unit === '초' || unit === '분' ? v : Math.round(v), unit))}</text>`; }).join('')}
+          ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(v, unit, true))}</text>`; }).join('')}
           ${areaD ? `<path d="${areaD}" fill="var(--accent)" opacity="0.10"/>` : ''}
           ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
           <line class="gr-guide" x1="${sx}" x2="${sx}" y1="6" y2="${BASE}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
@@ -1218,7 +1235,7 @@
       const infoRows = [
         ['목표는 누가 정했나요', '앱을 만들 때 Claude가 그때까지의 기록을 보고 "다시 재 볼 때 닿을 만한 값"으로 넣어 둔 값이에요. 지금은 시트의 프로필 탭에 적혀 있어요.'],
         ['바꾸고 싶으면', 'Claude에게 "스내치 목표 45로 바꿔줘"처럼 말하면 시트의 목표 줄만 고쳐요. 앱은 그 값을 읽기만 해요.'],
-        ['퍼센트는 어떻게 계산하나요', `지금 최고 기록 ÷ 목표예요. 예: ${axes[0].label} ${axes[0].cur}${axes[0].unit} ÷ ${axes[0].goal}${axes[0].unit} = ${axes[0].score}%. 목표를 넘으면 100%로 표시해요.`],
+        ['퍼센트는 어떻게 계산하나요', `지금 최고 기록 ÷ 목표예요. 예: ${axes[0].label} ${dispU(axes[0].cur, axes[0].unit)} ÷ ${dispU(axes[0].goal, axes[0].unit)} = ${axes[0].score}%. 목표를 넘으면 100%로 표시해요.`],
         ['오각형 읽는 법', '넓고 고르게 펴질수록 좋아요. 안쪽으로 들어간 꼭짓점이 지금 가장 약한 곳이에요.']
       ];
       return `<div class="card" style="padding:8px 16px 14px">
@@ -1234,7 +1251,7 @@
           <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
           ${axes.map((a, i) => { const [x, y] = pt(i, Math.max(0.12, a.score / 100)); return `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.2"/>`; }).join('')}
           ${axes.map((a, i) => { const [x, y, anc] = LBL[i]; return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="12.5" font-weight="700" fill="var(--fg)">${esc(a.label)} ${a.score}%</text>
-            <text x="${x}" y="${y + 14}" text-anchor="${anc}" font-size="10.5" fill="var(--fg2)" class="num">${a.cur}${esc(a.unit)} / 목표 ${a.goal}${esc(a.unit)}</text>`; }).join('')}
+            <text x="${x}" y="${y + 14}" text-anchor="${anc}" font-size="10.5" fill="var(--fg2)" class="num">${esc(dispU(a.cur, a.unit))} / 목표 ${esc(dispU(a.goal, a.unit))}</text>`; }).join('')}
         </svg>
       </div>`;
     }
@@ -1668,7 +1685,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                   return `<div>
                     <div class="flex justify-between text-sm mb-1.5">
                       <span class="font-semibold">${esc(g.label)}</span>
-                      <span class="num"><strong style="color:var(--accent)">${g.current}${esc(g.unit)}</strong> <span style="color:var(--muted)">/ ${g.target}${esc(g.unit)}</span></span>
+                      <span class="num"><strong style="color:var(--accent)">${esc(dispU(g.current, g.unit))}</strong> <span style="color:var(--muted)">/ ${esc(dispU(g.target, g.unit))}</span></span>
                     </div>
                     <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%;background:${col}"></div></div>
                   </div>`;
@@ -2111,6 +2128,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             </div>
             <div class="flex items-center gap-1.5">
               ${!location.hostname.includes('github.io') ? `<button class="btn btn-primary btn-sm" onclick="copySelfHtml()">${ic('copy', 13)} 코드복사</button>` : `<span class="pill accent mono">${r.totalSessions}회</span>`}
+              <button class="icon-btn unit-btn" onclick="setWUnit(useLb()?'kg':'lb')" aria-label="무게 단위 바꾸기, 지금 ${useLb()?'파운드':'킬로그램'}">${useLb()?'lb':'kg'}</button>
               <button class="icon-btn" onclick="setTheme(STATE.settings.theme==='dark'?'light':'dark')" aria-label="테마 전환">${ic(STATE.settings.theme==='dark'?'sun':'moon', 16)}</button>
               <button class="icon-btn" onclick="UI.settingsOpen=true;render()" aria-label="설정">${ic('sliders', 16)}</button>
             </div>
@@ -2146,6 +2164,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     window.openInfo = k => { UI.infoKey = k; render(); };
     window.closeInfo = () => { UI.infoKey = null; render(); };
     window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
+    window.setWUnit = u => { STATE.settings.wUnit = u === 'lb' ? 'lb' : 'kg'; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
     window.selectChartPt = (chartId, idx) => { if (idx < 0) delete UI.chartSelected[chartId]; else UI.chartSelected[chartId] = idx; render(); };
