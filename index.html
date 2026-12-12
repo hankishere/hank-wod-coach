@@ -202,8 +202,10 @@
 
     .inp {
       width: 100%; background: var(--s2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 13px; font-size: 13.5px; color: var(--fg); outline: none; transition: border-color .15s;
+      padding: 10px 13px; font-size: 16px; color: var(--fg); outline: none; transition: border-color .15s;
     }
+    /* iPhone zooms the whole page when a field under 16px is tapped, and stays zoomed. Keep every field at 16px or more. */
+    input, textarea, select { font-size: max(16px, 1em); }
     .inp:focus { border-color: var(--accent); }
 
     .seg {
@@ -2008,7 +2010,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                 <div class="text-sm font-bold">미기록 체크인 알림 시간</div>
                 <div class="text-xs" style="color:var(--muted)">한국 시간(KST) 기준</div>
               </div>
-              <input type="time" class="inp mono" style="width:124px" value="${esc(s.pushTime)}" onchange="STATE.settings.pushTime=this.value;saveState();showToast('체크인 시간 저장!')" />
+              <input type="time" class="inp mono" style="width:148px" value="${esc(s.pushTime)}" onchange="STATE.settings.pushTime=this.value;saveState();showToast('체크인 시간 저장!')" />
             </div>
 
             <div class="row-item space-y-2.5">
