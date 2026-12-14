@@ -15,33 +15,26 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     /* =====================================================================
-       WOD COACH v2.1 DESIGN & TYPOGRAPHY SYSTEM
-       Grounded in Reimer & Dobres (2014, 2016, 2018 Ergonomics/AppErgo),
-       Pelli et al. (2007 JoV), Legge & Bigelow (2011 JoV),
-       Piepenbrock et al. (2013/2014 Ergonomics/HF), Rello et al. (2016 CHI),
-       Dyson (2004 IJHCS), Cleveland & McGill (1984), Wilkinson Nice Ticks.
+       WOD COACH DESIGN & TYPOGRAPHY SYSTEM (design rulebook pass, 2026-12)
+       Type scale: 13 / 16 / 20 / 25 px (each step 1.2x or more) + one big number size.
+       Sizes are rem, so the phone's own text-size setting carries through.
+       Weights: 400 / 600 / 700 only. Body letter-spacing 0, body line-height 1.6.
+       One accent colour (green). Amber and coral are state colours only.
+       Every control is at least 44px tall.
        ===================================================================== */
     :root {
       --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      --fs-xs: 13px;
-      --fs-sm: 14.5px;
-      --fs-base: 17px;
-      --fs-lg: 20px;
-      --fs-xl: 25px;
-      --fs-card-title: 18.5px;
-      --fs-sub: 13.5px;
-      --fs-kpi: 24px;
+      --fs-xs: 0.8125rem;
+      --fs-sm: 1rem;
+      --fs-base: 1rem;
+      --fs-lg: 1.25rem;
+      --fs-xl: 1.5625rem;
+      --fs-card-title: 1.25rem;
+      --fs-sub: 0.8125rem;
+      --fs-kpi: 2.25rem;
     }
-    html[data-font="large"] {
-      --fs-xs: 14.5px;
-      --fs-sm: 16px;
-      --fs-base: 19px;
-      --fs-lg: 22px;
-      --fs-xl: 28px;
-      --fs-card-title: 20.5px;
-      --fs-sub: 15px;
-      --fs-kpi: 27px;
-    }
+    html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html[data-font="large"] { font-size: 112.5%; }
     [data-mode="dark"] {
       --bg: #090c10;
       --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(16, 217, 144, 0.075), transparent 68%);
@@ -51,10 +44,11 @@
       --glass: rgba(13, 17, 24, 0.86);
       --line: rgba(255, 255, 255, 0.075);
       --line-strong: rgba(255, 255, 255, 0.14);
+      --ctl-line: rgba(255, 255, 255, 0.36);
       --inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
       --fg: #edf2f7;
       --fg2: #a0aec0;
-      --muted: #7c8aa0;
+      --muted: #8794aa;
       --accent: #10d990;
       --accent-soft: rgba(16, 217, 144, 0.12);
       --accent-fg: #032217;
@@ -70,26 +64,27 @@
     }
     [data-mode="light"] {
       --bg: #f5f7fa;
-      --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(5, 150, 105, 0.06), transparent 68%);
+      --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(4, 120, 87, 0.06), transparent 68%);
       --s1: #ffffff;
       --s2: #f4f7fb;
       --s3: #e8eef5;
       --glass: rgba(255, 255, 255, 0.88);
       --line: rgba(15, 23, 42, 0.075);
       --line-strong: rgba(15, 23, 42, 0.14);
+      --ctl-line: #7f8ca0;
       --inset: inset 0 1px 0 rgba(255, 255, 255, 0.8);
       --fg: #0f172a;
       --fg2: #475569;
-      --muted: #64748b;
-      --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.10);
+      --muted: #56657a;
+      --accent: #047857;
+      --accent-soft: rgba(4, 120, 87, 0.10);
       --accent-fg: #ffffff;
-      --sky: #0284c7;
-      --sky-soft: rgba(2, 132, 199, 0.10);
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.11);
-      --coral: #e11d48;
-      --coral-soft: rgba(225, 29, 72, 0.10);
+      --sky: #0369a1;
+      --sky-soft: rgba(3, 105, 161, 0.10);
+      --amber: #a84f08;
+      --amber-soft: rgba(168, 79, 8, 0.10);
+      --coral: #be123c;
+      --coral-soft: rgba(190, 18, 60, 0.09);
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
       --scroll-track: #eef2f6;
       --scroll-thumb: #cbd5e1;
@@ -101,28 +96,29 @@
       background-color: var(--bg); background-image: var(--bg-glow); background-attachment: fixed;
       color: var(--fg);
       font-family: var(--font-sans);
-      font-size: var(--fs-sm); line-height: 1.6; letter-spacing: -0.012em;
       word-break: keep-all; overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
     }
+    body { font-size: var(--fs-sm); line-height: 1.6; letter-spacing: 0; }
     button, input, textarea, select, svg text { font-family: var(--font-sans); }
+    /* Keyboard focus is always visible */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     /* Slim dark/light scrollbar */
     * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
 
-    /* Clean Proportional Tabular Numerals (No blocky coding monospace!) */
+    /* Tabular numerals in the same family */
     .mono, .num {
       font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1, "ss01" 1;
-      letter-spacing: -0.01em;
     }
     .nowrap { white-space: nowrap; }
 
     /* App Shell & Fold 8 Dual-Screen Layout (>= 700px unfolded, < 700px cover screen strictly 1-col) */
-    #app { min-height: 100vh; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 100%; overflow-x: clip; }
+    #app { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 100%; overflow-x: clip; }
     .container-main { max-width: 1120px; margin: 0 auto; padding: 16px 16px 24px; width: 100%; overflow-x: clip; touch-action: pan-y; }
     @media (min-width: 700px) { .container-main { padding: 20px 24px 32px; } }
 
@@ -137,15 +133,17 @@
     /* Clean Architectural Surfaces (Minimal nesting, hairline dividers) */
     .card {
       background: var(--s1); border: 1px solid var(--line); border-radius: 18px;
-      padding: 20px 18px; box-shadow: var(--inset); min-width: 0; max-width: 100%; overflow: hidden;
+      padding: 20px 16px; box-shadow: var(--inset); min-width: 0; max-width: 100%; overflow: hidden;
     }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .card-title { margin: 0; font-size: var(--fs-card-title); font-weight: 700; letter-spacing: -0.024em; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
-    .card-sub { margin: 4px 0 0; font-size: var(--fs-sub); color: var(--muted); line-height: 1.45; letter-spacing: -0.005em; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: var(--fs-card-title); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+    .card-sub { margin: 4px 0 0; font-size: var(--fs-sub); color: var(--muted); line-height: 1.6; }
     .hairline-list > * + * { border-top: 1px solid var(--line); }
     .row-item { padding: 12px 0; }
-    .row-item:first-child { padding-top: 2px; }
-    .row-item:last-child { padding-bottom: 2px; }
+    .row-item:first-child { padding-top: 4px; }
+    .row-item:last-child { padding-bottom: 4px; }
+    button.row-item, .row-tap { min-height: 44px; }
+    .read { max-width: 42em; }
 
     /* Header */
     .top-bar {
@@ -154,19 +152,26 @@
       border-bottom: 1px solid var(--line);
     }
     .top-bar-inner {
-      max-width: 1120px; margin: 0 auto; height: 56px; padding: 0 16px;
+      max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; cursor: pointer; background: transparent; border: 0; padding: 0; color: var(--fg); text-align: left; }
+    .brand > div:last-child { min-width: 0; }
     .brand-logo {
-      width: 30px; height: 30px; border-radius: 9px; background: var(--s2); border: 1px solid var(--line-strong);
+      width: 32px; height: 32px; border-radius: 9px; background: var(--s2); border: 1px solid var(--line-strong);
       display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
     }
+    @media (max-width: 359px) { .brand-logo { display: none; } }
+    /* A thin moving line under the header while the sheet is being read again (no redraw of the page) */
+    .top-bar::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); opacity: 0; }
+    body.syncing .top-bar::after { width: 40%; opacity: 1; animation: syncSlide 1.1s ease-in-out infinite; }
+    @keyframes syncSlide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
-    /* Buttons & Inputs */
+    /* Buttons & Inputs: every control is 44px tall or more, with a border that reads at 3:1 */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
-      background: var(--s2); color: var(--fg); border: 1px solid var(--line); cursor: pointer;
+      min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: var(--fs-sm); font-weight: 600;
+      background: var(--s2); color: var(--fg); border: 1px solid var(--ctl-line); cursor: pointer;
       transition: background .15s, border-color .15s, transform .1s; white-space: nowrap;
     }
     .btn:hover { background: var(--s3); }
@@ -176,186 +181,191 @@
     .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
     .btn-ghost { background: transparent; border-color: transparent; color: var(--fg2); }
     .btn-ghost:hover { background: var(--s2); color: var(--fg); }
-    .btn-sm { min-height: 32px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 0 12px; font-size: var(--fs-xs); border-radius: 12px; }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 10px; background: transparent; border: 1px solid var(--line);
-      color: var(--fg2); display: grid; place-items: center; cursor: pointer; transition: all .15s;
+      width: 44px; height: 44px; border-radius: 12px; background: transparent; border: 1px solid var(--ctl-line);
+      color: var(--fg2); display: grid; place-items: center; cursor: pointer; transition: all .15s; flex-shrink: 0; padding: 0;
     }
     .icon-btn:hover { background: var(--s2); color: var(--fg); }
-    .unit-btn { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: var(--fg); font-family: inherit; }
+    .unit-btn { font-size: var(--fs-xs); font-weight: 700; color: var(--fg); font-family: inherit; }
 
     .chip {
-      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; background: var(--s2); color: var(--fg2);
-      border: 1px solid var(--line); cursor: pointer; transition: all .15s; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border-radius: 999px;
+      font-size: var(--fs-xs); font-weight: 600; background: var(--s2); color: var(--fg2);
+      border: 1px solid var(--ctl-line); cursor: pointer; transition: all .15s; white-space: nowrap;
     }
-    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 
     .pill {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px;
+      font-size: var(--fs-xs); font-weight: 700; line-height: 1.6; white-space: nowrap; flex-shrink: 0;
     }
     .pill.accent { background: var(--accent-soft); color: var(--accent); }
-    .pill.sky { background: var(--sky-soft); color: var(--sky); }
     .pill.amber { background: var(--amber-soft); color: var(--amber); }
     .pill.coral { background: var(--coral-soft); color: var(--coral); }
     .pill.muted { background: var(--s2); color: var(--fg2); }
 
+    .field-label { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--fg2); margin-bottom: 4px; }
     .inp {
-      width: 100%; background: var(--s2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px 13px; font-size: 16px; color: var(--fg); outline: none; transition: border-color .15s;
+      width: 100%; min-height: 44px; background: var(--s2); border: 1px solid var(--ctl-line); border-radius: 12px;
+      padding: 8px 12px; font-size: 16px; color: var(--fg); transition: border-color .15s;
     }
     /* iPhone zooms the whole page when a field under 16px is tapped, and stays zoomed. Keep every field at 16px or more. */
     input, textarea, select { font-size: max(16px, 1em); }
-    .inp:focus { border-color: var(--accent); }
+    .inp:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
 
+    /* Segmented choice: the chosen one is filled and bold, the others are plain */
     .seg {
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
-      background: var(--s2); border: 1px solid var(--line); border-radius: 12px;
+      background: var(--s2); border: 1px solid var(--ctl-line); border-radius: 14px;
     }
     .seg button {
-      border: 0; border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-weight: 700;
-      background: transparent; color: var(--fg2); cursor: pointer; transition: all .15s;
+      border: 0; border-radius: 10px; min-height: 44px; padding: 0 8px; font-size: var(--fs-xs); font-weight: 600;
+      background: transparent; color: var(--fg2); cursor: pointer; transition: all .15s; white-space: nowrap;
     }
-    .seg button.active { background: var(--s1); color: var(--fg); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-    .seg.seg-mini { width: 108px; margin: 0 0 7px auto; padding: 3px; gap: 3px; border-radius: 10px; }
-    .seg.seg-mini button { padding: 6px 0; font-size: 11.5px; border-radius: 7px; }
+    .seg button.active { background: var(--s1); color: var(--fg); font-weight: 700; box-shadow: 0 0 0 1px var(--ctl-line), 0 2px 8px rgba(0,0,0,.18); }
 
-    /* Home Selectable Metric Tiles */
-    .metric-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
-    }
-    .metric-tile {
-      position: relative; background: var(--s2); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 12px 11px; text-align: left; cursor: pointer; transition: all .16s;
-      display: flex; flex-direction: column; gap: 4px; min-width: 0;
-    }
-    .metric-tile.active { border-color: var(--accent); background: var(--s1); box-shadow: 0 0 0 1px var(--accent-soft); }
-    .metric-tile .val { font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
-
-    /* Subtle Circle-i Info Trigger */
+    /* Subtle Circle-i Info Trigger: the drawing stays small, the area you can press is 44px */
     .info-btn {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 22px; height: 22px; border-radius: 999px; border: 0; padding: 0;
+      width: 44px; height: 44px; margin: -10px -8px -10px -6px; border-radius: 999px; border: 0; padding: 0;
       background: transparent; color: var(--muted); cursor: pointer; flex-shrink: 0;
       transition: color .15s, background .15s;
     }
     .info-btn:hover, .info-btn:active { color: var(--accent); background: var(--accent-soft); }
 
-    /* Bullet Gauge Bar (Few / Cleveland-McGill) */
+    /* Goal bar: starts at 0, the right end is the goal */
     .gauge-track {
-      position: relative; height: 7px; border-radius: 999px; background: var(--s3); overflow: hidden;
+      position: relative; height: 8px; border-radius: 999px; background: var(--s3); overflow: hidden;
     }
-    .gauge-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+    .gauge-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+    /* Big number on the first screen */
+    .kpi-main { font-size: var(--fs-kpi); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .kpi-main small { font-size: var(--fs-lg); font-weight: 600; color: var(--fg2); letter-spacing: 0; }
+    .kpi-side { font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
 
     /* Calendar Grid */
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; width: 100%; }
     .cal-cell {
-      aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: transparent;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 13px; font-weight: 500; color: var(--fg); cursor: pointer; transition: background .12s;
+      min-height: 44px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: var(--fs-sm); font-weight: 400; line-height: 1.2; color: var(--fg); cursor: pointer; transition: background .12s;
       padding: 0; min-width: 0; font-variant-numeric: tabular-nums;
     }
     .cal-cell:hover { background: var(--s2); }
-    .cal-cell.other-month { color: var(--muted); opacity: 0.48; }
-    .cal-cell.today { border-color: var(--line-strong); background: var(--s2); font-weight: 600; }
+    .cal-cell.other-month { color: var(--muted); opacity: 0.6; }
+    .cal-cell.today { border-color: var(--ctl-line); background: var(--s2); font-weight: 600; }
     .cal-cell.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); opacity: 1; font-weight: 700; }
+    /* Workout kind: shape and colour together (round = CrossFit, square = HYROX, diamond = other) */
+    .kind { display: inline-block; width: 7px; height: 7px; flex-shrink: 0; }
+    .kind.cf { border-radius: 99px; background: var(--accent); }
+    .kind.hx { border-radius: 1px; background: var(--sky); }
+    .kind.etc { border-radius: 1px; background: var(--amber); transform: rotate(45deg) scale(0.86); }
 
     /* Bottom Glass Dock (4 Tabs: Home · Growth · Records · Report) */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+      padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
     }
     .dock {
-      pointer-events: auto; max-width: 520px; margin: 0 auto; height: 64px;
+      pointer-events: auto; max-width: 520px; margin: 0 auto; height: 68px;
       background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--line-strong); border-radius: 22px; box-shadow: var(--shadow);
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center; padding: 0 6px;
     }
     .nav-btn {
-      border: 0; background: transparent; color: var(--muted); height: 50px; border-radius: 15px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 11px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; position: relative; transition: color .15s, background .15s;
+      border: 0; background: transparent; color: var(--fg2); height: 56px; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+      font-size: var(--fs-xs); font-weight: 400; line-height: 1.5; cursor: pointer; position: relative; transition: color .15s, background .15s;
     }
-    .nav-btn.active {
-      color: var(--accent-fg); background: var(--accent); font-weight: 700;
-      box-shadow: 0 4px 14px rgba(16, 217, 144, 0.25);
-    }
+    .nav-btn.active { color: var(--accent-fg); background: var(--accent); font-weight: 700; }
+
+    /* Loading placeholder (first open, before the sheet has been read) */
+    .skel { border-radius: 18px; background: var(--s1); border: 1px solid var(--line); animation: skelPulse 1.2s ease-in-out infinite; }
+    @keyframes skelPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
     /* Growth tab: movement rows that open into their graphs */
     .gr-wrap { max-width: 860px; margin: 0 auto; }
-    .gr-seg { width: 132px; margin: 12px 0 0 auto; }
-    .gr-seg button { min-height: 36px; font-size: 13px; }
-    .gr-list { display: flex; flex-direction: column; gap: 6px; }
-    .gr-headline { font-size: 12.5px; font-weight: 700; color: var(--fg2); padding: 14px 4px 2px; }
+    .gr-seg { width: 148px; margin: 12px 0 0 auto; }
+    .gr-list { display: flex; flex-direction: column; gap: 8px; }
+    .gr-headline { font-size: var(--fs-xs); font-weight: 700; color: var(--fg2); padding: 16px 4px 0; }
     .gr-item { border-radius: 14px; border: 1px solid var(--line); background: var(--s1); overflow: hidden; }
     .gr-item.open { border-color: var(--accent); }
     .gr-head { display: flex; align-items: stretch; min-height: 56px; }
     .gr-item.open .gr-head { background: var(--accent-soft); }
-    .gr-name { padding: 8px 0 8px 12px; border: 0; background: transparent; color: var(--fg); font-size: 15px; font-weight: 700; white-space: nowrap; text-align: left; cursor: pointer; }
-    .gr-right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 12px 8px 4px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
-    .gr-tag { font-size: 11px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .gr-val { font-size: 15px; font-weight: 700; white-space: nowrap; }
-    .gr-word { width: 72px; flex-shrink: 0; text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .gr-i { flex-shrink: 0; width: 40px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
+    .gr-name { min-width: 44px; padding: 8px 0 8px 12px; border: 0; background: transparent; color: var(--fg); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; text-align: left; cursor: pointer; }
+    .gr-right { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 12px 8px 4px; border: 0; background: transparent; color: var(--fg); cursor: pointer; }
+    .gr-tag { font-size: var(--fs-xs); color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .gr-val { font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+    @media (max-width: 359px) { .gr-tag { display: none; } }
+    .gr-word { flex-shrink: 0; text-align: right; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+    .gr-i { flex-shrink: 0; width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
     .gr-i.on { color: var(--accent); }
     .gr-x { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg2); cursor: pointer; }
-    .gr-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1); }
+    .gr-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.4,0,.2,1); }
     .gr-item.open .gr-fold { grid-template-rows: 1fr; }
-    .gr-inner { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s linear .38s; }
-    .gr-item.open .gr-inner { visibility: visible; opacity: 1; transition: opacity .3s ease .06s, visibility 0s; }
+    .gr-inner { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility 0s linear .3s; }
+    .gr-item.open .gr-inner { visibility: visible; opacity: 1; transition: opacity .25s ease .05s, visibility 0s; }
     .gr-item { transition: border-color .25s ease; }
     .gr-head { transition: background-color .25s ease; }
     .gr-item:not(.open) .gr-i { display: none; }
     .gr-chev { color: var(--fg2); display: inline-flex; flex-shrink: 0; transition: transform .3s ease; }
     .gr-item.open .gr-chev { transform: rotate(180deg); }
-    @media (prefers-reduced-motion: reduce) { .gr-fold, .gr-inner, .gr-chev { transition: none; } }
-    .gr-body { padding: 0 14px 6px; border-top: 1px solid var(--line); }
+    .gr-body { padding: 0 16px 8px; border-top: 1px solid var(--line); }
     .gr-graphs { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .gr-graph { display: flex; flex-direction: column; gap: 6px; padding: 12px 0 14px; min-width: 0; }
+    .gr-graph { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; min-width: 0; }
     .gr-graph + .gr-graph { border-top: 1px solid var(--line); }
     @media (min-width: 700px) {
       .gr-graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
       .gr-graph:nth-child(2) { border-top: 0; }
     }
-    .gr-note { font-size: 12.5px; line-height: 1.6; color: var(--fg2); }
-    .gr-tip { position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: 200px; padding: 5px 9px; border-radius: 9px; background: var(--s3); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 11.5px; line-height: 1.45; color: var(--fg2); }
-    .gr-tip b { display: block; color: var(--fg); font-size: 12px; }
+    .gr-title { font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; }
+    .gr-big { font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .gr-note { font-size: var(--fs-xs); line-height: 1.6; color: var(--fg2); }
+    .gr-tip { position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: 220px; padding: 6px 10px; border-radius: 10px; background: var(--s3); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: var(--fs-xs); line-height: 1.6; color: var(--fg2); }
+    .gr-tip b { display: block; color: var(--fg); }
     .gr-tip span:empty { display: none; }
-    .gr-noest { font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--muted); background: var(--s2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-    .gr-info { background: var(--s2); border: 1px solid var(--accent); border-radius: 14px; padding: 4px 14px 6px; margin: 12px 0; }
-    .gr-info-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
-    .gr-info-pill { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; }
-    .gr-few { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 13px 0; font-size: 14px; }
+    .gr-noest { font-size: var(--fs-xs); font-weight: 600; line-height: 1.6; color: var(--fg2); background: var(--s2); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+    .gr-info { background: var(--s2); border: 1px solid var(--accent); border-radius: 14px; padding: 4px 14px 8px; margin: 12px 0; }
+    .gr-info-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .gr-info-pill { font-size: var(--fs-xs); font-weight: 700; color: var(--fg); }
+    .gr-few { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; }
     .gr-few + .gr-few { border-top: 1px solid var(--line); }
+    /* Balance bars: one bar per movement, from 0 to the goal at the right end */
+    .bal-row { padding: 8px 0; }
+    .bal-row .gauge-track { margin-top: 4px; }
 
     /* Collapsible Disclosure */
     .disclosure-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 12px 14px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line);
+      width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; border-radius: 12px; background: var(--s2); border: 1px solid var(--ctl-line);
       color: var(--fg2); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background .15s;
     }
     .disclosure-btn:hover { background: var(--s3); color: var(--fg); }
 
     /* Page Transition & Drag Feedback */
-    #swipe-content { will-change: transform; transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .18s ease; }
-    .fade-in { animation: fadeUp .18s ease; }
+    #swipe-content { will-change: transform; transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+    .fade-in { animation: fadeUp .2s ease; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
 
-    /* Utility shorthands (Scalable SCI Type Scale, 4-step weights 400-700) */
+    /* Utility shorthands */
     .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; }
     .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
     .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
     .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; } .space-y-3 > * + * { margin-top: 12px; } .space-y-4 > * + * { margin-top: 16px; }
     .w-full { width: 100%; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .text-xs { font-size: var(--fs-xs); line-height: 1.52; letter-spacing: -0.004em; }
-    .text-sm { font-size: var(--fs-sm); line-height: 1.58; letter-spacing: -0.01em; }
-    .text-base { font-size: var(--fs-base); line-height: 1.38; letter-spacing: -0.02em; }
-    .text-lg { font-size: var(--fs-lg); line-height: 1.25; letter-spacing: -0.022em; }
-    .text-xl { font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -0.026em; }
+    .text-xs { font-size: var(--fs-xs); line-height: 1.6; }
+    .text-sm { font-size: var(--fs-sm); line-height: 1.6; }
+    .text-base { font-size: var(--fs-base); line-height: 1.6; }
+    .text-lg { font-size: var(--fs-lg); line-height: 1.3; letter-spacing: -0.02em; }
+    .text-xl { font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -0.02em; }
     .text-center { text-align: center; } .text-left { text-align: left; }
-    .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 700; letter-spacing: -0.025em; }
+    .font-medium { font-weight: 400; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 700; }
     .m-0 { margin: 0; } .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
     .mb-0\.5 { margin-bottom: 2px; } .mb-1 { margin-bottom: 4px; } .mb-1\.5 { margin-bottom: 6px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
     .p-3 { padding: 12px; } .p-4 { padding: 16px; } .pt-2 { padding-top: 8px; } .pt-2\.5 { padding-top: 10px; } .pt-3 { padding-top: 12px; }
@@ -496,7 +506,8 @@
       return {
         profile: emptyProfile(),
         settings: {
-          theme: 'dark',
+          theme: 'auto',
+          themeChosen: false,
           fontScale: 'normal',
           sheetUrl: '',
           pushTime: '20:00',
@@ -547,7 +558,12 @@
           const parsed = JSON.parse(raw);
           // Migrate: strip any old '불참' rows & ensure new settings fields exist
           parsed.workouts = (parsed.workouts || []).filter(w => w.category !== '불참' && w.status !== 'absent');
-          parsed.settings = { ...def.settings, ...(parsed.settings || {}) };
+          const savedSettings = parsed.settings || {};
+          parsed.settings = { ...def.settings, ...savedSettings };
+          // Theme: follow the phone unless the person picked one. 'dark' used to be the built-in default,
+          // so a saved 'dark' from before this choice existed becomes 'auto'; a saved 'light' was picked by hand and stays.
+          if (savedSettings.themeChosen === undefined) parsed.settings.themeChosen = savedSettings.theme === 'light';
+          if (!parsed.settings.themeChosen) parsed.settings.theme = 'auto';
           if (!Array.isArray(parsed.settings.homeMetrics) || parsed.settings.homeMetrics.length === 0) {
             parsed.settings.homeMetrics = def.settings.homeMetrics;
           }
@@ -567,6 +583,9 @@
 
     let STATE = loadState();
     const TODAY_KST = getKstToday();
+    // 'auto' follows the phone's light/dark setting; a choice made in the app wins
+    const sysDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const effTheme = () => (STATE.settings.theme === 'dark' || STATE.settings.theme === 'light') ? STATE.settings.theme : (sysDarkQuery && sysDarkQuery.matches ? 'dark' : 'light');
 
     let UI = {
       tab: 'home',
@@ -602,6 +621,8 @@
       showRawCode: false,
       loadingAI: false,
       syncState: null,
+      loading: false,
+      tabScroll: {},
       toast: null
     };
 
@@ -1085,12 +1106,30 @@
     function statusChip(st) {
       return st.state === 'none' ? [`기록 ${st.n}번`, 'var(--muted)'] : STATUS_WORD[st.state];
     }
+    // How much better the best record is than the first one, in plain words
+    const fmtDelta = (d, unit) => unit === '초' ? `${Math.round(d)}초`
+      : unit === '분' ? (d < 1 ? `${Math.round(d * 60)}초` : `${Math.floor(d)}분${Math.round((d % 1) * 60) ? ' ' + Math.round((d % 1) * 60) + '초' : ''}`)
+      : unit === '개/분' ? `1분에 ${Math.round(d * 10) / 10}개`
+      : unit === '%' ? `${Math.round(d)}점` : fmtG(d, unit);
+    // The graph's title is its conclusion: what happened, in one short phrase
+    function conclude(pts, lower, unit, trend, isEst) {
+      const heavy = heavyPts(pts), n = heavy.length;
+      if (trend && trend.state === 'flat') return '요즘은 숨 고르는 중이에요';
+      if (trend && trend.state === 'down') return '요즘은 잠시 주춤해요';
+      if (isEst) return trend ? '늘고 있어요' : `아직 기록 ${n}번이에요`;
+      if (n === 1) return '첫 기록이에요';
+      const first = heavy[0], best = bestPt(heavy, lower);
+      const better = lower ? best.value < first.value : best.value > first.value;
+      const gain = better ? `처음보다 ${fmtDelta(Math.abs(best.value - first.value), unit)} ${lower ? '빨라졌어요' : unit === '%' ? '올랐어요' : '늘었어요'}` : '';
+      if (!trend && n < 3) return `아직 기록 ${n}번이에요`;
+      return gain || (trend ? '늘고 있어요' : '첫 기록이 아직 최고예요');
+    }
     // What one graph shows in the current mode
     function viewOut(v, mode) {
       const useEst = mode === 'est' && !!v.est;
       const src = useEst ? v.est : v;
       const pts = src.pts, unit = v.unit, lower = !!v.lower;
-      const o = { label: v.label, cap: src.cap || v.cap, tag: src.tag || v.tag, unit, lower, pts, isEst: useEst, kinds: v.kinds || '', trend: null, big: '', word: '', tone: 'var(--muted)', sub: '', empty: '' };
+      const o = { label: v.label, cap: src.cap || v.cap, tag: src.tag || v.tag, unit, lower, pts, isEst: useEst, kinds: v.kinds || '', trend: null, big: '', word: '', tone: 'var(--muted)', sub: '', when: '', title: '', empty: '' };
       if (!pts.length) {
         o.empty = useEst ? '예상으로 바꿀 수 있는 기록이 아직 없어요.' : (v.empty || '아직 기록이 없어요.');
         return o;
@@ -1110,8 +1149,9 @@
         } else {
           o.big = approxG(best.value, unit);
           o.word = `기록 ${n}번`;
-          o.sub = '3번부터 추세선이 생겨요';
+          o.when = `가장 높은 예상 · ${mmdd(best.date)}`;
         }
+        o.title = conclude(pts, lower, unit, tr, true);
         o.valTxt = o.big;
         return o;
       }
@@ -1122,28 +1162,47 @@
       else o.word = v.bigLast ? `최근 ${mmdd(last.date)}` : `최고 ${mmdd(best.date)}`;
       if (v.bigLast) o.sub = best !== last ? `최고 ${fmtG(best.value, unit)} (${mmdd(best.date)})` : (pts.length > 1 ? '지금이 최고예요' : '');
       else o.sub = first.date !== best.date ? `첫 기록 ${fmtG(first.value, unit)} (${mmdd(first.date)})` : '';
+      o.when = v.bigLast ? `최근 ${mmdd(last.date)}` : `최고 ${mmdd(best.date)}`;
+      o.title = conclude(pts, lower, unit, !v.est && v.trend && !v.noTrend ? v.trend : null, false);
       o.valTxt = o.big;
       return o;
     }
 
-    // Compact chart: three grid lines, every record a dot, best + latest labelled. Tap a dot to read that day's record.
+    // Compact chart: three grid lines on round numbers, every record a dot, best + latest labelled. Tap a dot to read that day's record.
+    // Only lines and dots are drawn (the axis does not start at 0, so nothing is filled in). Labels are HTML, so their size follows the text size setting.
     const CHARTS = {};
+    const CH = { W: 300, H: 128, BASE: 120, PLOT: 94, X0: 8, XW: 284 };
     // The small bubble next to the touched point: above it when there is room, otherwise below; pulled inward near the edges
     function tipStyle(x, y) {
-      const tx = x < 100 ? '-12%' : x > 230 ? '-88%' : '-50%';
-      const below = y < 52;
-      return `left:${(x / 348 * 100).toFixed(2)}%;top:${(y / 124 * 100).toFixed(2)}%;transform:translate(${tx}, ${below ? '14px' : 'calc(-100% - 12px)'})`;
+      const tx = x < 86 ? '-12%' : x > 200 ? '-88%' : '-50%';
+      const below = y < 56;
+      return `left:${(x / CH.W * 100).toFixed(2)}%;top:${(y / CH.H * 100).toFixed(2)}%;transform:translate(${tx}, ${below ? '14px' : 'calc(-100% - 12px)'})`;
+    }
+    // Axis ends on round numbers in the unit that is shown (kg or lb, seconds, per-minute counts): three lines = lo, lo + step, lo + 2 × step
+    function niceScale(lo, hi, unit) {
+      const k = unit === 'kg' && useLb() ? LB_PER_KG : 1;
+      const a = lo * k, b = hi * k;
+      const steps = unit === '초' ? [5, 10, 15, 20, 30, 60, 120, 300, 600, 1200]
+        : unit === '분' ? [0.5, 1, 2, 5, 10, 15, 30, 60]
+        : unit === '개/분' ? [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500]
+        : [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+      for (const st of steps) {
+        const base = Math.floor(a / st + 1e-9) * st;
+        for (const n of [2, 3, 4]) if (base + n * st >= b - 1e-9) return { lo: base / k, hi: (base + n * st) / k, n };
+      }
+      return { lo, hi, n: 2 };
     }
     window.chartTouch = (e, id) => {
       const c = CHARTS[id], svg = e.currentTarget;
       if (!c || (e.type === 'pointermove' && e.pointerType === 'mouse' && e.buttons === 0)) return;
       const r = svg.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * 348;
+      const x = ((e.clientX - r.left) / r.width) * CH.W;
       let idx = 0;
       c.xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(c.xs[idx] - x)) idx = i; });
       if (UI.chartSelected[id] === idx) return;
       UI.chartSelected[id] = idx;
-      const guide = svg.querySelector('.gr-guide'), ring = svg.querySelector('.gr-ring'), cap = svg.parentNode.parentNode.querySelector('.gr-cap'), tip = svg.parentNode.querySelector('.gr-tip');
+      const root = svg.closest('[data-chart]');
+      const guide = svg.querySelector('.gr-guide'), ring = svg.querySelector('.gr-ring'), cap = root && root.querySelector('.gr-cap'), tip = root && root.querySelector('.gr-tip');
       const fx = c.xs[idx].toFixed(1), fy = c.ys[idx].toFixed(1);
       if (guide) { guide.setAttribute('x1', fx); guide.setAttribute('x2', fx); guide.setAttribute('visibility', 'visible'); }
       if (ring) { ring.setAttribute('cx', fx); ring.setAttribute('cy', fy); ring.setAttribute('visibility', 'visible'); }
@@ -1152,28 +1211,31 @@
     };
     function renderMiniChart(g, chartId) {
       const pts = g.pts, unit = g.unit;
-      const W = 348, BASE = 100, PLOT = 78, X0 = 8, XW = 288;
+      const { W, H, BASE, PLOT, X0, XW } = CH;
       const tr = g.trend;
       const vals = pts.map(p => p.value).concat(tr ? [tr.startV, tr.endV] : []);
       let lo = Math.min(...vals), hi = Math.max(...vals);
       const minRange = unit === '초' ? 10 : unit === '분' ? 2 : 4;
       if (hi - lo < minRange) { const mid = (lo + hi) / 2; lo = mid - minRange / 2; hi = mid + minRange / 2; }
-      const pad = (hi - lo) * 0.2; lo -= pad; hi += pad;
+      const pad = (hi - lo) * 0.1; lo -= pad; hi += pad; // the value labels sit in the free strip above the top line
       if (lo < 0 && Math.min(...vals) >= 0) lo = 0;
+      const sc = niceScale(lo, hi, unit); lo = sc.lo; hi = sc.hi;
       const t0 = dayNum(pts[0].date), span = Math.max(dayNum(pts[pts.length - 1].date) - t0, 1);
       const X = d => pts.length === 1 ? X0 + XW / 2 : X0 + ((dayNum(d) - t0) / span) * XW;
       const Y = v => BASE - ((v - lo) / (hi - lo)) * PLOT;
       const f = n => (Math.round(n * 10) / 10).toFixed(1);
+      const pct = (n, of) => (n / of * 100).toFixed(2) + '%';
       const heavy = heavyPts(pts), best = bestPt(heavy, g.lower);
       const line = tr ? [[X(tr.from), Y(tr.startV)], [X(tr.to), Y(tr.endV)]] : (g.isEst ? [] : heavy.map(p => [X(p.date), Y(p.value)]));
       const lineD = line.length > 1 ? line.map((c, i) => `${i ? 'L' : 'M'} ${f(c[0])} ${f(c[1])}`).join(' ') : '';
-      const areaD = lineD ? `${lineD} L ${f(line[line.length - 1][0])} ${BASE} L ${f(line[0][0])} ${BASE} Z` : '';
       const lastP = pts[pts.length - 1];
       const selIdx = typeof UI.chartSelected[chartId] === 'number' && UI.chartSelected[chartId] < pts.length ? UI.chartSelected[chartId] : -1;
       const sel = selIdx >= 0 ? pts[selIdx] : null;
-      const mk = p => ({ x: Math.min(Math.max(X(p.date), 18), 286), y: Math.max(Y(p.value) - 9, 11), text: fmtAxis(p.value, unit) });
+      const mk = p => ({ x: X(p.date), y: Y(p.value), text: unit === 'kg' ? fmtG(p.value, unit) : fmtAxis(p.value, unit), below: false });
       const a = mk(best), b = best === lastP ? null : mk(lastP);
-      if (b && Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 14) b.y = Math.min(b.y + 24, BASE - 4);
+      // Best and latest close together: the lower one's label goes under its dot
+      if (b && Math.abs(a.x - b.x) < 56) (b.y >= a.y ? b : a).below = true;
+      const lblHtml = l => `<span class="num text-xs font-bold" style="position:absolute;left:${pct(l.x, W)};top:${pct(l.y, H)};transform:translate(${l.x < 40 ? '-15%' : l.x > W - 40 ? '-85%' : '-50%'}, ${l.below ? '8px' : 'calc(-100% - 7px)'});line-height:1.2;white-space:nowrap;pointer-events:none;color:var(--fg)">${esc(l.text)}</span>`;
       const capOf = (p, i) => `${i === pts.length - 1 ? '최근 ' : ''}${mmdd(p.date)} · ${fmtG(p.value, unit)}${p.note ? ' · ' + p.note : ''}${p.light ? ' (조건이 달라서 흐름 계산에서 뺐어요)' : ''}`;
       const shownIdx = sel ? selIdx : pts.length - 1;
       const caption = capOf(pts[shownIdx], shownIdx);
@@ -1181,32 +1243,35 @@
       CHARTS[chartId] = { xs: pts.map(p => X(p.date)), ys: pts.map(p => Y(p.value)), caps: pts.map(capOf), heads: pts.map(p => `${mmdd(p.date)} · ${fmtG(p.value, unit)}`), notes: pts.map(p => (p.note || '') + (p.light ? ' (흐름 계산에서 뺀 날)' : '')) };
       const tip = sel ? tipStyle(X(sel.date), Y(sel.value)) : 'display:none';
       const sx = f(X(pts[shownIdx].date)), sy = f(Y(pts[shownIdx].value));
-      return `<div data-no-swipe="true">
-        <div style="position:relative">
-        <div class="gr-tip" style="${tip}"><b class="num">${sel ? esc(CHARTS[chartId].heads[selIdx]) : ''}</b><span>${sel ? esc(CHARTS[chartId].notes[selIdx]) : ''}</span></div>
-        <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} 124" style="width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:pointer" onpointerdown="chartTouch(event,'${chartId}')" onpointermove="chartTouch(event,'${chartId}')">
-          <rect x="0" y="0" width="${W}" height="124" fill="transparent"/>
-          ${[0, 1, 2].map(i => { const v = lo + (hi - lo) * i / 2, y = f(Y(v)); return `<line x1="4" x2="300" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="308" y="${f(Y(v) + 4)}" font-size="11" fill="var(--muted)" class="num">${esc(fmtAxis(v, unit, true))}</text>`; }).join('')}
-          ${areaD ? `<path d="${areaD}" fill="var(--accent)" opacity="0.10"/>` : ''}
-          ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-          <line class="gr-guide" x1="${sx}" x2="${sx}" y1="6" y2="${BASE}" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
-          <circle class="gr-ring" cx="${sx}" cy="${sy}" r="9" fill="var(--accent)" opacity="0.25" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
-          ${pts.map(p => {
-            const cx = f(X(p.date)), cy = f(Y(p.value));
-            return p.light ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--accent)" opacity="0.4" style="pointer-events:none"/>` : `<circle cx="${cx}" cy="${cy}" r="4.2" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.4" style="pointer-events:none"/>`;
-          }).join('')}
-          <text x="${f(a.x)}" y="${f(a.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(a.text)}</text>
-          ${b ? `<text x="${f(b.x)}" y="${f(b.y)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)" class="num" style="pointer-events:none">${esc(b.text)}</text>` : ''}
-          <text x="4" y="120" font-size="11" fill="var(--muted)" class="num">${mmdd(pts[0].date)}</text>
-          ${pts.length > 1 ? `<text x="300" y="120" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${mmdd(lastP.date)}</text>` : ''}
-        </svg>
+      const ticks = Array.from({ length: sc.n + 1 }, (_, i) => lo + (hi - lo) * i / sc.n);
+      return `<div data-no-swipe="true" data-chart="${chartId}">
+        <div style="display:flex;align-items:stretch;gap:6px;margin-top:4px">
+          <div style="position:relative;flex:1;min-width:0">
+            <div class="gr-tip" style="${tip}"><b class="num">${sel ? esc(CHARTS[chartId].heads[selIdx]) : ''}</b><span>${sel ? esc(CHARTS[chartId].notes[selIdx]) : ''}</span></div>
+            <svg role="img" aria-label="${esc(g.label)} 그래프" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;cursor:pointer" onpointerdown="chartTouch(event,'${chartId}')" onpointermove="chartTouch(event,'${chartId}')">
+              <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+              ${ticks.map(v => { const y = f(Y(v)); return `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line-strong)" stroke-width="1"/>`; }).join('')}
+              ${lineD ? `<path d="${lineD}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              <line class="gr-guide" x1="${sx}" x2="${sx}" y1="6" y2="${BASE}" stroke="var(--ctl-line)" stroke-width="1.2" stroke-dasharray="3 3" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
+              <circle class="gr-ring" cx="${sx}" cy="${sy}" r="9" fill="var(--accent)" opacity="0.25" style="pointer-events:none" visibility="${sel ? 'visible' : 'hidden'}"/>
+              ${pts.map(p => {
+                const cx = f(X(p.date)), cy = f(Y(p.value));
+                return p.light ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--s1)" stroke="var(--accent)" stroke-width="1.6" style="pointer-events:none"/>` : `<circle cx="${cx}" cy="${cy}" r="4.4" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.4" style="pointer-events:none"/>`;
+              }).join('')}
+            </svg>
+            ${lblHtml(a)}${b ? lblHtml(b) : ''}
+          </div>
+          <div class="num text-xs" aria-hidden="true" style="position:relative;width:3.2rem;flex-shrink:0;color:var(--muted)">
+            ${ticks.map(v => `<span style="position:absolute;left:0;top:${pct(Y(v), H)};transform:translateY(-50%);line-height:1;white-space:nowrap">${esc(fmtAxis(v, unit, true))}</span>`).join('')}
+          </div>
         </div>
-        <div class="gr-note gr-cap">${esc(caption)}</div>
+        <div class="flex justify-between gr-note num" style="color:var(--muted);margin-right:calc(3.2rem + 6px)"><span>${mmdd(pts[0].date)}</span>${pts.length > 1 ? `<span>${mmdd(lastP.date)}</span>` : ''}</div>
+        <div class="gr-note gr-cap" style="margin-top:4px">${esc(caption)}</div>
         ${g.kinds ? `<div class="gr-note">${esc(g.kinds)}</div>` : ''}
       </div>`;
     }
 
-    // 종목 균형: best record ÷ goal on five axes (goals come from the profile tab of the sheet)
+    // 종목 균형: best record ÷ goal for five movements (goals come from the profile tab of the sheet)
     function radarAxes() {
       const T = STATE.profile.radar;
       if (!T) return null;
@@ -1221,47 +1286,45 @@
         ax('턱걸이', best('gymnastics', 'strict_pullup'), T.pullup, '개')
       ];
     }
-    function renderRadarChart() {
+    // Drawn as bars that start at 0 and end at the goal: length is easier to compare than the area of a pentagon.
+    // Only the bar the sentence is about (the one furthest from its goal) is coloured.
+    function renderBalance() {
       const axes = radarAxes();
       if (!axes) return '';
-      const cx = 174, cy = 104, R = 66;
-      const pt = (i, ratio) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / 5; return [cx + Math.cos(ang) * R * ratio, cy + Math.sin(ang) * R * ratio]; };
-      const f = n => n.toFixed(1);
-      const ring = r => axes.map((_, i) => pt(i, r).map(f).join(',')).join(' ');
-      const poly = axes.map((a, i) => pt(i, Math.max(0.12, a.score / 100)).map(f).join(',')).join(' ');
-      const LBL = [[174, 16, 'middle'], [250, 86, 'start'], [218.9, 173.5, 'start'], [129.1, 173.5, 'end'], [98, 86, 'end']];
       const weakest = axes.reduce((a, b) => b.score < a.score ? b : a, axes[0]);
       const allDone = axes.every(a => a.score >= 100);
       const infoRows = [
         ['목표는 누가 정했나요', '앱을 만들 때 Claude가 그때까지의 기록을 보고 "다시 재 볼 때 닿을 만한 값"으로 넣어 둔 값이에요. 지금은 시트의 프로필 탭에 적혀 있어요.'],
         ['바꾸고 싶으면', 'Claude에게 "스내치 목표 45로 바꿔줘"처럼 말하면 시트의 목표 줄만 고쳐요. 앱은 그 값을 읽기만 해요.'],
         ['퍼센트는 어떻게 계산하나요', `지금 최고 기록 ÷ 목표예요. 예: ${axes[0].label} ${dispU(axes[0].cur, axes[0].unit)} ÷ ${dispU(axes[0].goal, axes[0].unit)} = ${axes[0].score}%. 목표를 넘으면 100%로 표시해요.`],
-        ['오각형 읽는 법', '넓고 고르게 펴질수록 좋아요. 안쪽으로 들어간 꼭짓점이 지금 가장 약한 곳이에요.']
+        ['막대 읽는 법', '막대의 오른쪽 끝이 목표예요. 막대가 끝까지 차면 목표에 닿은 거예요. 가장 짧은 막대가 지금 가장 약한 곳이고, 그 막대만 색을 넣었어요.']
       ];
-      return `<div class="card" style="padding:8px 16px 14px">
-        <div class="flex items-center" style="gap:2px">
-          <h2 class="card-title" style="font-size:16px">종목 균형</h2>
-          <button type="button" class="gr-i ${UI.radarInfo ? 'on' : ''}" onclick="UI.radarInfo=!UI.radarInfo;render()" aria-expanded="${!!UI.radarInfo}" aria-label="종목 균형 설명 보기">${ic('info', 18)}</button>
+      return `<div class="card">
+        <div class="flex items-center gap-1.5">
+          <h2 class="card-title">종목 균형</h2>
+          <button type="button" class="info-btn" style="${UI.radarInfo ? 'color:var(--accent)' : ''}" onclick="UI.radarInfo=!UI.radarInfo;render()" aria-expanded="${!!UI.radarInfo}" aria-label="종목 균형 설명 보기">${ic('info', 18)}</button>
         </div>
-        <div class="text-xs" style="color:var(--fg2);line-height:1.6">목표를 100으로 봤을 때 지금 어디까지 왔는지예요. ${allDone ? '지금은 다섯 가지 모두 목표에 닿았어요.' : `지금은 <strong style="color:var(--fg)">${esc(weakest.label)}</strong>${josa(weakest.label, '이', '가')} 목표에서 가장 멀어요.`}</div>
+        <p class="text-sm font-semibold m-0" style="margin-top:4px">${allDone ? '다섯 가지 모두 목표에 닿았어요.' : `지금은 ${esc(weakest.label)}${josa(weakest.label, '이', '가')} 목표에서 가장 멀어요.`}</p>
+        <p class="text-xs m-0" style="color:var(--fg2)">막대의 오른쪽 끝이 목표예요.</p>
         ${UI.radarInfo ? renderInfoCard('종목 균형, 이렇게 읽어요', infoRows, 'UI.radarInfo=false;render()') : ''}
-        <svg role="img" aria-label="종목 균형 오각형. ${axes.map(a => `${a.label} ${a.score}`).join(', ')}" viewBox="0 0 348 206" style="width:100%;max-width:440px;height:auto;display:block;margin:4px auto 0">
-          ${[0.33, 0.66, 1].map(r => `<polygon points="${ring(r)}" fill="none" stroke="var(--line-strong)" stroke-width="1"/>`).join('')}
-          ${axes.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="var(--line)" stroke-width="1"/>`; }).join('')}
-          <polygon points="${poly}" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
-          ${axes.map((a, i) => { const [x, y] = pt(i, Math.max(0.12, a.score / 100)); return `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="var(--accent)" stroke="var(--s1)" stroke-width="1.2"/>`; }).join('')}
-          ${axes.map((a, i) => { const [x, y, anc] = LBL[i]; return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="12.5" font-weight="700" fill="var(--fg)">${esc(a.label)} ${a.score}%</text>
-            <text x="${x}" y="${y + 14}" text-anchor="${anc}" font-size="10.5" fill="var(--fg2)" class="num">${esc(dispU(a.cur, a.unit))} / 목표 ${esc(dispU(a.goal, a.unit))}</text>`; }).join('')}
-        </svg>
+        <div style="margin-top:8px">
+          ${axes.map(a => `<div class="bal-row">
+            <div class="flex justify-between gap-2" style="align-items:baseline">
+              <span class="text-sm font-semibold">${esc(a.label)}</span>
+              <span class="text-xs num" style="color:var(--fg2);white-space:nowrap"><strong class="text-sm" style="color:var(--fg)">${a.score}%</strong> · ${esc(dispU(a.cur, a.unit))} / 목표 ${esc(dispU(a.goal, a.unit))}</span>
+            </div>
+            <div class="gauge-track" role="img" aria-label="${esc(a.label)} 목표의 ${a.score}%"><div class="gauge-fill" style="width:${a.score}%;background:${a === weakest && !allDone ? 'var(--accent)' : 'var(--muted)'}"></div></div>
+          </div>`).join('')}
+        </div>
       </div>`;
     }
     function renderInfoCard(title, rows, closeJs) {
       return `<div class="gr-info">
-        <div class="flex items-center justify-between gap-2.5">
-          <div class="font-bold" style="font-size:14px">${esc(title)}</div>
-          <button type="button" class="gr-x" onclick="${closeJs}" aria-label="설명 닫기">${ic('x', 16)}</button>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-bold">${esc(title)}</div>
+          <button type="button" class="gr-x" onclick="${closeJs}" aria-label="설명 닫기">${ic('x', 18)}</button>
         </div>
-        ${rows.map(([t, d]) => `<div class="gr-info-row"><div class="gr-info-pill">${esc(t)}</div><div style="font-size:13.5px;line-height:1.65">${esc(d)}</div></div>`).join('')}
+        ${rows.map(([t, d]) => `<div class="gr-info-row"><div class="gr-info-pill">${esc(t)}</div><div class="text-sm read" style="color:var(--fg2)">${esc(d)}</div></div>`).join('')}
       </div>`;
     }
     // Korean particle that depends on whether the last syllable ends in a consonant
@@ -1344,7 +1407,11 @@
       }
       if (syncBusy) return;
       syncBusy = true; lastSyncTry = Date.now();
-      if (manual) { UI.syncState = { busy: true, msg: '시트에서 불러오는 중...' }; render(); }
+      document.body.classList.add('syncing');
+      const firstRead = !STATE.workouts.length && !UI.settingsOpen;
+      if (firstRead) UI.loading = true;
+      if (manual) UI.syncState = { busy: true, msg: '시트에서 불러오는 중...' };
+      if (manual || firstRead) render();
       try {
         const [recs, plans, reps, prof] = await Promise.all([fetchSheetTab(id, '기록', '운동내용'), fetchSheetTab(id, '예정', '운동요약'), fetchSheetTab(id, '리포트', '한줄진단', true).catch(() => null), fetchSheetTab(id, '프로필', '값', true).catch(() => null)]);
         if (reps) {
@@ -1369,7 +1436,9 @@
         UI.syncState = { ok: false, msg: e.message || SHEET_SHARE_HELP };
       }
       syncBusy = false;
-      if (manual || !isTyping()) { render(); nudgeLastChance(); }
+      document.body.classList.remove('syncing');
+      const wasLoading = UI.loading; UI.loading = false;
+      if (manual || wasLoading || !isTyping()) { render(); nudgeLastChance(); }
     }
     window.syncFromSheet = syncFromSheet;
 
@@ -1486,12 +1555,46 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // =========================================================================
     // 7. TAB RENDERERS
     // =========================================================================
+    // Shown only on the very first read of the sheet, before there is anything saved on this phone
+    function renderSkeleton() {
+      const block = h => `<div class="skel" style="height:${h}px"></div>`;
+      return `<div class="space-y-4" role="status" aria-label="시트에서 기록을 불러오는 중이에요">
+        <div class="text-sm" style="color:var(--fg2)">시트에서 기록을 불러오는 중이에요…</div>
+        ${block(168)}${block(120)}${block(200)}
+      </div>`;
+    }
+
     function renderHome(r) {
       const restWarn = r.daysSince >= 3;
       const kstToday = getKstToday();
       const kstTomorrow = addDaysDate(kstToday, 1);
       const kstHHMM = getKstTimeHHMM();
       const pushTime = STATE.settings.pushTime || '20:00';
+      const hasSheet = !!sheetIdFromUrl(STATE.settings.sheetUrl);
+      const hasRecords = r.totalSessions > 0;
+      const clamp2 = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden';
+
+      const head = `<div>
+          <h1 class="text-xl font-bold m-0">오늘</h1>
+          <p class="text-xs mt-1 m-0 num" style="color:var(--fg2)">${r.todayStr} (${dowKr(r.todayStr)})</p>
+        </div>`;
+      const syncErr = UI.syncState && !UI.syncState.ok && !UI.syncState.busy
+        ? `<div class="p-3 text-sm" role="alert" style="border-radius:12px;background:var(--coral-soft);color:var(--fg)">
+            <div><strong style="color:var(--coral)">불러오지 못했어요</strong> · ${esc(UI.syncState.msg)}</div>
+            ${hasSheet ? `<button type="button" class="btn btn-sm mt-2" onclick="syncFromSheet(true)">다시 시도</button>` : ''}
+          </div>` : '';
+
+      // Nothing connected yet: say what is missing and offer the one first step
+      if (!hasSheet && !hasRecords) {
+        return `<div class="space-y-4">
+          ${head}
+          <div class="card">
+            <h2 class="card-title mb-2">${ic('info', 18)} 데이터 시트를 아직 연결하지 않았어요</h2>
+            <p class="text-sm m-0 read" style="color:var(--fg2)">설정에서 구글시트 주소를 한 번 붙여넣으면, 클로드가 적어 둔 전략과 기록을 여기서 볼 수 있어요.</p>
+            <button type="button" class="btn btn-primary mt-3" onclick="UI.settingsOpen=true;render()">${ic('sliders', 16)} 설정 열기</button>
+          </div>
+        </div>`;
+      }
 
       const pendingHtml = STATE.pendingCheckins.length > 0
         ? [...STATE.pendingCheckins].sort((a, b) => a.date.localeCompare(b.date)).map(p => {
@@ -1501,208 +1604,188 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             const isLast = pendingPhase(p) === 'last';
             const isOpen = UI.expandedPendingId === p.id;
             const dayTag = p.date === kstTomorrow ? '내일' : isToday ? '오늘' : p.date === addDaysDate(kstToday, -1) ? '어제' : p.date.slice(5);
-            const borderCol = isLast ? 'var(--coral)' : isCheckinDue ? 'var(--amber)' : isFuture ? 'var(--sky)' : 'var(--accent)';
+            const borderCol = isLast ? 'var(--coral)' : isCheckinDue ? 'var(--amber)' : 'var(--accent)';
             const pred = p.aiPrediction || {};
             const toggleJs = `UI.expandedPendingId=UI.expandedPendingId==='${p.id}'?null:'${p.id}';render()`;
+            const lbl = t => `<strong style="color:var(--fg)">${t}</strong>`;
 
             return `<div class="card" role="button" tabindex="0" aria-expanded="${isOpen}" style="border-left:3px solid ${borderCol};cursor:pointer" onclick="${toggleJs}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();${toggleJs}}">
-              <div class="card-header" style="margin-bottom:8px">
-                <div>
-                  <h2 class="card-title">${ic(isCheckinDue ? 'bell' : 'spark', 17)} ${
+              <div class="card-header" style="margin-bottom:8px;align-items:flex-start">
+                <div style="min-width:0">
+                  <h2 class="card-title">${ic(isCheckinDue ? 'bell' : 'spark', 18)} <span>${
                     isLast
-                      ? `${dayTag} 운동 결과, 아직 안 적으셨어요 (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
+                      ? `${dayTag} 운동 결과, 아직 안 적으셨어요`
                       : isCheckinDue
-                      ? `${dayTag} 운동 다녀오셨나요? (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
-                      : `${isFuture ? `예정된 ${dayTag} 운동 전략` : '오늘 운동 전략'} (${esc(p.date.slice(5))} ${esc(p.dayOfWeek)})`
-                  }</h2>
-                  <p class="card-sub">${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}</p>
-                  ${isLast ? `<p class="text-xs font-bold" style="color:var(--coral);margin:6px 0 0">오늘 밤 12시에 이 카드는 자동으로 사라져요</p>` : ''}
-                </div>
-                <div class="flex items-center gap-1.5" style="flex-shrink:0">
-                  <span class="pill ${isLast ? 'coral' : isCheckinDue ? 'amber' : isFuture ? 'sky' : 'accent'} num">${
+                      ? `${dayTag} 운동 다녀오셨나요?`
+                      : `${isFuture ? `${dayTag} 운동 전략` : '오늘 운동 전략'}`
+                  }</span></h2>
+                  <p class="card-sub num"><span class="pill ${isLast ? 'coral' : isCheckinDue ? 'amber' : isFuture ? 'muted' : 'accent'}" style="margin-right:4px">${
                     isLast ? '마지막 알림' : isCheckinDue ? `${esc(pushTime)} 체크인` : isFuture ? '예정됨' : '오늘 예정'
-                  }</span>
-                  <span style="color:var(--muted);display:inline-flex">${ic(isOpen ? 'chevronUp' : 'chevronDown', 16)}</span>
+                  }</span> ${esc(p.date.slice(5))} (${esc(p.dayOfWeek)}) · ${esc(p.category)} · ${esc(p.classTime || '시간 미지정')}</p>
+                  ${isLast ? `<p class="text-xs font-bold" style="color:var(--coral);margin:4px 0 0">오늘 밤 12시에 이 카드는 자동으로 사라져요</p>` : ''}
                 </div>
+                <span style="color:var(--fg2);display:inline-flex;flex-shrink:0;padding-top:4px">${ic(isOpen ? 'chevronUp' : 'chevronDown', 20)}</span>
               </div>
 
-              ${p.prescription ? `<div class="text-sm mb-3" style="line-height:1.6;white-space:pre-line;${isOpen ? '' : 'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden'}"><strong style="color:var(--fg2)">운동</strong> · ${esc(p.prescription)}</div>` : ''}
-              ${!isOpen && pred.predictedWeight ? `<div class="text-sm mb-3"><strong style="color:var(--accent)">추천 무게</strong> · ${esc(pred.predictedWeight)}</div>` : ''}
+              ${p.prescription ? `<div class="text-sm mb-2" style="white-space:pre-line;${isOpen ? '' : clamp2}">${lbl('운동')} · ${esc(p.prescription)}</div>` : ''}
+              ${!isOpen && pred.predictedWeight ? `<div class="text-sm" style="white-space:pre-line;${clamp2}">${lbl('추천 무게')} · ${esc(pred.predictedWeight)}</div>` : ''}
 
-              ${isOpen ? `<div class="hairline-list text-sm mb-3" style="color:var(--fg2)">
-                ${pred.predictedWeight ? `<div class="row-item"><strong style="color:var(--accent)">추천 무게</strong> · <span style="color:var(--fg)">${esc(pred.predictedWeight)}</span></div>` : ''}
-                ${pred.predictedResult ? `<div class="row-item"><strong style="color:var(--sky)">예상 결과</strong> · ${esc(pred.predictedResult)}</div>` : ''}
-                ${pred.pacingPlan ? `<div class="row-item"><strong style="color:var(--fg)">페이스 전략</strong> · ${esc(pred.pacingPlan)}</div>` : ''}
+              ${isOpen ? `<div class="hairline-list text-sm mb-3 read" style="color:var(--fg2)">
+                ${pred.predictedWeight ? `<div class="row-item" style="white-space:pre-line">${lbl('추천 무게')} · <span style="color:var(--fg)">${esc(pred.predictedWeight)}</span></div>` : ''}
+                ${pred.predictedResult ? `<div class="row-item">${lbl('예상 결과')} · ${esc(pred.predictedResult)}</div>` : ''}
+                ${pred.pacingPlan ? `<div class="row-item" style="white-space:pre-line">${lbl('페이스 전략')} · ${esc(pred.pacingPlan)}</div>` : ''}
                 ${pred.injuryNote ? `<div class="row-item"><strong style="color:var(--amber)">부상 주의</strong> · ${esc(pred.injuryNote)}</div>` : ''}
-                ${pred.historicalBasis ? `<div class="row-item" style="white-space:pre-line"><strong style="color:var(--fg)">근거 기록</strong> · ${esc(pred.historicalBasis)}</div>` : ''}
+                ${pred.historicalBasis ? `<div class="row-item" style="white-space:pre-line">${lbl('근거 기록')} · ${esc(pred.historicalBasis)}</div>` : ''}
                 ${UI.pendingFullId === p.id && p.fullText ? `<div class="row-item" style="white-space:pre-line;cursor:auto" onclick="event.stopPropagation()">${esc(p.fullText)}</div>` : ''}
               </div>` : ''}
 
-              <div class="flex flex-wrap gap-2">
-                ${isOpen && p.fullText ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();UI.pendingFullId=UI.pendingFullId==='${p.id}'?null:'${p.id}';render()">${ic('book', 14)} ${UI.pendingFullId === p.id ? '클로드 답변 접기' : '클로드 답변 전체 보기'}</button>` : ''}
-                <button type="button" class="btn btn-sm" style="color:var(--coral)" onclick="event.stopPropagation();discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
-              </div>
-              ${isCheckinDue ? `<p class="text-xs" style="color:var(--muted);margin:10px 0 0">다녀오셨다면 클로드에게 "와드 결과"라고 말하고 결과를 알려 주세요.</p>` : ''}
+              ${isCheckinDue ? `<p class="text-xs" style="color:var(--fg2);margin:8px 0 0">다녀오셨다면 클로드에게 "와드 결과"라고 말하고 결과를 알려 주세요.</p>` : ''}
+              ${isOpen || isCheckinDue ? `<div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                ${isOpen && p.fullText ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();UI.pendingFullId=UI.pendingFullId==='${p.id}'?null:'${p.id}';render()">${ic('book', 14)} ${UI.pendingFullId === p.id ? '클로드 답변 접기' : '클로드 답변 전체 보기'}</button>` : '<span></span>'}
+                <button type="button" class="btn btn-sm btn-ghost" style="color:var(--coral)" onclick="event.stopPropagation();discardPending('${p.id}')">${ic('trash', 14)} ${isFuture ? '예정 삭제' : '안 갔어요 (삭제)'}</button>
+              </div>` : ''}
             </div>`;
           }).join('')
-        : (() => {
-            const hasSheet = !!sheetIdFromUrl(STATE.settings.sheetUrl);
-            return hasSheet ? `<div class="card">
+        : `<div class="card">
               <h2 class="card-title mb-2">${ic('calendar', 18)} 예정된 운동이 없어요</h2>
-              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내면, 1~2분 안에 여기에 전략이 떠요. 운동 뒤에는 "와드 결과"라고 말하고 결과를 알려 주세요.</p>
-            </div>` : `<div class="card">
-              <h2 class="card-title mb-2">${ic('info', 18)} 데이터 시트를 아직 연결하지 않았어요</h2>
-              <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">설정에서 구글시트 주소를 한 번 붙여넣으면, 클로드가 적어 둔 전략과 기록을 여기서 볼 수 있어요.</p>
-              <button type="button" class="btn btn-primary btn-sm mt-3" onclick="UI.settingsOpen=true;render()">${ic('sliders', 14)} 설정 열기</button>
+              <p class="text-sm m-0 read" style="color:var(--fg2)">클로드에게 "와드 스샷"이라고 말하고 링코 스샷을 보내면, 1~2분 안에 여기에 전략이 떠요. 운동 뒤에는 "와드 결과"라고 말하고 결과를 알려 주세요.</p>
             </div>`;
-          })();
 
       // 요즘 성장: three movements, the ones that are moving first
       const order = { up: 0, down: 1, flat: 2, none: 3 };
       const growthRows = getMovements().filter(m => m.maxPts >= 3 && m.status.view).sort((a, b) => order[a.status.state] - order[b.status.state]).slice(0, 3);
       const growthCard = growthRows.length ? `<div class="card">
-              <div class="card-header" style="margin-bottom:6px">
+              <div class="card-header" style="margin-bottom:4px">
                 <h2 class="card-title">${ic('chart', 18)} 요즘 성장</h2>
-                <button class="btn btn-sm btn-ghost" onclick="setTab('growth')">전체 보기 ${ic('chevronRight', 14)}</button>
+                <button class="btn btn-sm btn-ghost" style="margin-right:-8px" onclick="setTab('growth')">전체 보기 ${ic('chevronRight', 14)}</button>
               </div>
               <div class="hairline-list">
                 ${growthRows.map(mv => {
                   const pv = viewOut(mv.status.view, mv.hasEst ? growthMode(mv.key) : 'real'), [word, tone] = statusChip(mv.status);
                   return `<button type="button" class="row-item w-full flex items-center justify-between gap-2 text-left" style="background:transparent;border:0;cursor:pointer;color:var(--fg)" onclick="openGrowth('${mv.key}')">
-                    <span class="text-sm font-semibold" style="min-width:0">${esc(mv.name)} <span style="font-size:11px;font-weight:500;color:var(--fg2)">${esc(pv.tag || '')}</span></span>
-                    <span class="flex items-center gap-2.5" style="flex-shrink:0"><span class="num font-bold text-sm">${esc(pv.valTxt || '')}</span><span style="font-size:12px;font-weight:600;color:${tone}">${esc(word)}</span></span>
+                    <span class="text-sm font-semibold" style="min-width:0">${esc(mv.name)} <span class="text-xs" style="font-weight:400;color:var(--fg2)">${esc(pv.tag || '')}</span></span>
+                    <span class="flex items-center gap-2" style="flex-shrink:0"><span class="num font-bold text-sm">${esc(pv.valTxt || '')}</span><span class="text-xs font-semibold" style="color:${tone}">${esc(word)}</span></span>
                   </button>`;
                 }).join('')}
               </div>
             </div>` : '';
 
-      return `<div class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">오늘</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">오늘 ${r.todayStr} (${dowKr(r.todayStr)}) · 누적 ${r.totalSessions}회 출석 · 최근 운동 ${r.daysSinceLabel}</p>
-          </div>
-        </div>
-
-        ${UI.syncState && !UI.syncState.ok && !UI.syncState.busy ? `<div class="p-3 text-xs" style="border-radius:10px;background:var(--coral-soft);color:var(--coral);font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
-
-        ${pendingHtml}
-
-        <div class="fold-grid">
-          <!-- LEFT: Weekly Rhythm + Single Consolidated Coach Highlight Card -->
-          <div class="space-y-4">
-            <div class="card">
-              <div class="card-header">
-                <div>
+      // The first thing on the screen: this week's number, with what it is measured against right under it
+      const wt = STATE.profile.weeklyGoal.total, wantHX = /하이록스/.test(STATE.profile.weeklyGoal.note);
+      const remain = Math.max(0, wt - r.weekTotal);
+      const goodLine =
+        r.weekTotal >= wt ? `이번 주 목표 ${wt}회 완료 · 최근 4주 평균 ${r.chronic}회` :
+        r.weekTotal >= 2 ? `주 ${r.weekTotal}회 완료 · 리듬 아주 좋음` :
+        r.weekTotal === 1 ? `이번 주 첫 출석 완료 · 습관 탄탄` :
+        `지금까지 쌓은 기초 탄탄 · 첫 수업만 나가면 리듬 회복`;
+      const improveLine =
+        restWarn ? `${r.daysSince}일 공백 · 무게 낮춰 가볍게 땀만 빼며 복귀 추천` :
+        wantHX && remain === 1 && r.weekHX === 0 ? `남은 1회는 하이록스·유산소 추천 · 초반 페이스 여유 있게` :
+        wantHX && remain > 1 && r.weekHX === 0 ? `남은 ${remain}회 중 1회는 하이록스 추천 · 초반 힘 아끼기` :
+        remain > 0 ? `목표까지 ${remain}회 남음 · 수업 전 10분 워밍업 잊지 않기` :
+        `주간 목표 달성 · 주말 충분한 휴식과 스트레칭 추천`;
+      const heroCard = `<div class="card">
+              <div class="card-header" style="margin-bottom:8px">
+                <div style="min-width:0">
                   <div class="flex items-center gap-1.5">
-                    <h2 class="card-title">${ic('pulse', 18)} 이번 주 출석 리듬</h2>
-                    <button class="info-btn" onclick="openInfo('rhythm')" aria-label="출석 리듬 설명">${ic('info', 15)}</button>
+                    <h2 class="card-title">${ic('pulse', 18)} 이번 주 출석</h2>
+                    <button class="info-btn" onclick="openInfo('rhythm')" aria-label="출석 리듬 설명">${ic('info', 16)}</button>
                   </div>
-                  <p class="card-sub">${r.weekRange} · 주 ${STATE.profile.weeklyGoal.total}회${STATE.profile.weeklyGoal.note ? ` (${esc(STATE.profile.weeklyGoal.note)})` : ''}</p>
                 </div>
-                <span class="pill ${restWarn?'amber':'accent'}">${restWarn?'복귀 추천':'리듬 안정'}</span>
+                ${hasRecords ? `<span class="pill ${restWarn?'amber':'accent'}">${restWarn?'복귀 추천':'리듬 안정'}</span>` : ''}
               </div>
-              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px" class="mb-3">
-                <div>
-                  <div class="text-xs" style="color:var(--muted)">이번 주</div>
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.weekTotal}<span class="text-sm" style="color:var(--muted)">/${STATE.profile.weeklyGoal.total}</span></div>
-                  <div class="text-xs" style="color:var(--fg2)">CF ${r.weekCF} · HX ${r.weekHX}</div>
-                </div>
+              ${hasRecords ? `
+              <div class="num kpi-main">${r.weekTotal}<small> / ${wt}회</small></div>
+              <p class="text-xs m-0 num" style="color:var(--fg2);margin-top:4px">${r.weekRange} · 크로스핏 ${r.weekCF} · 하이록스 ${r.weekHX}${STATE.profile.weeklyGoal.note ? ` · 목표는 ${esc(STATE.profile.weeklyGoal.note)}` : ''}</p>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
                 <div>
                   <div class="text-xs" style="color:var(--muted)">마지막 운동</div>
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2;color:${restWarn?'var(--amber)':'var(--accent)'}">${r.daysSince}일 전</div>
-                  <div class="text-xs" style="color:var(--fg2)">${r.daysSinceLabel} (${r.lastDate.slice(5)})</div>
+                  <div class="num kpi-side" style="${restWarn ? 'color:var(--amber)' : ''}">${r.daysSinceLabel}</div>
+                  <div class="text-xs num" style="color:var(--fg2)">${r.lastDate.slice(5)} (${dowKr(r.lastDate)})</div>
                 </div>
                 <div>
                   <div class="text-xs" style="color:var(--muted)">누적 출석</div>
-                  <div class="num font-bold" style="font-size:var(--fs-kpi);line-height:1.2">${r.totalSessions}회</div>
-                  <div class="text-xs" style="color:var(--fg2)">${startTag()}</div>
+                  <div class="num kpi-side">${r.totalSessions}회</div>
+                  <div class="text-xs num" style="color:var(--fg2)">${startTag()}</div>
                 </div>
               </div>
-              <button type="button" class="w-full flex items-center justify-between gap-2 pt-2.5 text-left text-sm" style="background:transparent;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--fg2)" onclick="${r.lastId ? `jumpToArchive('${r.lastId}','${r.lastDate}')` : `setTab('archive')`}">
-                <span class="truncate"><strong style="color:var(--fg)">직전(${r.lastDate.slice(5)}):</strong> ${esc(r.lastBrief)}</span>
-                <span style="color:var(--muted);flex-shrink:0">${ic('chevronRight', 15)}</span>
+              <button type="button" class="row-tap w-full flex items-center justify-between gap-2 text-left text-sm" style="margin-top:12px;background:transparent;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--fg2);padding:8px 0" onclick="${r.lastId ? `jumpToArchive('${r.lastId}','${r.lastDate}')` : `setTab('archive')`}">
+                <span class="truncate"><strong style="color:var(--fg)">직전 운동</strong> · ${esc(r.lastBrief)}</span>
+                <span style="color:var(--fg2);flex-shrink:0;display:inline-flex">${ic('chevronRight', 18)}</span>
               </button>
-              ${(() => {
-                const wt = STATE.profile.weeklyGoal.total, wantHX = /하이록스/.test(STATE.profile.weeklyGoal.note);
-                const remain = Math.max(0, wt - r.weekTotal);
-                const goodLine =
-                  r.weekTotal >= wt ? `이번 주 목표 ${wt}회 완료 · 최근 4주 평균 ${r.chronic}회` :
-                  r.weekTotal >= 2 ? `주 ${r.weekTotal}회 완료 · 리듬 아주 좋음` :
-                  r.weekTotal === 1 ? `이번 주 첫 출석 완료 · 누적 ${r.totalSessions}회 습관 탄탄` :
-                  `누적 ${r.totalSessions}회 기초 탄탄 · 첫 수업만 나가면 리듬 회복`;
-                const improveLine =
-                  restWarn ? `${r.daysSince}일 공백 · 무게 낮춰 가볍게 땀만 빼며 복귀 추천` :
-                  wantHX && remain === 1 && r.weekHX === 0 ? `남은 1회는 하이록스·유산소 추천 · 초반 페이스 여유 있게` :
-                  wantHX && remain > 1 && r.weekHX === 0 ? `남은 ${remain}회 중 1회는 하이록스 추천 · 초반 힘 아끼기` :
-                  remain > 0 ? `목표까지 ${remain}회 남음 · 수업 전 10분 워밍업 잊지 않기` :
-                  `주간 목표 달성 · 주말 충분한 휴식과 스트레칭 추천`;
-                return `<div class="hairline-list mt-2.5 pt-1 text-sm" style="border-top:1px solid var(--line);color:var(--fg2)">
-                  <div class="row-item" style="padding:8px 0"><strong style="color:var(--accent)">잘함</strong> · ${esc(goodLine)}</div>
-                  <div class="row-item" style="padding:8px 0 0"><strong style="color:var(--amber)">보완</strong> · ${esc(improveLine)}</div>
-                </div>`;
-              })()}
-            </div>
+              <div class="hairline-list text-sm" style="border-top:1px solid var(--line);color:var(--fg2)">
+                <div class="row-item" style="padding:8px 0"><strong style="color:var(--accent)">잘함</strong> · ${esc(goodLine)}</div>
+                <div class="row-item" style="padding:8px 0 0"><strong style="color:var(--amber)">보완</strong> · ${esc(improveLine)}</div>
+              </div>` : `
+              <p class="text-sm m-0 read" style="color:var(--fg2)">아직 기록이 없어요. 운동한 뒤 클로드에게 "와드 결과"라고 말하면 여기에 이번 주 출석 숫자가 생겨요.</p>`}
+            </div>`;
 
-            <!-- Single Consolidated Coach Highlight Card (Option 2: 3 concise 1-liners!) -->
-            <div class="card">
+      const coachCard = `<div class="card">
               <div class="card-header">
-                <h2 class="card-title" style="color:var(--sky)">${ic('spark', 18)} 오늘의 코치 한 줄</h2>
-                <button class="btn btn-sm btn-ghost" onclick="setTab('report')">리포트 자세히 ${ic('chevronRight', 14)}</button>
+                <h2 class="card-title">${ic('spark', 18)} 오늘의 코치 한 줄</h2>
+                <button class="btn btn-sm btn-ghost" style="margin-right:-8px" onclick="setTab('report')">리포트 ${ic('chevronRight', 14)}</button>
               </div>
               ${(() => {
                 const wk = (STATE.reports || {})['주간'];
-                if (!wk) return `<p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">아직 주간 리포트가 없어요. 클로드에게 "와드 리포트"라고 말하면 만들어 드려요.</p>`;
+                if (!wk) return `<p class="text-sm m-0 read" style="color:var(--fg2)">아직 주간 리포트가 없어요. 클로드에게 "와드 리포트"라고 말하면 만들어 드려요.</p>`;
                 const first = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
-                return `<div class="hairline-list text-sm" style="color:var(--fg2)">
+                return `<div class="hairline-list text-sm read" style="color:var(--fg2)">
                   ${wk.headline ? `<div class="row-item"><strong style="color:var(--fg)">이번 주</strong> · ${esc(wk.headline)}</div>` : ''}
-                  ${first(wk.goals) ? `<div class="row-item"><strong style="color:var(--accent)">목표</strong> · ${esc(first(wk.goals))}</div>` : ''}
+                  ${first(wk.goals) ? `<div class="row-item"><strong style="color:var(--fg)">목표</strong> · ${esc(first(wk.goals))}</div>` : ''}
                   ${first(wk.injury) ? `<div class="row-item"><strong style="color:var(--amber)">부상 주의</strong> · ${esc(first(wk.injury))}</div>` : ''}
                 </div>`;
               })()}
-            </div>
-          </div>
+            </div>`;
 
-          <!-- RIGHT: Retest Goals + Aux Checklist -->
-          <div class="space-y-4">
-            ${growthCard}
-            <!-- Goals from the profile -->
-            <div class="card">
+      const goalCard = `<div class="card">
               <div class="card-header">
-                <div>
+                <div style="min-width:0">
                   <div class="flex items-center gap-1.5">
-                    <h2 class="card-title">${ic('target', 18)} ${esc(STATE.profile.plan.goalTitle || '나의 목표')}</h2>
-                    <button class="info-btn" onclick="openInfo('retest')" aria-label="재측정 목표 설명">${ic('info', 15)}</button>
+                    <h2 class="card-title">${ic('target', 18)} <span>${esc(STATE.profile.plan.goalTitle || '나의 목표')}</span></h2>
+                    <button class="info-btn" onclick="openInfo('retest')" aria-label="재측정 목표 설명">${ic('info', 16)}</button>
                   </div>
-                  <p class="card-sub">${STATE.profile.plan.title}</p>
+                  <p class="card-sub">${esc(STATE.profile.plan.title || '')}</p>
                 </div>
               </div>
               <div class="space-y-3">
-                ${!STATE.profile.plan.retestGoals.length ? `<p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">아직 정한 목표가 없어요. 기록이 조금 쌓이면 클로드에게 "목표 정해 줘"라고 말해 보세요.</p>` : ''}
+                ${!STATE.profile.plan.retestGoals.length ? `<p class="text-sm m-0 read" style="color:var(--fg2)">아직 정한 목표가 없어요. 기록이 조금 쌓이면 클로드에게 "목표 정해 줘"라고 말해 보세요.</p>` : ''}
                 ${STATE.profile.plan.retestGoals.map(g => {
-                  const pct = Math.max(8, Math.min(100, Math.round(((g.current - g.baseline) / Math.max(g.target - g.baseline, 1)) * 100)));
-                  const col = pct >= 90 ? 'var(--accent)' : pct >= 60 ? 'var(--sky)' : 'var(--amber)';
+                  const pct = Math.max(0, Math.min(100, Math.round(((g.current - g.baseline) / Math.max(g.target - g.baseline, 1)) * 100)));
+                  const done = pct >= 100;
                   return `<div>
-                    <div class="flex justify-between text-sm mb-1.5">
-                      <span class="font-semibold">${esc(g.label)}</span>
-                      <span class="num"><strong style="color:var(--accent)">${esc(dispU(g.current, g.unit))}</strong> <span style="color:var(--muted)">/ ${esc(dispU(g.target, g.unit))}</span></span>
+                    <div class="flex justify-between items-center gap-2 text-sm" style="margin-bottom:4px">
+                      <span class="font-semibold" style="min-width:0">${esc(g.label)}</span>
+                      <span class="num" style="flex-shrink:0;white-space:nowrap"><strong>${esc(dispU(g.current, g.unit))}</strong> <span class="text-xs" style="color:var(--fg2)">/ 목표 ${esc(dispU(g.target, g.unit))}${done ? ' · 달성' : ''}</span></span>
                     </div>
-                    <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%;background:${col}"></div></div>
+                    <div class="gauge-track" role="img" aria-label="${esc(g.label)} 목표까지 ${pct}%"><div class="gauge-fill" style="width:${pct}%;background:var(--accent)"></div></div>
                   </div>`;
                 }).join('')}
               </div>
 
               ${STATE.profile.plan.aux.length ? `<div class="mt-3 pt-3" style="border-top:1px solid var(--line)">
-                <div class="text-xs font-semibold mb-2" style="color:var(--muted)">이번 주 보조 훈련 체크</div>
+                <div class="text-xs font-semibold" style="color:var(--fg2);margin-bottom:4px">이번 주 보조 훈련 체크</div>
                 <div class="hairline-list">
                   ${STATE.profile.plan.aux.map((txt, i) => { const k = ['p1', 'p2', 'burpee'][i] || 'x' + i; const on = !!STATE.settings.aux[k]; return `
-                    <button class="row-item w-full flex items-center justify-between gap-2 text-sm text-left" style="background:transparent;border:0;cursor:pointer;color:${on?'var(--fg)':'var(--fg2)'}" onclick="toggleAux('${k}')">
+                    <button class="row-item w-full flex items-center justify-between gap-2 text-sm text-left" style="background:transparent;border:0;cursor:pointer;color:${on?'var(--fg)':'var(--fg2)'}" aria-pressed="${on}" onclick="toggleAux('${k}')">
                       <span>${esc(txt)}</span>
-                      <span class="pill ${on?'accent':'muted'}">${on?'완료':'예정'}</span>
+                      <span class="pill ${on?'accent':'muted'}">${on ? ic('check', 13) + ' 완료' : '예정'}</span>
                     </button>`; }).join('')}
                 </div>
               </div>` : ''}
-            </div>
+            </div>`;
+
+      return `<div class="space-y-4">
+        ${head}
+        ${syncErr}
+        ${heroCard}
+        ${pendingHtml}
+        <div class="fold-grid">
+          <div class="space-y-4">
+            ${coachCard}
+            ${growthCard}
+          </div>
+          <div class="space-y-4">
+            ${goalCard}
           </div>
         </div>
       </div>`;
@@ -1718,7 +1801,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       if (ups.length) parts.push(`<strong style="color:var(--accent)">${esc(ups.join(', '))}</strong>${josa(ups[ups.length - 1], '이', '가')} 늘었${flats.length || downs.length ? '고' : '어요'}`);
       if (flats.length) parts.push(`${esc(flats.join(', '))}${josa(flats[flats.length - 1], '은', '는')} 비슷${downs.length ? '하고' : '해요'}`);
       if (downs.length) parts.push(`${esc(downs.join(', '))}${josa(downs[downs.length - 1], '은', '는')} 잠시 주춤해요`);
-      const summary = parts.length ? `최근 석 달 동안 ${parts.join(', ')}${/요$/.test(parts[parts.length - 1]) ? '.' : ''}` : '기록이 3번 넘게 쌓인 종목부터 흐름이 보여요.';
+      const summary = parts.length ? `최근 석 달 동안 ${parts.join(', ')}${/요$/.test(parts[parts.length - 1]) ? '.' : ''}` : (mvs.some(m => m.maxPts > 0) ? '기록이 3번 넘게 쌓인 종목부터 흐름이 보여요.' : '종목마다 기록이 어떻게 변하는지 보는 곳이에요.');
 
       const rowHtml = mv => {
         const open = UI.growthOpen.includes(mv.key), info = UI.growthInfo === mv.key, mode = mv.hasEst ? growthMode(mv.key) : 'real';
@@ -1727,15 +1810,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         const graphs = mv.views.map((v, i) => {
           const g = viewOut(v, mode);
           return `<div class="gr-graph">
-            <div class="flex flex-wrap" style="align-items:baseline;gap:2px 8px">
-              <div class="font-bold" style="font-size:15px;line-height:1.4">${esc(g.label)}</div>
-              <div style="font-size:12px;line-height:1.4;color:var(--fg2)">(${esc(g.cap)})</div>
+            <h3 class="gr-title m-0">${esc(g.label)}${g.pts.length && g.title ? `, ${esc(g.title)}` : ''}</h3>
+            <div class="flex flex-wrap" style="align-items:baseline;gap:0 8px">
+              <div class="gr-note">${esc(g.cap)}</div>
               ${mode === 'est' && !g.isEst ? `<div class="gr-noest">예상 없음 · 실제 그대로</div>` : ''}
             </div>
-            ${g.pts.length ? `<div class="flex flex-wrap" style="align-items:baseline;gap:2px 10px">
-              <div class="num font-bold" style="font-size:26px;color:var(--accent);line-height:1.15">${esc(g.big)}</div>
-              <div style="font-size:13.5px;font-weight:600;color:${g.tone === 'var(--muted)' ? 'var(--fg2)' : g.tone}">${esc(g.word)}</div>
-              ${g.sub ? `<div style="font-size:12.5px;color:var(--fg2)">${esc(g.sub)}</div>` : ''}
+            ${g.pts.length ? `<div class="flex flex-wrap" style="align-items:baseline;gap:0 10px;margin-top:4px">
+              <div class="num gr-big">${esc(g.big)}</div>
+              <div class="gr-note num">${esc([g.when, g.sub].filter(Boolean).join(' · '))}</div>
             </div>
             ${renderMiniChart(g, `g_${mv.key}_${i}_${g.isEst ? 'e' : 'r'}`)}` : `<div class="gr-note">${esc(g.empty)}</div>`}
           </div>`;
@@ -1747,7 +1829,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
             <button type="button" class="gr-right" onclick="pickGrowth('${mv.key}')" tabindex="-1" aria-hidden="true">
               ${pv && pv.valTxt ? `<span class="gr-tag">${esc(pv.tag || '')}</span><span class="gr-val num">${esc(pv.valTxt)}</span>` : ''}
               <span class="gr-word" style="color:${tone}">${esc(word)}</span>
-              <span class="gr-chev">${ic('chevronDown', 16)}</span>
+              <span class="gr-chev">${ic('chevronDown', 18)}</span>
             </button>
           </div>
           <div class="gr-fold"><div class="gr-inner"><div class="gr-body">
@@ -1762,24 +1844,22 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       };
       const groupsHtml = Object.keys(GROWTH_HEADS).map(g => {
         const rows = top.filter(m => m.group === g);
-        return rows.length ? `<div class="gr-headline">${GROWTH_HEADS[g]}</div>${rows.map(rowHtml).join('')}` : '';
+        return rows.length ? `<h2 class="gr-headline m-0">${GROWTH_HEADS[g]}</h2>${rows.map(rowHtml).join('')}` : '';
       }).join('');
       const fewHtml = few.map(mv => {
         const v = mv.views.find(x => x.pts.length) || mv.views[0];
         const n = v.pts.length;
-        return `<div class="gr-few"><span class="font-semibold">${esc(mv.name)}</span><span class="num" style="font-size:13px;color:var(--fg2);text-align:right">기록 ${n}번 · ${esc(v.pts.map(p => fmtG(p.value, v.unit)).join(', '))}</span></div>`;
+        return `<div class="gr-few"><span class="text-sm font-semibold">${esc(mv.name)}</span><span class="num text-xs" style="color:var(--fg2);text-align:right">기록 ${n}번 · ${esc(v.pts.map(p => fmtG(p.value, v.unit)).join(', '))}</span></div>`;
       }).join('');
 
       return `<div class="gr-wrap">
-        <div class="flex items-center justify-between gap-2.5">
-          <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">성장</h1>
-        </div>
-        <p class="text-sm m-0" style="line-height:1.6;margin-top:8px">${summary}</p>
-        <div style="margin-top:12px">${renderRadarChart()}</div>
-        ${top.length ? `<div class="gr-list">${groupsHtml}</div>` : `<div class="card" style="margin-top:12px"><p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">같은 종목 기록이 3번 쌓이면 여기에 그래프가 생겨요.</p></div>`}
-        ${few.length ? `<div class="gr-headline" style="padding-top:20px">아직 기록이 3번 안 된 종목</div>
-        <div class="card" style="padding:2px 14px;border-radius:14px">${fewHtml}</div>
-        <div class="gr-note" style="padding:6px 4px 0">기록이 3번이 되면 위 목록으로 올라가고 그래프가 생겨요.</div>` : ''}
+        <h1 class="text-xl font-bold m-0">성장</h1>
+        <p class="text-sm m-0 read" style="margin-top:8px">${summary}</p>
+        <div style="margin-top:16px">${renderBalance()}</div>
+        ${top.length ? `<div class="gr-list">${groupsHtml}</div>` : (mvs.some(m => m.maxPts > 0) ? `<div class="card" style="margin-top:16px"><p class="text-sm m-0 read" style="color:var(--fg2)">같은 종목 기록이 3번 쌓이면 여기에 그래프가 생겨요.</p></div>` : `<div class="card" style="margin-top:16px"><h2 class="card-title mb-2">${ic('chart', 18)} 아직 기록이 없어요</h2><p class="text-sm m-0 read" style="color:var(--fg2)">운동한 뒤 클로드에게 "와드 결과"라고 말하면 종목별 그래프가 여기에 생겨요.</p></div>`)}
+        ${few.length ? `<div class="gr-headline" style="padding-top:24px;padding-bottom:8px">아직 기록이 3번 안 된 종목</div>
+        <div class="card" style="padding:4px 16px;border-radius:14px">${fewHtml}</div>
+        <div class="gr-note" style="padding:8px 4px 0">기록이 3번이 되면 위 목록으로 올라가고 그래프가 생겨요.</div>` : ''}
       </div>`;
     }
 
@@ -1795,33 +1875,34 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         return `<div class="row-item" style="${sub ? 'padding-left:14px' : ''}">${m ? `<strong style="color:${col}">${esc(m[1])}</strong> · ${esc(m[2])}` : esc(txt)}</div>`;
       }).join('');
       const tiles = lines(rp && rp.numbers).map(l => { const i = l.search(/[:：]/); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['', l]; });
-      const section = (title, icon, col, body, bodyCol) => body ? `<div class="card">
-          <h2 class="card-title mb-2" style="color:${col}">${ic(icon, 18)} ${title}</h2>
-          <div class="hairline-list text-sm" style="color:var(--fg2);line-height:1.65">${listHtml(body, bodyCol || 'var(--fg)')}</div>
+      // Titles stay neutral; only the warning sections carry the warning colour on their icon
+      const section = (title, icon, col, body) => body ? `<div class="card">
+          <h2 class="card-title mb-2"><span style="color:${col};display:inline-flex">${ic(icon, 18)}</span> <span>${title}</span></h2>
+          <div class="hairline-list text-sm read" style="color:var(--fg2)">${listHtml(body, 'var(--fg)')}</div>
         </div>` : '';
 
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">주간 · 월간 · 3개월 리포트</h1>
+            <h1 class="text-xl font-bold m-0">리포트</h1>
             <p class="text-xs mt-1 m-0" style="color:var(--fg2)">클로드가 실제 기록과 논문 근거로 쓴 리포트예요</p>
           </div>
-          <div class="seg" style="width:240px;grid-template-columns:repeat(3,minmax(0,1fr))">
-            ${periods.map(([k, l]) => `<button class="${cur[0] === k ? 'active' : ''}" onclick="UI.reportPeriod='${k}';UI.sciRefsOpen=false;render()">${l}</button>`).join('')}
+          <div class="seg" role="group" aria-label="리포트 기간" style="width:100%;max-width:320px;grid-template-columns:repeat(3,minmax(0,1fr))">
+            ${periods.map(([k, l]) => `<button class="${cur[0] === k ? 'active' : ''}" aria-pressed="${cur[0] === k}" onclick="UI.reportPeriod='${k}';UI.sciRefsOpen=false;render()">${l}</button>`).join('')}
           </div>
         </div>
 
         ${!rp ? `<div class="card">
           <h2 class="card-title mb-2">${ic('info', 18)} 아직 ${cur[1]} 리포트가 없어요</h2>
-          <p class="text-sm m-0" style="color:var(--fg2);line-height:1.65">클로드에게 "와드 리포트"라고 말하면 주간·월간·3개월 리포트를 새로 만들어요. 만든 뒤 화면을 아래로 당겨 새로고침하면 여기에 떠요.</p>
+          <p class="text-sm m-0 read" style="color:var(--fg2)">클로드에게 "와드 리포트"라고 말하면 주간·월간·3개월 리포트를 새로 만들어요. 만든 뒤 화면을 아래로 당겨 새로고침하면 여기에 떠요.</p>
         </div>` : `
         <div class="card">
-          <span class="pill accent mb-2 num">${esc(rp.period || cur[1])}</span>
-          <h2 class="text-base font-bold m-0" style="line-height:1.5">${esc(rp.headline)}</h2>
-          ${tiles.length ? `<div class="mt-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
-            ${tiles.map(([l, v]) => `<div style="background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
-              <div class="text-xs" style="color:var(--muted)">${esc(l)}</div>
-              <div class="num font-bold text-sm mt-0.5" style="line-height:1.45">${esc(v)}</div>
+          <p class="text-xs num m-0" style="color:var(--fg2);margin-bottom:4px">${esc(rp.period || cur[1])}</p>
+          <h2 class="text-lg font-bold m-0 read" style="line-height:1.4">${esc(rp.headline)}</h2>
+          ${tiles.length ? `<div class="hairline-list mt-3 read">
+            ${tiles.map(([l, v]) => `<div class="row-item flex justify-between gap-3" style="align-items:baseline;padding:8px 0">
+              <span class="text-xs" style="color:var(--fg2);flex-shrink:0">${esc(l)}</span>
+              <span class="num font-semibold text-sm" style="text-align:right">${esc(v)}</span>
             </div>`).join('')}
           </div>` : ''}
         </div>
@@ -1830,17 +1911,17 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
           <div class="space-y-4">
             ${section('잘한 점', 'check', 'var(--accent)', rp.good)}
             ${section('보완할 점', 'target', 'var(--amber)', rp.improve)}
-            ${section('부상 예방', 'shield', 'var(--sky)', rp.injury)}
+            ${section('부상 예방', 'shield', 'var(--amber)', rp.injury)}
           </div>
           <div class="space-y-4">
-            ${section('다음 목표 (지금 기록에 맞춘 현실 목표)', 'spark', 'var(--accent)', rp.goals, 'var(--accent)')}
-            ${section('마음 관리', 'book', 'var(--fg)', rp.mind)}
+            ${section('다음 목표', 'spark', 'var(--fg2)', rp.goals)}
+            ${section('마음 관리', 'book', 'var(--fg2)', rp.mind)}
             ${rp.refs ? `<div class="card">
-              <button class="disclosure-btn" onclick="UI.sciRefsOpen=!UI.sciRefsOpen;render()">
-                <span class="flex items-center gap-2">${ic('book', 15)} 근거가 된 논문 (${lines(rp.refs).length}건)</span>
-                ${ic(UI.sciRefsOpen ? 'chevronUp' : 'chevronDown', 16)}
+              <button class="disclosure-btn" aria-expanded="${!!UI.sciRefsOpen}" onclick="UI.sciRefsOpen=!UI.sciRefsOpen;render()">
+                <span class="flex items-center gap-2">${ic('book', 16)} 근거가 된 논문 (${lines(rp.refs).length}건)</span>
+                ${ic(UI.sciRefsOpen ? 'chevronUp' : 'chevronDown', 18)}
               </button>
-              ${UI.sciRefsOpen ? `<div class="hairline-list mt-2 text-xs" style="color:var(--fg2);line-height:1.6">
+              ${UI.sciRefsOpen ? `<div class="hairline-list mt-2 text-xs read" style="color:var(--fg2)">
                 ${lines(rp.refs).map(l => { const i = l.indexOf('—'); return `<div class="row-item">${i > 0 ? `<strong style="color:var(--fg)">${esc(l.slice(0, i).trim())}</strong><br/>${esc(l.slice(i + 1).trim())}` : esc(l)}</div>`; }).join('')}
               </div>` : ''}
             </div>` : ''}
@@ -1849,6 +1930,42 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
         <p class="text-xs m-0" style="color:var(--muted)">${rp.writtenAt ? `${esc(rp.writtenAt)} 작성 · ` : ''}클로드에게 "와드 리포트"라고 말하면 새로 만들어요.</p>`}
       </div>`;
     }
+
+    // Kind of workout: a shape and a colour together, never colour alone
+    const kindCls = c => c === '크로스핏' ? 'cf' : c === '하이록스' ? 'hx' : 'etc';
+    const kindPill = (w, sep) => `<span class="pill muted"><span class="kind ${kindCls(w.category)}"></span>${esc(w.category)}${w.part ? sep + esc(w.part) : ''}</span>`;
+    function archiveFiltered() {
+      const q = UI.archiveSearch.trim().toLowerCase();
+      return [...STATE.workouts]
+        .sort((a,b) => b.date === a.date ? (b.part||'').localeCompare(a.part||'') : b.date.localeCompare(a.date))
+        .filter(w => {
+          if (UI.archiveDate && w.date !== UI.archiveDate) return false;
+          if (UI.archiveCat !== '전체' && w.category !== UI.archiveCat) return false;
+          if (!q) return true;
+          return `${w.date} ${w.classTime} ${w.category} ${w.part} ${w.prescription} ${w.execution} ${w.result} ${w.memo}`.toLowerCase().includes(q);
+        });
+    }
+    function archiveListHtml(filtered, selId) {
+      return filtered.length ? filtered.map(w => `
+                  <button class="row-item w-full text-left" aria-pressed="${selId===w.id}" style="background:${selId===w.id?'var(--s2)':'transparent'};border:0;border-radius:10px;padding:12px 8px;cursor:pointer;color:var(--fg)" onclick="UI.archiveSelectedId='${w.id}';render()">
+                    <div class="flex items-center gap-2 flex-wrap mb-1">
+                      <span class="mono text-sm font-bold">${w.date} (${w.dayOfWeek})</span>
+                      ${kindPill(w, ' ')}
+                      ${w.classTime?`<span class="text-xs" style="color:var(--fg2)">${esc(w.classTime)}</span>`:''}
+                    </div>
+                    <div class="text-xs truncate" style="color:var(--fg2)">${esc(w.prescription)}</div>
+                    ${w.result?`<div class="text-sm font-semibold truncate">${esc(w.result)}</div>`:''}
+                  </button>`).join('') : `<div class="py-6 text-center text-sm" style="color:var(--fg2)">${STATE.workouts.length ? '이 날짜나 조건에 맞는 기록이 없어요. 위에서 [전체]를 누르거나 찾는 말을 지워 보세요.' : '아직 기록이 없어요.'}</div>`;
+    }
+    // Typing in the search box redraws only the list, so the keyboard stays up and Korean letters keep combining
+    window.archiveSearchInput = v => {
+      UI.archiveSearch = v;
+      const el = document.getElementById('archive-list');
+      if (!el) { render(); return; }
+      const filtered = archiveFiltered();
+      const sel = STATE.workouts.find(w => w.id === UI.archiveSelectedId) || filtered[0] || null;
+      el.innerHTML = archiveListHtml(filtered, sel ? sel.id : '');
+    };
 
     function renderArchive() {
       const [y, m] = UI.archiveMonth.split('-').map(Number);
@@ -1877,42 +1994,33 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       }
 
       const todayStr = getKstToday();
-      const q = UI.archiveSearch.trim().toLowerCase();
-      const filtered = [...STATE.workouts]
-        .sort((a,b) => b.date === a.date ? (b.part||'').localeCompare(a.part||'') : b.date.localeCompare(a.date))
-        .filter(w => {
-          if (UI.archiveDate && w.date !== UI.archiveDate) return false;
-          if (UI.archiveCat !== '전체' && w.category !== UI.archiveCat) return false;
-          if (!q) return true;
-          return `${w.date} ${w.classTime} ${w.category} ${w.part} ${w.prescription} ${w.execution} ${w.result} ${w.memo}`.toLowerCase().includes(q);
-        });
+      const filtered = archiveFiltered();
       const sel = STATE.workouts.find(w => w.id === UI.archiveSelectedId) || filtered[0] || null;
-      const dotCol = c => c==='크로스핏'?'#10d990':c==='하이록스'?'#38bdf8':'#f59e0b';
 
       return `<div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 class="text-xl font-extrabold m-0" style="letter-spacing:-0.03em">기록 아카이브</h1>
-            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">실제 운동한 날 총 ${STATE.workouts.length}건 · 날짜를 눌러 바로 확인하세요</p>
+            <h1 class="text-xl font-bold m-0">기록</h1>
+            <p class="text-xs mt-1 m-0" style="color:var(--fg2)">${STATE.workouts.length ? `운동 기록 ${STATE.workouts.length}건 · 날짜를 누르면 그날 기록이 보여요` : '아직 기록이 없어요. 운동한 뒤 클로드에게 "와드 결과"라고 말하면 여기에 쌓여요.'}</p>
           </div>
         </div>
 
         <div class="fold-grid archive-split">
           <div class="space-y-4">
-            <div class="card">
-              <div class="card-header" style="margin-bottom:10px">
+            <div class="card" style="padding-left:12px;padding-right:12px">
+              <div class="card-header" style="margin-bottom:8px;padding:0 4px">
                 <div class="flex items-center gap-2">
-                  <span style="color:var(--accent)">${ic('calendar', 16)}</span>
-                  <strong class="mono text-base">${UI.archiveMonth}</strong>
+                  <span style="color:var(--fg2);display:inline-flex">${ic('calendar', 18)}</span>
+                  <strong class="mono text-lg">${UI.archiveMonth}</strong>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-2">
                   ${UI.archiveDate ? `<button class="btn btn-sm" onclick="UI.archiveDate='';render()">전체 날짜</button>` : ''}
-                  <button class="icon-btn" style="width:30px;height:30px" onclick="shiftMonth(-1)" aria-label="이전 달">${ic('chevronLeft', 15)}</button>
-                  <button class="icon-btn" style="width:30px;height:30px" onclick="shiftMonth(1)" aria-label="다음 달">${ic('chevronRight', 15)}</button>
+                  <button class="icon-btn" onclick="shiftMonth(-1)" aria-label="이전 달">${ic('chevronLeft', 18)}</button>
+                  <button class="icon-btn" onclick="shiftMonth(1)" aria-label="다음 달">${ic('chevronRight', 18)}</button>
                 </div>
               </div>
               <div class="cal-grid mb-1">
-                ${DAYS_KR.map(d=>`<div style="text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0">${d}</div>`).join('')}
+                ${DAYS_KR.map(d=>`<div class="text-xs font-semibold" style="text-align:center;color:var(--muted);padding:4px 0">${d}</div>`).join('')}
               </div>
               <div class="cal-grid">
                 ${cells.map(c => {
@@ -1921,31 +2029,30 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
                   const isToday = c.date === todayStr;
                   return `<button class="cal-cell ${c.other?'other-month':''} ${isToday?'today':''} ${isSel?'sel':''}" onclick="selectCalDate('${c.date}', ${c.other})">
                     <span class="mono">${c.day}</span>
-                    ${logs.length ? `<span class="flex gap-1">${logs.slice(0,3).map(l=>`<span style="width:4.5px;height:4.5px;border-radius:99px;background:${dotCol(l.category)}"></span>`).join('')}</span>` : '<span style="height:4.5px"></span>'}
+                    ${logs.length ? `<span class="flex gap-1" style="height:7px">${logs.slice(0,3).map(l=>`<span class="kind ${kindCls(l.category)}"></span>`).join('')}</span>` : '<span style="height:7px"></span>'}
                   </button>`;
                 }).join('')}
+              </div>
+              <div class="flex flex-wrap text-xs" style="gap:4px 16px;color:var(--fg2);padding:8px 4px 0">
+                <span class="flex items-center gap-1.5"><span class="kind cf"></span>크로스핏</span>
+                <span class="flex items-center gap-1.5"><span class="kind hx"></span>하이록스</span>
+                <span class="flex items-center gap-1.5"><span class="kind etc"></span>러닝·측정</span>
               </div>
             </div>
 
             <div class="card space-y-3">
-              <div style="position:relative">
-                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)">${ic('search', 15)}</span>
-                <input class="inp" style="padding-left:36px" value="${esc(UI.archiveSearch)}" placeholder="동작·무게 검색 (예: 스내치, 로잉, 월볼)" oninput="UI.archiveSearch=this.value;render()" />
+              <div>
+                <label class="field-label" for="archive-search">동작이나 무게로 찾기</label>
+                <div style="position:relative">
+                  <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);display:inline-flex">${ic('search', 18)}</span>
+                  <input id="archive-search" type="search" enterkeyhint="search" autocomplete="off" class="inp" style="padding-left:40px" value="${esc(UI.archiveSearch)}" placeholder="예: 스내치, 로잉, 월볼" oninput="archiveSearchInput(this.value)" />
+                </div>
               </div>
-              <div class="flex flex-wrap gap-1.5" data-no-swipe="true">
-                ${['전체','크로스핏','하이록스','개인 러닝','측정'].map(f=>`<button class="chip ${UI.archiveCat===f?'active':''}" onclick="UI.archiveCat='${f}';render()">${f}</button>`).join('')}
+              <div class="flex flex-wrap gap-2" data-no-swipe="true" role="group" aria-label="운동 종류로 고르기">
+                ${['전체','크로스핏','하이록스','개인 러닝','측정'].map(f=>`<button class="chip ${UI.archiveCat===f?'active':''}" aria-pressed="${UI.archiveCat===f}" onclick="UI.archiveCat='${f}';render()">${f}</button>`).join('')}
               </div>
-              <div class="hairline-list" style="max-height:360px;overflow-y:auto">
-                ${filtered.length ? filtered.map(w => `
-                  <button class="row-item w-full text-left" style="background:${sel?.id===w.id?'var(--s2)':'transparent'};border:0;border-radius:10px;padding:11px 10px;cursor:pointer;color:var(--fg)" onclick="UI.archiveSelectedId='${w.id}';render()">
-                    <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                      <span class="mono text-xs font-bold">${w.date}(${w.dayOfWeek})</span>
-                      <span class="pill" style="background:var(--s3);color:${dotCol(w.category)}">${w.category}${w.part?' '+w.part:''}</span>
-                      ${w.classTime?`<span class="pill muted">${w.classTime}</span>`:''}
-                    </div>
-                    <div class="text-xs truncate" style="color:var(--fg2)">${esc(w.prescription)}</div>
-                    ${w.result?`<div class="text-xs font-semibold truncate mt-0.5">${esc(w.result)}</div>`:''}
-                  </button>`).join('') : `<div class="py-6 text-center text-xs" style="color:var(--muted)">해당 날짜/조건의 운동 기록이 없습니다.</div>`}
+              <div id="archive-list" class="hairline-list" style="max-height:400px;overflow-y:auto">
+                ${archiveListHtml(filtered, sel ? sel.id : '')}
               </div>
             </div>
           </div>
@@ -1955,20 +2062,20 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
               <div class="card">
                 <div class="card-header">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <strong class="mono text-base">${sel.date} (${sel.dayOfWeek})</strong>
-                    <span class="pill" style="background:var(--s2);color:${dotCol(sel.category)}">${sel.category}${sel.part?' · Part '+sel.part:''}</span>
-                    ${sel.classTime?`<span class="pill muted">${sel.classTime}</span>`:''}
+                    <strong class="mono text-lg">${sel.date} (${sel.dayOfWeek})</strong>
+                    ${kindPill(sel, ' · Part ')}
+                    ${sel.classTime?`<span class="text-xs" style="color:var(--fg2)">${esc(sel.classTime)}</span>`:''}
                   </div>
                 </div>
-                <div class="hairline-list text-xs" style="line-height:1.65">
-                  <div class="row-item"><div class="font-bold mb-1" style="color:var(--muted)">오늘의 운동 처방</div><div>${esc(sel.prescription||'-')}</div></div>
-                  ${sel.execution?`<div class="row-item"><div class="font-bold mb-1" style="color:var(--muted)">수행 (무게 · 단계)</div><div>${esc(sel.execution)}</div></div>`:''}
-                  ${sel.result?`<div class="row-item"><div class="font-bold mb-1" style="color:var(--accent)">결과</div><div class="font-bold text-sm">${esc(sel.result)}</div></div>`:''}
-                  ${sel.retentionPct!=null?`<div class="row-item"><div class="font-bold mb-1" style="color:var(--sky)">후반 체력 유지력 (첫 세트 대비 마지막 세트)</div><div class="mono">${esc(sel.firstSet||'-')} → ${esc(sel.lastSet||'-')} (<strong>${sel.retentionPct}%</strong>)</div></div>`:''}
-                  ${sel.memo?`<div class="row-item"><div class="font-bold mb-1" style="color:var(--amber)">느낌 · 메모</div><div style="color:var(--fg2)">${esc(sel.memo)}</div></div>`:''}
-                  ${sel.aiReview?`<div class="row-item"><div class="font-bold mb-1" style="color:var(--sky)">AI 예상 대비 분석</div><div>${esc(sel.aiReview.summary)}</div><div class="mt-1" style="color:var(--fg2)">${esc(sel.aiReview.gapAnalysis)}</div></div>`:''}
+                <div class="hairline-list text-sm read">
+                  <div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">운동 내용</div><div>${esc(sel.prescription||'-')}</div></div>
+                  ${sel.execution?`<div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">수행 (무게 · 단계)</div><div>${esc(sel.execution)}</div></div>`:''}
+                  ${sel.result?`<div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">결과</div><div class="font-bold">${esc(sel.result)}</div></div>`:''}
+                  ${sel.retentionPct!=null?`<div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">후반 체력 유지 (첫 세트 대비 마지막 세트)</div><div class="mono">${esc(sel.firstSet||'-')} → ${esc(sel.lastSet||'-')} (<strong>${sel.retentionPct}%</strong>)</div></div>`:''}
+                  ${sel.memo?`<div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">느낌 · 메모</div><div style="color:var(--fg2)">${esc(sel.memo)}</div></div>`:''}
+                  ${sel.aiReview?`<div class="row-item"><div class="text-xs font-semibold" style="color:var(--fg2)">예상과 비교</div><div>${esc(sel.aiReview.summary)}</div><div class="mt-1" style="color:var(--fg2)">${esc(sel.aiReview.gapAnalysis)}</div></div>`:''}
                 </div>
-              </div>` : `<div class="card text-xs" style="color:var(--muted)">기록을 선택해 주세요.</div>`}
+              </div>` : `<div class="card text-sm" style="color:var(--fg2)">${STATE.workouts.length ? '왼쪽 목록에서 기록을 골라 주세요.' : '기록이 생기면 여기에 그날 내용이 보여요.'}</div>`}
           </div>
         </div>
       </div>`;
@@ -1977,75 +2084,70 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     function renderSettingsModal() {
       if (!UI.settingsOpen) return '';
       const s = STATE.settings;
-      return `<div style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px" onclick="UI.settingsOpen=false;render()">
-        <div class="card w-full space-y-4" style="max-width:500px;max-height:88vh;overflow-y:auto" onclick="event.stopPropagation()">
+      const themeNow = s.theme === 'dark' || s.theme === 'light' ? s.theme : 'auto';
+      const seg = (label, opts, cur, fn) => `<div class="seg" role="group" aria-label="${label}" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">
+          ${opts.map(([k, l]) => `<button type="button" class="${cur === k ? 'active' : ''}" aria-pressed="${cur === k}" onclick="${fn}('${k}')">${cur === k ? ic('check', 14) + ' ' : ''}${l}</button>`).join('')}
+        </div>`;
+      return `<div style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px" onclick="UI.settingsOpen=false;render()">
+        <div class="card w-full" role="dialog" aria-modal="true" aria-label="설정" style="max-width:500px;max-height:88vh;max-height:88dvh;overflow-y:auto" onclick="event.stopPropagation()">
           <div class="card-header" style="margin-bottom:4px">
-            <h2 class="card-title text-base">${ic('sliders', 16)} 설정 · 데이터 시트 · 백업</h2>
-            <button class="icon-btn" onclick="UI.settingsOpen=false;render()">${ic('x', 16)}</button>
+            <h2 class="card-title">${ic('sliders', 18)} 설정</h2>
+            <button class="icon-btn" onclick="UI.settingsOpen=false;render()" aria-label="설정 닫기">${ic('x', 18)}</button>
           </div>
 
           <div class="hairline-list">
-            <div class="row-item flex items-center justify-between gap-2">
+            <div class="row-item space-y-2">
               <div>
-                <div class="text-sm font-bold">화면 테마</div>
-                <div class="text-xs" style="color:var(--muted)">다크 모드 기본 · 라이트 전환</div>
+                <div class="text-sm font-bold">화면 밝기</div>
+                <div class="text-xs" style="color:var(--fg2)">[폰 설정]은 폰의 밝은 화면·어두운 화면 설정을 그대로 따라가요.</div>
               </div>
-              <div class="flex gap-1.5">
-                <button class="btn btn-sm ${s.theme==='dark'?'btn-primary':''}" onclick="setTheme('dark')">${ic('moon', 13)} 다크</button>
-                <button class="btn btn-sm ${s.theme==='light'?'btn-primary':''}" onclick="setTheme('light')">${ic('sun', 13)} 라이트</button>
-              </div>
+              ${seg('화면 밝기', [['auto', '폰 설정'], ['light', '밝게'], ['dark', '어둡게']], themeNow, 'setTheme')}
             </div>
 
-            <div class="row-item flex items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-bold">글자 크기</div>
-                <div class="text-xs" style="color:var(--muted)">제목과 본문을 더 시원하게 확대</div>
-              </div>
-              <div class="flex gap-1.5">
-                <button class="btn btn-sm ${(s.fontScale||'normal')==='normal'?'btn-primary':''}" onclick="setFontScale('normal')">보통</button>
-                <button class="btn btn-sm ${s.fontScale==='large'?'btn-primary':''}" onclick="setFontScale('large')">크게</button>
-              </div>
+            <div class="row-item space-y-2">
+              <div class="text-sm font-bold">글자 크기</div>
+              ${seg('글자 크기', [['normal', '보통'], ['large', '크게']], s.fontScale === 'large' ? 'large' : 'normal', 'setFontScale')}
             </div>
 
-            <div class="row-item space-y-2.5">
+            <div class="row-item space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <div class="text-sm font-bold">데이터 시트 (구글시트)</div>
-                ${sheetIdFromUrl(s.sheetUrl) ? `<span class="pill accent">연결됨</span>` : `<span class="pill muted">연결 안 됨</span>`}
+                <label class="text-sm font-bold" for="sheet-url">데이터 시트 주소 (구글시트)</label>
+                ${sheetIdFromUrl(s.sheetUrl) ? `<span class="pill accent">${ic('check', 13)} 연결됨</span>` : `<span class="pill muted">연결 안 됨</span>`}
               </div>
-              <div class="text-xs" style="color:var(--muted);line-height:1.6">클로드가 채우는 구글시트 주소를 붙여넣어 주세요. 이 폰에만 저장되고 앱 코드에는 들어가지 않아요.</div>
-              <input type="password" class="inp" value="${esc(s.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" oninput="STATE.settings.sheetUrl=this.value.trim();saveState();UI.syncState=null" onblur="render()" />
+              <div class="text-xs" style="color:var(--fg2)">클로드가 채우는 구글시트 주소를 붙여넣어 주세요. 이 폰에만 저장되고 앱 코드에는 들어가지 않아요.</div>
+              <input id="sheet-url" type="password" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" class="inp" value="${esc(s.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" oninput="STATE.settings.sheetUrl=this.value.trim();saveState();UI.syncState=null" onblur="render()" />
+              ${UI.syncState ? `<div class="p-3 text-sm" role="${UI.syncState.ok || UI.syncState.busy ? 'status' : 'alert'}" style="border-radius:12px;background:${UI.syncState.ok?'var(--accent-soft)':UI.syncState.busy?'var(--s2)':'var(--coral-soft)'};color:var(--fg)">${UI.syncState.ok ? `<strong style="color:var(--accent)">됐어요</strong> · ` : UI.syncState.busy ? '' : `<strong style="color:var(--coral)">불러오지 못했어요</strong> · `}${esc(UI.syncState.msg)}</div>` : ''}
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <button type="button" class="btn btn-sm btn-primary" onclick="syncFromSheet(true)" ${UI.syncState?.busy?'disabled':''}>${ic('download', 13)} ${UI.syncState?.busy?'불러오는 중...':'지금 불러오기'}</button>
-                ${(s.sheetUrl||'').trim() ? `<button type="button" class="btn btn-sm btn-ghost" style="color:var(--muted)" onclick="STATE.settings.sheetUrl='';UI.syncState=null;saveState();render();showToast('시트 주소를 지웠습니다.')">주소 지우기</button>` : ''}
+                <button type="button" class="btn btn-primary" onclick="syncFromSheet(true)" ${UI.syncState?.busy?'disabled':''}>${ic('download', 16)} ${UI.syncState?.busy?'불러오는 중...':'지금 불러오기'}</button>
+                ${(s.sheetUrl||'').trim() ? `<button type="button" class="btn btn-sm btn-ghost" onclick="if(confirm('이 폰에 저장된 시트 주소를 지울까요? 기록은 시트에 그대로 남아요.')){STATE.settings.sheetUrl='';UI.syncState=null;saveState();render();showToast('시트 주소를 지웠어요.')}">주소 지우기</button>` : ''}
               </div>
-              ${UI.syncState ? `<div class="p-3 text-xs" style="border-radius:10px;background:${UI.syncState.ok?'var(--accent-soft)':UI.syncState.busy?'var(--s2)':'var(--coral-soft)'};color:${UI.syncState.ok?'var(--accent)':UI.syncState.busy?'var(--fg2)':'var(--coral)'};font-weight:600">${esc(UI.syncState.msg)}</div>` : ''}
-              ${STATE.lastSyncAt ? `<div class="text-xs num" style="color:var(--muted)">마지막 불러오기 ${esc(STATE.lastSyncAt)} (한국 시간)</div>` : ''}
+              ${STATE.lastSyncAt ? `<div class="text-xs num" style="color:var(--fg2)">마지막 불러오기 ${esc(STATE.lastSyncAt)} (한국 시간)</div>` : ''}
             </div>
 
             <div class="row-item flex items-center justify-between gap-2">
               <div>
-                <div class="text-sm font-bold">미기록 체크인 알림 시간</div>
-                <div class="text-xs" style="color:var(--muted)">한국 시간(KST) 기준</div>
+                <label class="text-sm font-bold" for="push-time">운동 결과 물어보는 시간</label>
+                <div class="text-xs" style="color:var(--fg2)">한국 시간 기준</div>
               </div>
-              <input type="time" class="inp mono" style="width:148px" value="${esc(s.pushTime)}" onchange="STATE.settings.pushTime=this.value;saveState();showToast('체크인 시간 저장!')" />
+              <input id="push-time" type="time" class="inp mono" style="width:148px" value="${esc(s.pushTime)}" onchange="STATE.settings.pushTime=this.value;saveState();showToast('시간을 저장했어요.')" />
             </div>
 
-            <div class="row-item space-y-2.5">
+            <div class="row-item space-y-2">
               <div>
-                <div class="text-sm font-bold">클로드 공유용 시트 & 소개 문서</div>
-                <div class="text-xs mt-0.5" style="color:var(--muted)">지금 앱에 불러온 기록으로 바로 만들어요.</div>
+                <div class="text-sm font-bold">기록 내보내기</div>
+                <div class="text-xs" style="color:var(--fg2)">지금 앱에 불러온 기록으로 바로 만들어요.</div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button class="btn btn-primary btn-sm" onclick="exportExcelWorkbook()">${ic('download', 13)} 최신 엑셀(.xls)</button>
-                <button class="btn btn-sm" onclick="copyClaudeDoc()">${ic('copy', 13)} 소개·규칙 복사</button>
-                <button class="btn btn-sm" onclick="downloadBlob(buildClaudeDocText(),(STATE.profile.name||'WOD')+'_운동소개_코칭방식.txt');showToast('소개 문서 저장!')">소개문서(.txt)</button>
-                <button class="btn btn-sm" onclick="exportCSV()">CSV</button>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-sm" onclick="exportExcelWorkbook()">${ic('download', 14)} 엑셀(.xls)</button>
+                <button class="btn btn-sm" onclick="exportCSV()">${ic('download', 14)} CSV</button>
+                <button class="btn btn-sm" onclick="copyClaudeDoc()">${ic('copy', 14)} 소개·규칙 복사</button>
+                <button class="btn btn-sm" onclick="downloadBlob(buildClaudeDocText(),(STATE.profile.name||'WOD')+'_운동소개_코칭방식.txt');showToast('소개 문서를 저장했어요.')">${ic('download', 14)} 소개 문서(.txt)</button>
               </div>
             </div>
 
             ${!location.hostname.includes('github.io') ? `<div class="row-item space-y-2">
-              <div class="text-xs font-semibold" style="color:var(--muted)">GitHub Pages 업데이트용 코드 복사</div>
-              <button class="btn btn-sm" onclick="copySelfHtml()">${ic('copy', 13)} index.html 코드 전체 복사</button>
+              <div class="text-xs font-semibold" style="color:var(--fg2)">GitHub Pages 업데이트용 코드 복사</div>
+              <button class="btn btn-sm" onclick="copySelfHtml()">${ic('copy', 14)} index.html 코드 전체 복사</button>
               ${UI.showRawCode ? `<textarea class="inp mono" rows="3" readonly onclick="this.select()">${esc(getCleanSelfHtml())}</textarea>` : ''}
             </div>` : ''}
           </div>
@@ -2074,18 +2176,15 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       const stInfo = staticInfos[UI.infoKey];
       if (stInfo) {
         return `<div style="position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.64);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px" onclick="closeInfo()">
-          <div class="card w-full space-y-3" style="max-width:420px;max-height:86vh;overflow-y:auto" onclick="event.stopPropagation()">
-            <div class="card-header" style="margin-bottom:2px">
-              <div class="flex items-center gap-2">
-                <span style="color:var(--accent)">${ic('info', 17)}</span>
-                <h2 class="card-title text-base">${esc(stInfo.title)}</h2>
-              </div>
-              <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 15)}</button>
+          <div class="card w-full space-y-3" role="dialog" aria-modal="true" aria-label="${esc(stInfo.title)}" style="max-width:420px;max-height:86vh;max-height:86dvh;overflow-y:auto" onclick="event.stopPropagation()">
+            <div class="card-header" style="margin-bottom:0">
+              <h2 class="card-title">${ic('info', 18)} <span>${esc(stInfo.title)}</span></h2>
+              <button class="icon-btn" onclick="closeInfo()" aria-label="닫기">${ic('x', 18)}</button>
             </div>
-            <div><span class="pill sky">${esc(stInfo.badge)}</span></div>
-            <p class="text-sm m-0" style="color:var(--fg);line-height:1.65">${esc(stInfo.desc)}</p>
-            <div class="p-3 text-xs" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2);line-height:1.6">
-              <strong style="color:var(--accent)">활용 팁:</strong> ${esc(stInfo.tip)}
+            <p class="text-xs m-0" style="color:var(--fg2)">${esc(stInfo.badge)}</p>
+            <p class="text-sm m-0" style="color:var(--fg)">${esc(stInfo.desc)}</p>
+            <div class="p-3 text-sm" style="background:var(--s2);border-radius:12px;border:1px solid var(--line);color:var(--fg2)">
+              <strong style="color:var(--fg)">활용 팁</strong> · ${esc(stInfo.tip)}
             </div>
             <button class="btn btn-primary w-full" onclick="closeInfo()">확인</button>
           </div>
@@ -2100,10 +2199,14 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
     // =========================================================================
     function render() {
       purgeExpiredPending();
-      document.documentElement.setAttribute('data-mode', STATE.settings.theme || 'dark');
+      const mode = effTheme();
+      document.documentElement.setAttribute('data-mode', mode);
       document.documentElement.setAttribute('data-font', STATE.settings.fontScale || 'normal');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', mode === 'dark' ? '#090c10' : '#f5f7fa');
       const r = computeReadiness();
       const bodyHtml =
+        UI.loading ? renderSkeleton() :
         UI.tab === 'archive' ? renderArchive() :
         UI.tab === 'growth' ? renderGrowth() :
         UI.tab === 'report' ? renderReport(r) :
@@ -2119,25 +2222,25 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       document.getElementById('app').innerHTML = `
         <header class="top-bar">
           <div class="top-bar-inner">
-            <div class="flex items-center gap-2.5" style="cursor:pointer" onclick="setTab('home')">
+            <button type="button" class="brand" onclick="setTab('home')" aria-label="WOD COACH 홈으로">
               <div class="brand-logo">${ic('pulse', 16)}</div>
               <div>
-                <div class="text-sm font-extrabold" style="letter-spacing:-0.02em;line-height:1.1">WOD COACH</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:1px">${esc([STATE.profile.name, STATE.profile.intro].filter(Boolean).join(' · ') || '크로스핏 기록')}</div>
+                <div class="text-sm font-bold truncate" style="line-height:1.25">WOD COACH</div>
+                <div class="text-xs truncate" style="color:var(--muted);line-height:1.3">${esc([STATE.profile.name, STATE.profile.intro].filter(Boolean).join(' · ') || '크로스핏 기록')}</div>
               </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${!location.hostname.includes('github.io') ? `<button class="btn btn-primary btn-sm" onclick="copySelfHtml()">${ic('copy', 13)} 코드복사</button>` : `<span class="pill accent mono">${r.totalSessions}회</span>`}
+            </button>
+            <div class="flex items-center gap-2" style="flex-shrink:0">
+              ${!location.hostname.includes('github.io') ? `<button class="btn btn-sm" onclick="copySelfHtml()">${ic('copy', 14)} 코드복사</button>` : ''}
               <button class="icon-btn unit-btn" onclick="setWUnit(useLb()?'kg':'lb')" aria-label="무게 단위 바꾸기, 지금 ${useLb()?'파운드':'킬로그램'}">${useLb()?'lb':'kg'}</button>
-              <button class="icon-btn" onclick="setTheme(STATE.settings.theme==='dark'?'light':'dark')" aria-label="테마 전환">${ic(STATE.settings.theme==='dark'?'sun':'moon', 16)}</button>
-              <button class="icon-btn" onclick="UI.settingsOpen=true;render()" aria-label="설정">${ic('sliders', 16)}</button>
+              <button class="icon-btn" onclick="setTheme('${mode==='dark'?'light':'dark'}')" aria-label="${mode==='dark'?'밝은 화면으로 바꾸기':'어두운 화면으로 바꾸기'}">${ic(mode==='dark'?'sun':'moon', 18)}</button>
+              <button class="icon-btn" onclick="UI.settingsOpen=true;render()" aria-label="설정">${ic('sliders', 18)}</button>
             </div>
           </div>
         </header>
 
         <main class="container-main">
-          <div class="flex items-center justify-center gap-1.5 mb-3">
-            ${TAB_ORDER.map(t => `<button onclick="setTab('${t}')" aria-label="${t}" style="height:5px;width:${UI.tab===t?22:5}px;border-radius:99px;border:0;padding:0;cursor:pointer;background:${UI.tab===t?'var(--accent)':'var(--line-strong)'};transition:all .2s"></button>`).join('')}
+          <div class="flex items-center justify-center gap-1.5 mb-3" aria-hidden="true">
+            ${TAB_ORDER.map(t => `<span style="height:4px;width:${UI.tab===t?24:4}px;border-radius:99px;background:${UI.tab===t?'var(--accent)':'var(--ctl-line)'};transition:all .2s"></span>`).join('')}
           </div>
           <div id="swipe-content" class="${UI.fadeNext ? 'fade-in' : ''}">${bodyHtml}</div>
         </main>
@@ -2146,24 +2249,31 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
           <div class="dock">
             ${navItems.map(([k, iconName, lbl]) => `
               <button class="nav-btn ${UI.tab===k?'active':''}" onclick="setTab('${k}')" ${UI.tab===k?'aria-current="page"':''}>
-                ${ic(iconName, 20)}
+                ${ic(iconName, 22)}
                 <span>${lbl}</span>
-                ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span style="position:absolute;top:7px;right:20%;width:7px;height:7px;border-radius:99px;background:${STATE.pendingCheckins.some(x => pendingPhase(x) === 'last') ? 'var(--coral)' : 'var(--amber)'}"></span>` : ''}
+                ${k==='home' && STATE.pendingCheckins.length && UI.tab!=='home' ? `<span role="img" aria-label="확인할 예정 운동이 있어요" style="position:absolute;top:8px;right:22%;width:8px;height:8px;border-radius:99px;background:var(--amber)"></span>` : ''}
               </button>`).join('')}
           </div>
         </nav>
 
         ${renderSettingsModal()}
         ${renderInfoModal()}
-        ${UI.toast ? `<div style="position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:90;background:var(--s2);border:1px solid var(--accent);padding:9px 16px;border-radius:12px;font-size:12.5px;font-weight:700;max-width:92vw;box-shadow:var(--shadow)">${esc(UI.toast)}</div>` : ''}
+        ${UI.toast ? `<div role="status" class="text-sm font-semibold" style="position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:90;background:var(--s2);border:1px solid var(--accent);padding:8px 16px;border-radius:12px;width:max-content;max-width:92vw;box-shadow:var(--shadow)">${esc(UI.toast)}</div>` : ''}
       `;
     }
 
     // Actions
-    window.setTab = t => { UI.tab = t; UI.infoKey = null; UI.fadeNext = true; render(); UI.fadeNext = false; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    // Each tab remembers where it was scrolled to. Pressing the tab you are already on goes back to its top.
+    window.setTab = t => {
+      if (t === UI.tab && !UI.infoKey) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      UI.tabScroll[UI.tab] = window.scrollY;
+      UI.tab = t; UI.infoKey = null; UI.fadeNext = true; render(); UI.fadeNext = false;
+      window.scrollTo(0, UI.tabScroll[t] || 0);
+    };
     window.openInfo = k => { UI.infoKey = k; render(); };
     window.closeInfo = () => { UI.infoKey = null; render(); };
-    window.setTheme = m => { STATE.settings.theme = m; saveState(); render(); };
+    window.setTheme = m => { STATE.settings.theme = (m === 'dark' || m === 'light') ? m : 'auto'; STATE.settings.themeChosen = STATE.settings.theme !== 'auto'; saveState(); render(); };
+    if (sysDarkQuery && sysDarkQuery.addEventListener) sysDarkQuery.addEventListener('change', () => { if (STATE.settings.theme === 'auto' && !isTyping()) render(); });
     window.setWUnit = u => { STATE.settings.wUnit = u === 'lb' ? 'lb' : 'kg'; saveState(); render(); };
     window.setFontScale = f => { STATE.settings.fontScale = f; saveState(); render(); };
     window.toggleAux = k => { STATE.settings.aux[k] = !STATE.settings.aux[k]; saveState(); render(); };
@@ -2180,7 +2290,7 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       if (nameBtn) nameBtn.setAttribute('aria-expanded', String(!was));
       rememberView();
     };
-    window.openGrowth = key => { if (!UI.growthOpen.includes(key)) UI.growthOpen = [...UI.growthOpen, key]; setTab('growth'); setTimeout(() => { const el = document.getElementById('gr_' + key); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72 }); }, 0); };
+    window.openGrowth = key => { if (!UI.growthOpen.includes(key)) UI.growthOpen = [...UI.growthOpen, key]; setTab('growth'); setTimeout(() => { const el = document.getElementById('gr_' + key); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76 }); }, 0); };
     window.shiftMonth = d => {
       const [y, m] = UI.archiveMonth.split('-').map(Number);
       const nx = new Date(y, m - 1 + d, 1);
@@ -2202,8 +2312,10 @@ ${STATE.profile.plan.habits.map(h => '- ' + h).join('\n')}
       UI.archiveMonth = dateStr.slice(0, 7);
       UI.archiveDate = dateStr;
       UI.archiveSelectedId = id;
+      UI.tabScroll[UI.tab] = window.scrollY;
       UI.tab = 'archive';
       render();
+      window.scrollTo(0, 0);
     };
     window.discardPending = id => {
       if (!confirm('이 예정 운동을 이 폰에서 지울까요? 불참 기록은 남지 않아요.')) return;
