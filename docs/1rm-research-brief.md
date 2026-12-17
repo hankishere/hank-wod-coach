@@ -181,3 +181,38 @@
 3. **전문 숫자만:** 동의. 바꾼 것 두 가지:
    - 결과 틀의 "읽은 범위"에서 "초록만"을 빼고, 초록만 본 논문은 숫자 없이 "전문 미확보"로 적게 했습니다.
    - 12/11 조사에서 초록만 읽은 출처 3개(Halperin 2022, de Souza 2007, Bosquet 2013)에 "(초록만)"을 붙였습니다. 이 중 de Souza 2007은 P3의 출발점이라 P3 때 전문을 열어 3~5편 안에 넣어 달라고 적었습니다. 나머지 둘은 이번 범위 밖이라 다시 열지 않습니다.
+
+## 조사 결과
+
+### DB 확인 (2026-12-17, 목록만 확인·검색 없음)
+- 있음: Web of Science, Scopus, PubMed, PubMed Central, ScienceDirect, Springer Journal, Wiley Online Library
+- 제한: Taylor and Francis Archive(경영·경제·정치외교 209종, 스포츠과학 현재분 확인 안 됨), LWW Premier Journals(2016년까지 아카이브, RISS 경유), OVID LWW Total Access(구독 중단, 2024년 원문까지 일부)
+- 없음: SPORTDiscus, Human Kinetics
+- 피인용 수는 Scopus 기준, 확인 날짜와 함께 적음.
+
+### P1 결과 (1차, 행 파워클린 표 확보 / 다른 동작은 전문 미확보)
+- 한 줄 결론: 행 파워클린은 가벼운 무게에서 일반 공식(Brzycki)보다 훨씬 많이 반복되고, 무거운 무게에서는 비슷해집니다. 즉 역도 계열 곡선은 가벼운 쪽에서 따로 봐야 합니다.
+- 숫자 (행 파워클린, 자기결정 기술 실패까지 연속 반복, 평균±SD):
+  | 부하 구간(%1RM) | 반복 수 |
+  |---|---|
+  | 60 초과~70 미만 | 17.4 ± 4.0 |
+  | 70 초과~80 미만 | 12.4 ± 2.5 |
+  | 80 초과~90 미만 | 6.8 ± 0.7 |
+  | 90 이상 | 3.1 ± 1.0 |
+  - 실제 부하는 각 구간 하한에 가장 가까운 무게를 썼으므로, 구간 중앙값이 아니라 하한 쪽(60/70/80/90% 부근) 값으로 읽어야 합니다.
+  - 비교: Brzycki 역산이면 65% 약 13회, 75% 약 9회, 85% 약 6회, 95% 약 2~3회. 행 파워클린 실측이 가벼운 구간에서 3~4회 많습니다.
+  - 바 속도: 실패 시점 최고 수직 속도는 최대값 대비 약 10% 감소 지점과 비슷했습니다(표 1의 PVV-10%와 PVV-F).
+  - 첫 반복 RPE(OMNI-RES 0~10)로 부하 구간 구분 가능: 60~70% 4.5±0.7, 70~80% 5.5±0.7, 80~90% 6.5±0.8, 90% 이상 8.4±0.7 (표 2).
+- 적용 범위: 행 파워클린 한 동작, 60~100% 1RM, 연속 세트(반복 사이 RPE 보고용 약 1초 멈춤), 성인 남성 11명(28.5±3.5세, 저항운동 2년 이상 주 2~3회, 역도 동작 6개월 이상, 선수 아님), 행 파워클린 1RM 평균 89.1±8.8kg.
+- 근거 등급: B (SCI(E) 원 논문). 단 피인용 수는 낮음(아래).
+- 출처: [1] Chapman M, Tomkins SD, Triplett TN, Larumbe-Zabala E, Naclerio F (2022). Estimation of peak vertical velocity and relative load changes by subjective measures in weightlifting movements. Biology of Sport 39(3):639-646. DOI 10.5114/biolsport.2022.106156
+  - 연구 설계와 대상: 위 적용 범위와 같음. 48시간 간격으로 구간별 실패 세트 1회씩, 순서 무작위.
+  - 숫자를 가져온 곳: 표 1(반복 수·속도), 표 2(RPE), 방법 절(부하 선택 방식·실패 정의).
+  - 읽은 범위: 전문 (PubMed Central 공개본).
+  - 피인용 수: 1 (Scopus, 2026-12-17 확인). 직접 맞는 자료지만 피인용률은 낮으니, 이 표 하나만으로 공식을 확정하지 말 것.
+- 한계: 실패가 "자세 유지 불가"라는 자기결정 기준이라 근육 실패와 다름. 부하가 구간 하한 쪽이라 구간 대표값으로 쓰면 반복 수를 과대평가함. 파워클린(바닥)·파워스내치·스쿼트클린·프론트스쿼트 표는 아직 없음. 50~60% 구간 없음.
+- 못 찾은 것 / 전문 미확보:
+  - Kraft et al. 행 클린 70%·80% 3세트 실패 연구(Research Quarterly for Exercise & Sport 97(3):428-435, DOI 10.1080/02701367.2025.2601155): 도서관 전문 없음(Full Text Finder 확인). 초록 숫자는 쓰지 않음.
+  - Hardee et al. (2012) 파워클린 80% 3세트×6회, 반복 사이 쉼 0/20/40초 (J Strength Cond Res 26(4):883-889, DOI 10.1519/JSC.0b013e3182474370, 피인용 90회 Scopus 2026-12-17): 도서관 전문 없음. P2에도 핵심이라 상호대차/원문복사 신청을 행크에게 물어볼 것.
+  - 검색어: power clean repetitions to failure %1RM / hang power clean velocity loss repetitions / power snatch repetitions to failure / front squat maximal repetitions 70% 80% 90%. 웹 검색 + 도서관 Scopus·통합검색(사람 속도, 항목당 1회).
+- 다음: 행크 승인 시 (a) Hardee·Kraft 상호대차 신청, (b) P2로 진행. P1 멈추는 기준(2개 동작 이상 표)은 아직 못 채웠으므로 P1은 부분 완료로 둠.
